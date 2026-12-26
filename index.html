@@ -4543,7 +4543,7 @@
         let mqttClient = null;
         let peerOk = false;
         let mqttOk = false;
-        let ntfyWs = null; let lastNtfySend = 0; let dbgSend=0, dbgRecv=0, dbgMqtt=0, dbgNtfy=0;
+        let ntfyWs = null; let lastNtfySend = 0; let dbgSend=0, dbgRecv=0, dbgMqtt=0, dbgNtfy=0, dbgHttp=0;
         let isShootingNow = false;
         const remoteMap = new Map();
 
@@ -4784,6 +4784,13 @@
             ntfyWs.onmessage = function (ev) {
               try { const o = JSON.parse(ev.data); if (o && o.event === 'message' && typeof o.message === 'string') handleIncomingState(JSON.parse(o.message)); } catch (e) {}
             };
+            if (window.__eiPoll) clearInterval(window.__eiPoll);
+            window.__eiPoll = setInterval(function(){
+              fetch('https://ntfy.sh/extreme-island-' + currentRoom + '/json?poll=1&since=3s')
+                .then(function(r){ return r.text(); })
+                .then(function(t){ dbgHttp++; t.split('\n').forEach(function(line){ try{ const o=JSON.parse(line); if(o && o.event==='message' && typeof o.message==='string') handleIncomingState(JSON.parse(o.message)); }catch(e){} }); })
+                .catch(function(){});
+            }, 1000);
           } catch (e) {}
         }
 
@@ -4851,7 +4858,7 @@
             </div>`;
           }
           mateListEl.innerHTML = html;
-          if (currentRoom) setStatus('已連線 房號' + currentRoom + ' 在線' + (remoteMap.size + 1) + '人 送' + dbgSend + ' 收' + dbgRecv + ' M' + dbgMqtt + ' N' + dbgNtfy + ' P' + (peerOk?1:0) + '/' + peerConnMap.size, '#34d399');
+          if (currentRoom) setStatus('已連線 房號' + currentRoom + ' 在線' + (remoteMap.size + 1) + '人 送' + dbgSend + ' 收' + dbgRecv + ' M' + dbgMqtt + ' N' + dbgNtfy + ' H' + dbgHttp + ' P' + (peerOk?1:0) + '/' + peerConnMap.size, '#34d399');
         }
 
         // 每 200ms 同步位置、視角、血量、護盾與開槍狀態
