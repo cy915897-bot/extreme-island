@@ -5027,7 +5027,8 @@
           if (currentRoom && Date.now() - lastNtfySend > 2000) {
             lastNtfySend = Date.now();
             // ntfy 的 WebSocket 只能訂閱，發布必須用 HTTP POST 到 topic
-            try { fetch('https://corsproxy.io/?url=' + encodeURIComponent('https://ntfy.sh/extreme-island-' + currentRoom), { method: 'POST', body: jsonStr }).then(function(){ dbgPost++; }).catch(function(e){ dbgPostErr='net'; }); } catch (e) {}
+            try { fetch('https://ntfy.sh/extreme-island-' + currentRoom, { method: 'POST', body: jsonStr }).then(function(r){ if (r.ok) dbgPost++; else dbgPostErr='http'+r.status; }).catch(function(e){ dbgPostErr='net'; }); } catch (e) {}
+            try { fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent('https://ntfy.sh/extreme-island-' + currentRoom + '/publish?message=' + encodeURIComponent(jsonStr))).catch(function(e){}); } catch (e) {}
             try { if (pieWs && pieWs.readyState === 1) pieWs.send(jsonStr); } catch (e) {}
             try { if (droneWs && droneWs.readyState === 1) droneWs.send(JSON.stringify({type:'publish',room:'observable-room',message:payload})); } catch (e) {}
           }
