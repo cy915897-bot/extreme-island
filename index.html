@@ -662,11 +662,11 @@
       ctx.putImageData(img, 0, 0);
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(160, 160); tex.anisotropy = 8;
+      tex.repeat.set(70, 70); tex.anisotropy = 8;
       return tex;
     }
 
-    const groundNoiseTex = createProceduralTexture('#d4d4d8', 36);
+    const groundNoiseTex = createProceduralTexture('#c9c9c2', 16);
     const canvas = document.getElementById('game-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -3075,7 +3075,11 @@
             const wGeo = new THREE.CylinderGeometry(0.46, 0.46, 0.34, 12);
             wGeo.rotateZ(Math.PI / 2);
             [[-1.18, 1.4], [1.18, 1.4], [-1.18, -1.4], [1.18, -1.4]].forEach(([wx, wz]) => {
-              const w = new THREE.Mesh(wGeo, darkMat);
+              const fender = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.1, 0.95), orangeMat);
+            fender.position.set(wx, 0.78, wz); fender.castShadow = true; g.add(fender);
+            const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.3, 10), silverMat);
+            hub.rotation.z = Math.PI / 2; hub.position.set(wx, 0.35, wz); g.add(hub);
+            const w = new THREE.Mesh(wGeo, darkMat);
               w.position.set(wx, 0.46, wz);
               g.add(w);
               wheels.push(w);
@@ -3254,7 +3258,7 @@
     })();
   </script>
 
-  <!-- 獨立載具 1/8：亮橘色 ATV 全地形車模組 (零侵入附加於 </body> 前，IIFE + try/catch + typeof 完全隔離) -->
+  <!-- 獨立載具 1/8：軍綠 ATV 全地形車模組 (零侵入附加於 </body> 前，IIFE + try/catch + typeof 完全隔離) -->
   <style>
     #atv1-prompt {
       position: fixed;
@@ -3292,10 +3296,10 @@
     }
   </style>
 
-  <div id="atv1-prompt">[F] 上車：亮橘 ATV</div>
+  <div id="atv1-prompt">[F] 上車：軍綠 ATV</div>
   <div id="atv1-hud">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:12px;">
-      <strong style="color:#fb923c;">亮橘 ATV 全地形車</strong>
+      <strong style="color:#fb923c;">軍綠 ATV 全地形車</strong>
       <span style="font-size:10px;color:#94a3b8;">[WASD]駕駛 [V]視角 [F]下車</span>
     </div>
     <div style="display:flex;justify-content:space-between;font-family:monospace;font-size:12px;gap:10px;">
@@ -3380,13 +3384,13 @@
 
         function createBrightOrangeATV(x, z, rotY) {
           const g = new THREE.Group();
-          const orangeMat = new THREE.MeshStandardMaterial({ color: 0xf97316, roughness: 0.4, metalness: 0.35 });
+          const orangeMat = new THREE.MeshStandardMaterial({ color: 0x556b2f, roughness: 0.62, metalness: 0.25 });
           const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85 });
           const silverMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.25 });
           const lampMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
           const tailMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
 
-          // 亮橘色主車身與前護板
+          // 軍綠主車身與前護板
           const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.44, 2.2), orangeMat);
           chassis.position.y = 0.68;
           chassis.castShadow = true;
@@ -3440,7 +3444,7 @@
           g.rotation.y = rotY;
           g.userData = {
             isAtv1: true,
-            name: '亮橘 ATV',
+            name: '軍綠 ATV',
             maxSpeed: 30,
             fuel: 100,
             hp: 100
@@ -3506,7 +3510,7 @@
               const fwdX = -Math.sin(pyaw), fwdZ = -Math.cos(pyaw);
               atv = createBrightOrangeATV(camera.position.x + fwdX * 12, camera.position.z + fwdZ * 12, pyaw + Math.PI);
               if (typeof showToast === 'function') {
-                showToast('正前方 12 公尺已部署亮橘 ATV，靠近按 [F] 上車！', 'text-orange-300');
+                showToast('正前方 12 公尺已部署軍綠 ATV，靠近按 [F] 上車！', 'text-orange-300');
               }
             }
 
