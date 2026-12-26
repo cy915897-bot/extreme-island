@@ -1791,16 +1791,19 @@
       STATE.weaponHeat = Math.min(1, STATE.weaponHeat + (STATE.activeWeapon === 1 ? 0.42 : 0.08));
 
       const isSupp = STATE.mods.muzzle === 'suppressor';
-      playSynthSound(spec.sound, isSupp);
+      const isBowWeapon = /複合弓|十字弩/.test(spec.name);
+      if (isBowWeapon) playSynthSound('reload_click'); else playSynthSound(spec.sound, isSupp);
       if (STATE.activeWeapon === 1 && STATE.ammo[1] === 0) playSynthSound('last_round_ping');
 
       weaponGroup.position.z = STATE.activeWeapon === 2 ? 0.03 : 0.09;
       pitch += spec.recoil * (STATE.mods.stock === 'zero' ? 0.4 : 1);
-      muzzleFlash.material.color.setHex(spec.color);
-      muzzleFlash.material.opacity = 1.0;
-      muzzleLight.color.setHex(spec.color);
-      muzzleLight.intensity = 4.2;
-      spawnShellCasing();
+      if (!isBowWeapon) {
+        muzzleFlash.material.color.setHex(spec.color);
+        muzzleFlash.material.opacity = 1.0;
+        muzzleLight.color.setHex(spec.color);
+        muzzleLight.intensity = 4.2;
+        spawnShellCasing();
+      }
 
       const ray = new THREE.Raycaster();
       ray.setFromCamera(new THREE.Vector2(0, 0), camera);
