@@ -1124,11 +1124,11 @@
 
     // 生成 1-5 位 AI 友軍隊友 (蜂醫永遠第一位，純文字無 emoji，空位由 AI 補齊，不控制玩家)
     const SQUAD_DEFS = [
-      { id: 0, name: '蜂醫', badge: '', role: '戰地醫療兵', color: 0xf59e0b, isPudding: true, isMedic: true, offset: new THREE.Vector3(-4, 0, -2) },
-      { id: 1, name: '幽靈-01', badge: '', role: '突擊', color: 0x38bdf8, isPudding: false, isMedic: false, offset: new THREE.Vector3(4, 0, -2) },
-      { id: 2, name: '鐵衛-02', badge: '', role: '重裝', color: 0x10b981, isPudding: false, isMedic: false, offset: new THREE.Vector3(0, 0, -5) },
-      { id: 3, name: '獵鷹-03', badge: '', role: '狙擊', color: 0xa855f7, isPudding: false, isMedic: false, offset: new THREE.Vector3(-6, 0, -5) },
-      { id: 4, name: '疾風-04', badge: '', role: '偵察', color: 0xec4899, isPudding: false, isMedic: false, offset: new THREE.Vector3(6, 0, -5) }
+      { id: 0, name: '蜂醫', badge: '', role: '戰地醫療兵', color: 0xf59e0b, isPudding: true, isMedic: true, offset: new THREE.Vector3(-4.5, 0, 3.5) },
+      { id: 1, name: '幽靈-01', badge: '', role: '突擊', color: 0x38bdf8, isPudding: false, isMedic: false, offset: new THREE.Vector3(4.5, 0, 3.5) },
+      { id: 2, name: '鐵衛-02', badge: '', role: '重裝', color: 0x10b981, isPudding: false, isMedic: false, offset: new THREE.Vector3(0, 0, 6.5) },
+      { id: 3, name: '獵鷹-03', badge: '', role: '狙擊', color: 0xa855f7, isPudding: false, isMedic: false, offset: new THREE.Vector3(-6.5, 0, 6) },
+      { id: 4, name: '疾風-04', badge: '', role: '偵察', color: 0xec4899, isPudding: false, isMedic: false, offset: new THREE.Vector3(6.5, 0, 6) }
     ];
 
     function rebuildAISquad() {
@@ -2280,6 +2280,7 @@
             const mv = new THREE.Vector3().subVectors(targetPos, m.position); mv.y = 0; mv.normalize();
             m.position.addScaledVector(mv, 7.2 * dt);
           }
+          { const dxm = m.position.x - camera.position.x, dzm = m.position.z - camera.position.z; const dm = Math.hypot(dxm, dzm); if (dm < 3 && dm > 0.001) { m.position.x = camera.position.x + dxm / dm * 3; m.position.z = camera.position.z + dzm / dm * 3; } }
           m.position.y = Math.max(WATER_LEVEL, getTerrainHeight(m.position.x, m.position.z));
           u.fireCd -= dt;
           if (u.calloutCd > 0) u.calloutCd -= dt;
