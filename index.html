@@ -1634,8 +1634,8 @@
       }
       if (def.id === 'stairs') {
         const g = new THREE.Group();
-        const stepMat = new THREE.MeshStandardMaterial({ color: 0x8a6a4a, map: groundNoiseTex, bumpMap: groundNoiseTex, bumpScale: 0.3, roughness: 0.85 });
-        const railMat = new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.5, metalness: 0.6 });
+        const stepMat = new THREE.MeshStandardMaterial({ color: 0xc68b4e, roughness: 0.55 });
+        const railMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.35, metalness: 0.75 });
         const steps = 8;
         for (let i = 0; i < steps; i++) {
           const h = (i + 1) / steps * def.size[1];
@@ -1650,12 +1650,16 @@
           rail.rotation.x = Math.atan2(def.size[1], def.size[2]);
           rail.castShadow = true;
           g.add(rail);
-          for (let i = 0; i < 4; i++) {
-            const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.95, 0.08), railMat);
-            const pz = -def.size[2] / 2 + (i + 0.5) * (def.size[2] / 4);
-            post.position.set(side * (def.size[0] / 2 - 0.08), -def.size[1] / 2 + (i + 0.5) / 4 * def.size[1] + 0.45, pz);
+          for (let i = 0; i < 12; i++) {
+            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.95, 6), railMat);
+            const pz = -def.size[2] / 2 + (i + 0.5) * (def.size[2] / 12);
+            post.position.set(side * (def.size[0] / 2 - 0.08), -def.size[1] / 2 + (i + 0.5) / 12 * def.size[1] + 0.45, pz);
             g.add(post);
           }
+          const stringer = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, Math.hypot(def.size[2], def.size[1])), new THREE.MeshStandardMaterial({ color: 0xf5f0e8, roughness: 0.8 }));
+          stringer.position.set(side * (def.size[0] / 2 - 0.04), -0.18, 0);
+          stringer.rotation.x = Math.atan2(def.size[1], def.size[2]);
+          g.add(stringer);
         });
         g.position.set(x, y, z);
         g.rotation.y = rotY;
