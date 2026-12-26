@@ -2701,6 +2701,46 @@
       document.addEventListener('pointerlockchange', function(){ if (document.pointerLockElement !== canvas) clearADS(); });
     } catch(e){} })();
   </script>
+
+  <button id="btn-build-house" style="position:fixed;right:14px;top:230px;z-index:90;background:rgba(2,6,23,0.82);color:#fcd34d;border:1px solid rgba(252,211,77,0.55);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">幫我建房子</button>
+  <script>
+    (function(){ try {
+      document.getElementById('btn-build-house').addEventListener('click', function(){
+        try {
+          const def = function(id){ return BUILDING_CATALOG.find(function(d){ return d.id === id; }); };
+          const fwdX = -Math.sin(yaw), fwdZ = -Math.cos(yaw);
+          const cx = camera.position.x + fwdX * 13, cz = camera.position.z + fwdZ * 13;
+          const baseY = Math.max(WATER_LEVEL, getTerrainHeight(cx, cz));
+          const rot = Math.round(yaw / (Math.PI / 2)) * (Math.PI / 2);
+          const cos = Math.cos(rot), sin = Math.sin(rot);
+          function place(id, lx, ly, lz, extraRot){
+            const wx = cx + lx * cos + lz * sin;
+            const wz = cz - lx * sin + lz * cos;
+            spawnBuildingMesh(def(id), wx, baseY + ly, wz, rot + (extraRot || 0));
+          }
+          [-2, 2].forEach(function(x){ [-2, 2].forEach(function(z){ place('foundation', x, 0.25, z); }); });
+          // 後牆與側牆（窗牆）
+          place('window', -2, 2, 4); place('window', 2, 2, 4);
+          place('window', -4, 2, -2, Math.PI / 2); place('window', -4, 2, 2, Math.PI / 2);
+          place('window', 4, 2, -2, Math.PI / 2); place('window', 4, 2, 2, Math.PI / 2);
+          // 前牆：門 + 兩側牆
+          place('door', 0, 1.9, -4);
+          place('wall', -3.1, 2, -4); place('wall', 3.1, 2, -4);
+          // 屋頂
+          [-2, 2].forEach(function(x){ [-2, 2].forEach(function(z){ place('roof', x, 3.7, z); }); });
+          // 室內
+          place('bed', -2.6, 0.9, 2.8);
+          place('chest', 2.8, 1.0, 3.2);
+          place('campfire', 0, 0.8, 0.5);
+          place('medstation', 3.0, 1.4, -2.8);
+          // 門口樓梯與沙包
+          place('stairs', 0, 1.0, -6.2, Math.PI);
+          place('sandbag', -3.4, 1.05, -5.4); place('sandbag', 3.4, 1.05, -5.4);
+          if (typeof showToast === 'function') showToast('房子蓋好了！在你前方，門按 E 開關、床按 E 睡覺', 'text-emerald-300');
+        } catch (e) { if (typeof showToast === 'function') showToast('建房子失敗：' + e.message, 'text-red-300'); }
+      });
+    } catch (e) {} })();
+  </script>
 </body> 前，IIFE + try/catch 完全隔離) -->
   <style>
     #tm-wrap {
