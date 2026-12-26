@@ -2262,12 +2262,12 @@
         const moveRatio = Math.min(1, playerVel.length() / 10);
         weaponGroup.position.x = 0.32 + Math.sin(t * 7.5) * 0.012 * moveRatio;
         weaponGroup.position.y = -0.26 + Math.abs(Math.cos(t * 7.5)) * -0.014 * moveRatio + Math.sin(t * 1.8) * 0.004;
-        if (!isFinite(yaw)) yaw = 0; if (!isFinite(pitch)) pitch = 0; pitch = Math.max(-1.45, Math.min(1.45, pitch)); if (!isFinite(camera.position.x) || !isFinite(camera.position.y) || !isFinite(camera.position.z)) { camera.position.set(0, getTerrainHeight(0, 18) + 2, 18); yaw = 0; pitch = 0; showToast('視角已自動修復', 'text-emerald-300'); }
+        if (!isFinite(yaw)) yaw = 0; if (!isFinite(pitch)) pitch = 0; pitch = Math.max(-1.45, Math.min(1.45, pitch)); if (!isFinite(camera.position.x) || !isFinite(camera.position.y) || !isFinite(camera.position.z)) { camera.position.set(0, getTerrainHeight(0, 18) + 2, 18); yaw = 0; pitch = 0; }
         camera.rotation.order = 'YXZ'; camera.rotation.y = yaw; camera.rotation.x = pitch; camera.rotation.z = 0; camera.up.set(0,1,0);
         document.getElementById('hud-alt').textContent = `海拔 ${Math.round(gy)}m`;
       } else if (STATE.mode === 'vehicle' && STATE.activeVehicle) {
         const v = STATE.activeVehicle;
-        if (!isFinite(v.position.x) || !isFinite(v.position.y) || !isFinite(v.position.z)) { v.position.set(0, getTerrainHeight(0, 14) + 1, 14); showToast('載具位置已自動修復', 'text-emerald-300'); }
+        if (!isFinite(v.position.x) || !isFinite(v.position.y) || !isFinite(v.position.z)) { v.position.set(0, getTerrainHeight(0, 14) + 1, 14); }
         const spd = v.userData.speed * dt;
         if (keys['KeyW']) v.position.add(new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).multiplyScalar(spd));
         if (keys['KeyS']) v.position.add(new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar(spd));
