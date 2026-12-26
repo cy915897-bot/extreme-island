@@ -1666,7 +1666,7 @@
       }
       const m = new THREE.Mesh(
         new THREE.BoxGeometry(def.size[0], def.size[1], def.size[2]),
-        new THREE.MeshStandardMaterial({ color: new THREE.Color(def.color).lerp(new THREE.Color(0x78716c), 0.45), map: groundNoiseTex, bumpMap: groundNoiseTex, bumpScale: 0.35, roughness: 0.78, metalness: 0.18 })
+        new THREE.MeshStandardMaterial({ color: new THREE.Color(def.color).lerp(new THREE.Color(0xd6d3d1), 0.35), bumpMap: groundNoiseTex, bumpScale: 0.35, roughness: 0.78, metalness: 0.18 })
       );
       m.position.set(x, y, z);
       m.rotation.y = rotY;
