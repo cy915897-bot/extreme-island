@@ -2583,6 +2583,15 @@
       }, 600);
     } catch (e) {} })();
   </script>
+
+  <script>
+    (function(){ try {
+      function clearADS(){ try { STATE.isADS = false; document.getElementById('thermal-scope').classList.remove('active'); camera.fov = 72; camera.updateProjectionMatrix(); } catch(e){} }
+      window.addEventListener('blur', clearADS);
+      window.addEventListener('keydown', function(e){ if (e.code === 'Escape') clearADS(); });
+      document.addEventListener('pointerlockchange', function(){ if (document.pointerLockElement !== canvas) clearADS(); });
+    } catch(e){} })();
+  </script>
 </body> 前，IIFE + try/catch 完全隔離) -->
   <style>
     #tm-wrap {
