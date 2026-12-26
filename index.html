@@ -1502,6 +1502,30 @@
     }
 
     function spawnBuildingMesh(def, x, y, z, rotY = 0, hp = null) {
+      if (def.id === 'door') {
+        const g = new THREE.Group();
+        const frameMat = new THREE.MeshStandardMaterial({ color: 0x57534e, roughness: 0.7, metalness: 0.3 });
+        const panelMat = new THREE.MeshStandardMaterial({ color: 0x6b4f35, map: groundNoiseTex, roughness: 0.82 });
+        [-1, 1].forEach(function(side){
+          const post = new THREE.Mesh(new THREE.BoxGeometry(0.18, def.size[1], def.size[2]), frameMat);
+          post.position.set(side * (def.size[0] / 2 - 0.09), 0, 0); post.castShadow = true; g.add(post);
+        });
+        const lintel = new THREE.Mesh(new THREE.BoxGeometry(def.size[0], 0.22, def.size[2]), frameMat);
+        lintel.position.y = def.size[1] / 2 - 0.11; g.add(lintel);
+        const pivot = new THREE.Group();
+        pivot.position.set(-def.size[0] / 2 + 0.18, 0, 0); pivot.name = 'doorpivot';
+        const panel = new THREE.Mesh(new THREE.BoxGeometry(def.size[0] - 0.36, def.size[1] - 0.24, 0.09), panelMat);
+        panel.position.x = (def.size[0] - 0.36) / 2; panel.castShadow = true; pivot.add(panel);
+        const knob = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 10), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, metalness: 0.85, roughness: 0.25 }));
+        knob.position.set(def.size[0] - 0.55, 0, 0.1); pivot.add(knob);
+        const win = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.6), new THREE.MeshStandardMaterial({ color: 0x0f2a3d, emissive: 0xfbbf24, emissiveIntensity: 0.5 }));
+        win.position.set((def.size[0] - 0.36) / 2, 0.65, 0.06); pivot.add(win);
+        g.add(pivot);
+        g.position.set(x, y, z); g.rotation.y = rotY;
+        g.userData = { def, hp: hp !== null ? hp : def.hp, cooldown: 0, open: false };
+        scene.add(g); placedBuildings.push(g);
+        return g;
+      }
       if (def.id === 'campfire') {
         const g = new THREE.Group();
         const logMat = new THREE.MeshStandardMaterial({ color: 0x5c4033, roughness: 0.95 });
@@ -2181,7 +2205,7 @@
           const dx = camera.position.x - b.position.x, dz = camera.position.z - b.position.z;
           const def = b.userData.def; if (!def) return;
           const hx = def.size[0] / 2 + 0.55, hz = def.size[2] / 2 + 0.55;
-          if (Math.abs(dx) < hx && Math.abs(dz) < hz && camera.position.y < b.position.y + def.size[1] / 2) {
+          if (!(def.id === 'door' && b.userData.open) && Math.abs(dx) < hx && Math.abs(dz) < hz && camera.position.y < b.position.y + def.size[1] / 2) {
             if (hx - Math.abs(dx) < hz - Math.abs(dz)) camera.position.x = b.position.x + Math.sign(dx || 1) * hx;
             else camera.position.z = b.position.z + Math.sign(dz || 1) * hz;
           }
@@ -2620,6 +2644,16 @@
     (function(){ try {
       function clearADS(){ try { STATE.isADS = false; document.getElementById('thermal-scope').classList.remove('active'); camera.fov = 72; camera.updateProjectionMatrix(); } catch(e){} }
       window.addEventListener('blur', clearADS);
+      window.addEventListener('keydown', function(e){
+        if (e.code !== 'KeyE') return;
+        try {
+          const door = placedBuildings.find(function(b){ return b.userData.def && b.userData.def.id === 'door' && b.position.distanceTo(camera.position) < 4.5; });
+          if (door) { door.userData.open = !door.userData.open; if (typeof showToast === 'function') showToast(door.userData.open ? '門已打開' : '門已關上', 'text-sky-300'); }
+        } catch(err){}
+      });
+      setInterval(function(){
+        try { placedBuildings.forEach(function(b){ if (b.userData.def && b.userData.def.id === 'door') { const piv = b.children.find(function(c){ return c.name === 'doorpivot'; }); if (piv) { const target = b.userData.open ? -1.85 : 0; piv.rotation.y += (target - piv.rotation.y) * 0.18; } } }); } catch(err){}
+      }, 50);
       window.addEventListener('keydown', function(e){ if (e.code === 'Escape') clearADS(); });
       document.addEventListener('pointerlockchange', function(){ if (document.pointerLockElement !== canvas) clearADS(); });
     } catch(e){} })();
