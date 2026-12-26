@@ -2096,7 +2096,7 @@
         const moveRatio = Math.min(1, playerVel.length() / 10);
         weaponGroup.position.x = 0.32 + Math.sin(t * 7.5) * 0.012 * moveRatio;
         weaponGroup.position.y = -0.26 + Math.abs(Math.cos(t * 7.5)) * -0.014 * moveRatio + Math.sin(t * 1.8) * 0.004;
-        camera.rotation.order = 'YXZ'; camera.rotation.y = yaw; camera.rotation.x = pitch;
+        camera.rotation.order = 'YXZ'; camera.rotation.y = yaw; camera.rotation.x = pitch; camera.rotation.z = 0; camera.up.set(0,1,0);
         document.getElementById('hud-alt').textContent = `海拔 ${Math.round(gy)}m`;
       } else if (STATE.mode === 'vehicle' && STATE.activeVehicle) {
         const v = STATE.activeVehicle;
@@ -4774,6 +4774,7 @@
           connectPeer(currentRoom, isHostMode);
         }
 
+        [nickEl, roomInEl].forEach(function(el){ if(el){ el.addEventListener('keydown', function(e){ e.stopPropagation(); }); el.addEventListener('keyup', function(e){ e.stopPropagation(); }); }});
         createBtn.addEventListener('click', function () {
           const code = genRoomCode();
           roomInEl.value = code;
@@ -4837,6 +4838,7 @@
             </div>`;
           }
           mateListEl.innerHTML = html;
+          if (currentRoom) setStatus('已連線(MQTT) 房號' + currentRoom + ' 在線' + (remoteMap.size + 1) + '人', '#34d399');
         }
 
         // 每 200ms 同步位置、視角、血量、護盾與開槍狀態
@@ -4873,245 +4875,5 @@
     })();
   </script>
 
-  <!-- 獨立 ntfy.sh 備援連機模組 (Canvas iframe 穿透專用，零侵入附加於 </body> 前，IIFE + try/catch + typeof 完全隔離) -->
-  <script>
-    (function () {
-      'use strict';
-      try {
-        const nickEl = document.getElementById('mp-nick');
-        const squadEl = document.getElementById('mp-squad');
-        const createBtn = document.getElementById('mp-create-btn');
-        const joinBtn = document.getElementById('mp-join-btn');
-        const roomInEl = document.getElementById('mp-room-in');
-        const roomCodeEl = document.getElementById('mp-room-code');
-        const statusEl = document.getElementById('mp-status');
-        const channelEl = document.getElementById('mp-channel');
-        const mateListEl = document.getElementById('mp-mate-list');
-        if (!createBtn || !joinBtn || !roomCodeEl || !statusEl) return;
-
-        const myId = 'ntfy_' + Math.random().toString(36).slice(2, 10);
-        let activeRoom = '';
-        let ws = null;
-        let wsConnected = false;
-        let isShootingNow = false;
-        const peers = new Map();
-
-        function createAvatar3D(name) {
-          try {
-            if (typeof THREE === 'undefined' || typeof scene === 'undefined') return null;
-            const g = new THREE.Group();
-            const mat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.72, roughness: 0.28 });
-            const body = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.15, 0.5), mat);
-            body.position.y = 1.45;
-            g.add(body);
-            const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), mat);
-            head.position.y = 2.24;
-            g.add(head);
-            const c = document.createElement('canvas');
-            c.width = 256; c.height = 48;
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = 'rgba(15,23,42,0.85)';
-            ctx.fillRect(0, 0, 256, 48);
-            ctx.fillStyle = '#38bdf8';
-            ctx.font = 'bold 24px sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(name || 'Spartan', 128, 32);
-            const tex = new THREE.CanvasTexture(c);
-            const label = new THREE.Mesh(
-              new THREE.PlaneGeometry(1.75, 0.34),
-              new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide })
-            );
-            label.position.y = 2.86;
-            g.add(label);
-            scene.add(g);
-            return g;
-          } catch (e) {
-            return null;
-          }
-        }
-
-        function updateStatusText() {
-          try {
-            if (!activeRoom) return;
-            const onlineCount = peers.size + 1;
-            if (wsConnected) {
-              statusEl.textContent = `已連線(ntfy) 房號${activeRoom} 在線${onlineCount}人`;
-              statusEl.style.color = '#34d399';
-              if (channelEl) {
-                channelEl.textContent = 'ntfy.sh';
-                channelEl.style.color = '#34d399';
-              }
-            } else {
-              statusEl.textContent = `連線中(ntfy) ${activeRoom}`;
-              statusEl.style.color = '#fde047';
-            }
-          } catch (e) {}
-        }
-
-        function renderPeersList() {
-          try {
-            if (!mateListEl || !activeRoom) return;
-            const now = Date.now();
-            let html = '';
-            peers.forEach(function (rp, id) {
-              if (now - rp.lastSeen > 8000) {
-                if (rp.mesh && typeof scene !== 'undefined') scene.remove(rp.mesh);
-                peers.delete(id);
-                if (typeof remotePlayers !== 'undefined' && remotePlayers && typeof remotePlayers.delete === 'function') {
-                  remotePlayers.delete(id);
-                }
-                return;
-              }
-              html += `<div style="display:flex;justify-content:space-between;background:rgba(14,165,233,0.18);border:1px solid rgba(56,189,248,0.45);border-radius:4px;padding:2px 5px;">
-                <span style="color:#7dd3fc;font-weight:700;">${rp.name}</span>
-                <span style="color:#34d399;font-family:monospace;">HP ${Math.round(rp.hp)} 盾${Math.round(rp.shield)}</span>
-              </div>`;
-            });
-            const desired = (squadEl && parseInt(squadEl.value, 10)) || 3;
-            if (peers.size + 1 < desired) {
-              html += `<div style="display:flex;justify-content:space-between;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.35);border-radius:4px;padding:2px 5px;">
-                <span style="color:#fcd34d;font-weight:700;">蜂醫</span>
-                <span style="color:#cbd5e1;font-size:10px;">AI補位</span>
-              </div>`;
-            }
-            mateListEl.innerHTML = html;
-          } catch (e) {}
-        }
-
-        function handleRemoteData(data) {
-          try {
-            if (!data || typeof data !== 'object' || !data.id || data.id === myId) return;
-            let rp = peers.get(data.id);
-            if (!rp) {
-              const mesh = createAvatar3D(data.name || 'Spartan');
-              rp = {
-                id: data.id,
-                name: data.name || 'Spartan',
-                hp: 100,
-                shield: 100,
-                lastSeen: Date.now(),
-                mesh: mesh,
-                targetPos: (typeof THREE !== 'undefined') ? new THREE.Vector3(data.x || 0, (data.y || 2) - 1.5, data.z || 0) : null,
-                targetYaw: data.yaw || 0
-              };
-              peers.set(data.id, rp);
-              if (typeof remotePlayers !== 'undefined' && remotePlayers && typeof remotePlayers.set === 'function') {
-                remotePlayers.set(data.id, rp);
-              }
-              if (typeof showToast === 'function') {
-                showToast(`隊友 ${rp.name} 已透過 ntfy 連線加入！`, 'text-emerald-300');
-              }
-            }
-            rp.name = String(data.name || rp.name).slice(0, 12);
-            rp.hp = typeof data.hp === 'number' ? data.hp : rp.hp;
-            rp.shield = typeof data.shield === 'number' ? data.shield : rp.shield;
-            rp.lastSeen = Date.now();
-            if (rp.targetPos) rp.targetPos.set(data.x || 0, (data.y || 2) - 1.5, data.z || 0);
-            rp.targetYaw = data.yaw || 0;
-
-            if (data.shooting && typeof spawnTracer === 'function' && typeof THREE !== 'undefined') {
-              const fx = data.x || 0, fy = (data.y || 2) - 0.2, fz = data.z || 0;
-              const dy = data.yaw || 0;
-              spawnTracer(
-                new THREE.Vector3(fx, fy, fz),
-                new THREE.Vector3(fx - Math.sin(dy) * 32, fy, fz - Math.cos(dy) * 32),
-                0xfde047
-              );
-            }
-            updateStatusText();
-            renderPeersList();
-          } catch (e) {}
-        }
-
-        function connectNtfy(roomCode) {
-          try {
-            const code = String(roomCode || '').trim().toUpperCase().slice(0, 6);
-            if (!code || code === '------') return;
-            activeRoom = code;
-            if (ws) { try { ws.close(); } catch (e) {} ws = null; }
-            wsConnected = false;
-            const topic = 'extreme-island-' + code;
-            ws = new WebSocket('wss://ntfy.sh/' + topic + '/ws');
-            ws.onopen = function () {
-              wsConnected = true;
-              updateStatusText();
-            };
-            ws.onmessage = function (ev) {
-              try {
-                const outer = JSON.parse(ev.data);
-                if (outer && outer.event === 'message' && typeof outer.message === 'string') {
-                  const payload = JSON.parse(outer.message);
-                  handleRemoteData(payload);
-                }
-              } catch (e) {}
-            };
-            ws.onerror = function () {
-              wsConnected = false;
-            };
-            ws.onclose = function () {
-              wsConnected = false;
-            };
-          } catch (e) {}
-        }
-
-        createBtn.addEventListener('click', function () {
-          setTimeout(function () {
-            const code = (roomCodeEl.textContent || '').trim().toUpperCase();
-            if (code && code !== '------') connectNtfy(code);
-          }, 80);
-        });
-
-        joinBtn.addEventListener('click', function () {
-          setTimeout(function () {
-            const code = ((roomInEl && roomInEl.value) || roomCodeEl.textContent || '').trim().toUpperCase();
-            if (code && code !== '------') connectNtfy(code);
-          }, 80);
-        });
-
-        window.addEventListener('mousedown', function (e) { if (e.button === 0) isShootingNow = true; });
-        window.addEventListener('mouseup', function (e) { if (e.button === 0) isShootingNow = false; });
-
-        // 每 2000ms 透過 ntfy.sh HTTP POST 廣播自己的位置與狀態 (避免限流)
-        setInterval(function () {
-          try {
-            if (!activeRoom || typeof camera === 'undefined' || !camera || !camera.position) return;
-            const nm = (nickEl && nickEl.value ? nickEl.value : 'Spartan').trim().slice(0, 12);
-            const pyaw = (typeof yaw === 'number') ? yaw : 0;
-            const hp = (typeof STATE !== 'undefined' && STATE.player) ? STATE.player.hp : 100;
-            const sh = (typeof STATE !== 'undefined' && STATE.player) ? STATE.player.shield : 100;
-            const payload = {
-              id: myId,
-              name: nm,
-              x: Number(camera.position.x.toFixed(2)),
-              y: Number(camera.position.y.toFixed(2)),
-              z: Number(camera.position.z.toFixed(2)),
-              yaw: Number(pyaw.toFixed(3)),
-              hp: Math.round(hp),
-              shield: Math.round(sh),
-              shooting: isShootingNow
-            };
-            fetch('https://ntfy.sh/extreme-island-' + activeRoom, {
-              method: 'POST',
-              body: JSON.stringify(payload)
-            }).catch(function () {});
-            updateStatusText();
-            renderPeersList();
-          } catch (e) {}
-        }, 2000);
-
-        // 平滑插值遠端玩家 3D 模型
-        setInterval(function () {
-          try {
-            peers.forEach(function (rp) {
-              if (rp.mesh && rp.targetPos) {
-                rp.mesh.position.lerp(rp.targetPos, 0.28);
-                rp.mesh.rotation.y = rp.targetYaw;
-              }
-            });
-          } catch (e) {}
-        }, 50);
-      } catch (e) {}
-    })();
-  </script>
 </body>
 </html>
