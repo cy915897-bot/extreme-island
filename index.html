@@ -666,7 +666,7 @@
       return tex;
     }
 
-    const groundNoiseTex = createProceduralTexture('#c9c9c2', 16);
+    const groundNoiseTex = createProceduralTexture('#a8a89e', 16);
     const canvas = document.getElementById('game-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -720,9 +720,9 @@
       if (y < -0.5) c.setHex(0x164e63);
       else if (y < 0.85) c.setHex(0x9a8c6c); // 濕沙
       else if (y < 1.6) c.setHex(0xd6c496);  // 暖色沙灘
-      else if (y < 6.8) {
-        c.setHex(isOnIslandPath(x, z) ? 0xb59a72 : 0x4d7c0f); // 小徑與飽和草地
-      } else if (y < 11.5) c.setHex(0x64748b);
+      else if (y < 13.5) {
+        c.setHex(isOnIslandPath(x, z) ? 0xb59a72 : 0x557d2a); // 小徑與飽和草地
+      } else if (y < 17.5) c.setHex(0x6b7a6a);
       else c.setHex(0x94a3b8);
       const nVar = 0.88 + 0.24 * Math.abs(Math.sin(x * 0.37 + z * 0.53) * Math.cos(z * 0.29 - x * 0.17)); tColors[i * 3] = c.r * nVar; tColors[i * 3 + 1] = c.g * nVar; tColors[i * 3 + 2] = c.b * nVar;
     }
@@ -792,7 +792,7 @@
     );
     const leafTopInst = new THREE.InstancedMesh(
       new THREE.ConeGeometry(1.35, 3.6, 7),
-      new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.82 }),
+      new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.85 }),
       treeCount
     );
     const dummy = new THREE.Object3D();
