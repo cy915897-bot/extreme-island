@@ -5444,5 +5444,92 @@
     })();
   </script>
 
+
+  <button id="btn-reset-view2" style="position:fixed;left:212px;top:44%;z-index:120;background:rgba(2,6,23,0.85);color:#7dd3fc;border:1px solid rgba(125,211,252,0.6);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">回正視角</button>
+  <button id="btn-interact2" style="position:fixed;left:212px;top:calc(44% + 42px);z-index:120;background:rgba(2,6,23,0.85);color:#6ee7b7;border:1px solid rgba(110,231,183,0.6);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">E 互動（門/床）</button>
+  <button id="btn-build-house2" style="position:fixed;left:212px;top:calc(44% + 84px);z-index:120;background:rgba(2,6,23,0.85);color:#fcd34d;border:1px solid rgba(252,211,77,0.6);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">幫我建房子</button>
+  <button id="btn-next-weapon2" style="position:fixed;left:212px;top:calc(44% + 126px);z-index:120;background:rgba(2,6,23,0.85);color:#fda4af;border:1px solid rgba(253,164,175,0.6);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">換武器 Q</button>
+  <button id="btn-weapon-list2" style="position:fixed;left:212px;top:calc(44% + 168px);z-index:120;background:rgba(2,6,23,0.85);color:#fde68a;border:1px solid rgba(253,230,138,0.6);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">武器庫</button>
+  <div id="weapon-list-panel2" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:130;background:rgba(2,6,23,0.95);border:1px solid rgba(125,211,252,0.5);border-radius:16px;padding:16px;width:min(92vw,760px);max-height:82vh;overflow:auto;display:none;">
+    <div style="color:#7dd3fc;font-weight:800;font-size:16px;margin-bottom:10px;">武器庫（點選裝備）<span id="weapon-list-close2" style="float:right;cursor:pointer;color:#fda4af;">✕</span></div>
+    <div id="weapon-list-grid2" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;"></div>
+  </div>
+  <script>
+    (function(){ try {
+      function fixView(){
+        try { yaw = 0; pitch = 0; } catch(e){}
+        const cx = isFinite(camera.position.x) ? camera.position.x : 0;
+        const cz = isFinite(camera.position.z) ? camera.position.z : 18;
+        camera.position.set(cx, getTerrainHeight(cx, cz) + 2.2, cz);
+        try { if (STATE.activeVehicle && (!isFinite(STATE.activeVehicle.position.x) || !isFinite(STATE.activeVehicle.position.z))) STATE.activeVehicle.position.set(cx + 3, getTerrainHeight(cx + 3, cz) + 0.5, cz); if (STATE.mode === 'vehicle') STATE.mode = 'combat'; } catch(e){}
+        camera.rotation.order = 'YXZ'; camera.rotation.set(0, 0, 0); camera.up.set(0,1,0);
+        if (typeof showToast === 'function') showToast('視角已回正', 'text-emerald-300');
+      }
+      document.getElementById('btn-reset-view2').addEventListener('click', fixView);
+      function doInteract(){
+        try {
+          const bed = placedBuildings.find(function(b){ return b.userData.def && b.userData.def.id === 'bed' && b.position.distanceTo(camera.position) < 6.5; });
+          if (bed) {
+            const isNight = STATE.dayTime > 0.72 || STATE.dayTime < 0.24;
+            if (isNight) { STATE.day++; STATE.dayTime = 0.28; }
+            STATE.player.fatigue = 100;
+            STATE.player.hp = Math.min(100, STATE.player.hp + 35);
+            if (typeof showToast === 'function') showToast(isNight ? '睡了一覺，天亮了！疲勞全滿、生命回復' : '小睡片刻，疲勞全滿、生命回復', 'text-emerald-300');
+            return;
+          }
+          const door = placedBuildings.find(function(b){ return b.userData.def && b.userData.def.id === 'door' && b.position.distanceTo(camera.position) < 6.5; });
+          if (door) { door.userData.open = !door.userData.open; if (typeof showToast === 'function') showToast(door.userData.open ? '門已打開' : '門已關上', 'text-sky-300'); }
+          else if (typeof showToast === 'function') showToast('附近沒有門或床，走近一點再按 E', 'text-amber-300');
+        } catch(err){}
+      }
+      window.addEventListener('keydown', function(e){ if (e.code === 'KeyE') doInteract(); });
+      document.getElementById('btn-interact2').addEventListener('click', doInteract);
+      setInterval(function(){
+        try { placedBuildings.forEach(function(b){ if (b.userData.def && b.userData.def.id === 'door') { const piv = b.children.find(function(c){ return c.name === 'doorpivot'; }); if (piv) { const target = b.userData.open ? -1.85 : 0; piv.rotation.y += (target - piv.rotation.y) * 0.18; } } }); } catch(err){}
+        try { const t = Date.now() / 1000; placedBuildings.forEach(function(b){ if (b.userData.def && b.userData.def.id === 'campfire') { b.children.forEach(function(c){ if (c.name === 'flame') { c.scale.set(1 + Math.sin(t * 11) * 0.16, 1 + Math.sin(t * 13) * 0.22, 1); c.rotation.y = t * 2.4; } if (c.name === 'firelight') c.intensity = 13 + Math.sin(t * 12) * 3.5; }); } }); } catch(e){}
+      }, 90);
+      document.getElementById('btn-build-house2').addEventListener('click', function(){
+        try {
+          const def = function(id){ return BUILDING_CATALOG.find(function(d){ return d.id === id; }); };
+          const fwdX = -Math.sin(yaw), fwdZ = -Math.cos(yaw);
+          const cx = camera.position.x + fwdX * 13, cz = camera.position.z + fwdZ * 13;
+          const baseY = Math.max(WATER_LEVEL, getTerrainHeight(cx, cz));
+          const rot = Math.round(yaw / (Math.PI / 2)) * (Math.PI / 2);
+          const cos = Math.cos(rot), sin = Math.sin(rot);
+          function place(id, lx, ly, lz, extraRot){
+            spawnBuildingMesh(def(id), cx + lx * cos + lz * sin, baseY + ly, cz - lx * sin + lz * cos, rot + (extraRot || 0));
+          }
+          [-2,2].forEach(function(x){ [-2,2].forEach(function(z){ place('foundation',x,0.25,z); }); });
+          place('window',-2,2,4); place('window',2,2,4);
+          place('window',-4,2,-2,Math.PI/2); place('window',-4,2,2,Math.PI/2);
+          place('window',4,2,-2,Math.PI/2); place('window',4,2,2,Math.PI/2);
+          place('door',0,1.9,-4); place('wall',-3.1,2,-4); place('wall',3.1,2,-4);
+          [-2,2].forEach(function(x){ [-2,2].forEach(function(z){ place('roof',x,3.7,z); }); });
+          place('bed',-2.6,0.9,2.8); place('chest',2.8,1.0,3.2); place('campfire',0,0.8,0.5); place('medstation',3.0,1.4,-2.8);
+          place('stairs',0,1.0,-6.2,Math.PI);
+          place('sandbag',-3.4,1.05,-5.4); place('sandbag',3.4,1.05,-5.4);
+          if (typeof showToast === 'function') showToast('房子蓋好了！在你前方，門按 E 開關、床按 E 睡覺', 'text-emerald-300');
+        } catch(e){ if (typeof showToast === 'function') showToast('建房子失敗：' + e.message, 'text-red-300'); }
+      });
+      document.getElementById('btn-next-weapon2').addEventListener('click', function(){
+        try { STATE.activeWeapon = (STATE.activeWeapon + 1) % WEAPON_SPECS.length; applyWeaponAndModsVisuals(); updateHUD(); if (typeof showToast === 'function') showToast('武器：' + WEAPON_SPECS[STATE.activeWeapon].name, 'text-amber-300'); } catch(e){}
+      });
+      const panel = document.getElementById('weapon-list-panel2');
+      const grid = document.getElementById('weapon-list-grid2');
+      document.getElementById('btn-weapon-list2').addEventListener('click', function(){
+        grid.innerHTML = '';
+        WEAPON_SPECS.forEach(function(w, i){
+          const b = document.createElement('button');
+          b.textContent = w.name;
+          b.style.cssText = 'text-align:left;padding:8px 10px;border-radius:10px;font-size:12px;cursor:pointer;border:1px solid ' + (i === STATE.activeWeapon ? '#34d399' : '#334155') + ';background:' + (i === STATE.activeWeapon ? 'rgba(6,78,59,0.7)' : 'rgba(15,23,42,0.85)') + ';color:#e2e8f0;';
+          b.addEventListener('click', function(){ STATE.activeWeapon = i; applyWeaponAndModsVisuals(); updateHUD(); panel.style.display = 'none'; if (typeof showToast === 'function') showToast('武器：' + w.name, 'text-amber-300'); });
+          grid.appendChild(b);
+        });
+        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+      });
+      document.getElementById('weapon-list-close2').addEventListener('click', function(){ panel.style.display = 'none'; });
+      panel.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
+    } catch(e){} })();
+  </script>
 </body>
 </html>
