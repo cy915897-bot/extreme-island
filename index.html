@@ -5029,6 +5029,7 @@
             // ntfy 的 WebSocket 只能訂閱，發布必須用 HTTP POST 到 topic
             try { fetch('https://corsproxy.io/?url=' + encodeURIComponent('https://ntfy.sh/extreme-island-' + currentRoom), { method: 'POST', body: jsonStr }).then(function(r){ if (r.ok) dbgPost++; }).catch(function(e){}); } catch (e) {}
             try { fetch('https://ntfy.sh/extreme-island-' + currentRoom, { method: 'POST', body: jsonStr, mode: 'no-cors' }).then(function(){ dbgPost++; }).catch(function(e){ dbgPostErr='net'; }); } catch (e) {}
+            try { const img = new Image(); img.onload = img.onerror = function(){ dbgPost++; }; img.src = 'https://ntfy.sh/extreme-island-' + currentRoom + '/publish?message=' + encodeURIComponent(jsonStr) + '&t=' + Date.now(); } catch (e) {}
             try { fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent('https://ntfy.sh/extreme-island-' + currentRoom + '/publish?message=' + encodeURIComponent(jsonStr))).catch(function(e){}); } catch (e) {}
             try { if (pieWs && pieWs.readyState === 1) pieWs.send(jsonStr); } catch (e) {}
             try { if (droneWs && droneWs.readyState === 1) droneWs.send(JSON.stringify({type:'publish',room:'observable-room',message:payload})); } catch (e) {}
@@ -5133,6 +5134,7 @@
             if (ntfyWs) ntfyWs.close();
             ntfyWs = new WebSocket('wss://ntfy.sh/extreme-island-' + currentRoom + '/ws'); ntfyWs.onopen=function(){dbgNtfy=1;};
             try { if (pieWs) pieWs.close(); pieWs = new WebSocket('wss://demo.piesocket.com/v3/channel_1?api_key=VCXCEuvhGcBDP7XhiJJUDvR1e1D3eiVjgZ9VRiaV&notify_self=0'); pieWs.onopen=function(){dbgPie=1;}; pieWs.onmessage=function(ev){ dbgRaw++; try{ handleIncomingState(JSON.parse(ev.data)); }catch(e){} }; } catch (e) {}
+            try { if (window.__eiSse) window.__eiSse.close(); window.__eiSse = new EventSource('https://ntfy.sh/extreme-island-' + roomCode + '/sse'); window.__eiSse.onmessage = function(ev){ try { const o = JSON.parse(ev.data); if (o && o.message) handleIncomingState(JSON.parse(o.message)); } catch(e){} }; } catch (e) {}
             try { if (droneWs) droneWs.close(); droneWs = new WebSocket('wss://api.scaledrone.com/v3/websocket?channel_id=yiS12Ts5RdNhebyM'); droneWs.onopen=function(){ dbgDrone=1; droneWs.send(JSON.stringify({type:'subscribe',room:'observable-room'})); }; droneWs.onmessage=function(ev){ dbgRaw++; try{ const o=JSON.parse(ev.data); if(o && o.message) handleIncomingState(o.message); }catch(e){} }; } catch (e) {}
             ntfyWs.onmessage = function (ev) {
               try { const o = JSON.parse(ev.data); if (o && o.event === 'message' && typeof o.message === 'string') handleIncomingState(JSON.parse(o.message)); } catch (e) {}
