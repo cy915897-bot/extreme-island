@@ -206,7 +206,7 @@
         HALO 高空空降部署
       </button>
       <div class="glass-panel rounded-xl px-4 py-1.5 text-[11px] text-slate-300 flex flex-wrap justify-center gap-x-3 gap-y-1">
-        <span>[WASD]移動</span><span>[Shift]衝刺</span><span>[Space]跳躍</span><span>[1-5]武器</span><span>[R]換彈</span><span>[T]檢視</span><span>[G]建造</span><span>[U]改槍</span><span>[Y]ODST</span><span>[F]載具</span><span>[Tab]狀態</span>
+        <span>[WASD]移動</span><span>[Shift]衝刺</span><span>[Space]跳躍</span><span>[1-5]武器</span><span>[R]換彈</span><span>[T]檢視</span><span>[G]建造</span><span>[U]改槍</span><span>[Y]ODST</span><span>[F]載具</span><span onclick="toggleStatusModal()" style="cursor:pointer;text-decoration:underline">[Tab]狀態</span>
       </div>
     </div>
   </div>
@@ -1853,6 +1853,7 @@
     window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
     window.addEventListener('keydown', (e) => {
+      if (e.code === 'Tab') { e.preventDefault(); if (!e.repeat) toggleStatusModal(); return; }
       keys[e.code] = true;
       if (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3' || e.code === 'Digit4' || e.code === 'Digit5') {
         const idx = parseInt(e.code.replace('Digit', ''), 10) - 1;
