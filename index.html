@@ -5677,7 +5677,7 @@
       setInterval(function(){
         try {
           WEAPON_SPECS.forEach(function(w, i){
-            if (/複合弓|十字弩/.test(w.name)) { STATE.ammo[i] = 999; STATE.reserve[i] = 9999; }
+            if (/複合弓|十字弩/.test(w.name)) { if (!(window.__bowNeedReloadIdx === i)) STATE.ammo[i] = 999; STATE.reserve[i] = 9999; }
           });
         } catch(e){}
       }, 300);
@@ -5848,7 +5848,8 @@
           if (STATE.isReloading || STATE.mode !== 'combat' || STATE.buildMode) return;
           if (!isBow(STATE.activeWeapon)) return;
           STATE.isReloading = true;
-          STATE.isEmptyReload = false;
+          STATE.isEmptyReload = true;
+          window.__bowNeedReloadIdx = -1;
           STATE.reloadTimer = isCross(STATE.activeWeapon) ? 1.2 : 0.8;
           STATE.reloadStage = 1;
           if (typeof playSynthSound === 'function') playSynthSound('reload_click');
@@ -5858,11 +5859,14 @@
       window.addEventListener('keydown', function(e){
         if (e.code === 'KeyR') startBowReload(true);
       });
-      // 射後自動上箭:偵測箭數減少(無限補充前)
+      // 射完手動裝填:偵測射擊後進入待裝填,按R才搖柄拉弦/上箭,不自動
       setInterval(function(){
         try {
-          if (STATE.mode === 'combat' && !STATE.isReloading && isBow(STATE.activeWeapon) && STATE.ammo[STATE.activeWeapon] < 999) {
-            startBowReload(false);
+          if (STATE.mode === 'combat' && !STATE.isReloading && isBow(STATE.activeWeapon) && STATE.ammo[STATE.activeWeapon] < 999 && STATE.ammo[STATE.activeWeapon] > 0) {
+            window.__bowNeedReloadIdx = STATE.activeWeapon;
+            STATE.ammo[STATE.activeWeapon] = 0;
+            if (typeof updateHUD === 'function') updateHUD();
+            if (typeof showToast === 'function') showToast(isCross(STATE.activeWeapon) ? '按 [R] 手動裝填 — 搖柄拉弦' : '按 [R] 手動上箭', 'text-amber-300');
           }
         } catch(e){}
       }, 50);
