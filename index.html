@@ -1504,7 +1504,7 @@
     function spawnBuildingMesh(def, x, y, z, rotY = 0, hp = null) {
       const m = new THREE.Mesh(
         new THREE.BoxGeometry(def.size[0], def.size[1], def.size[2]),
-        new THREE.MeshStandardMaterial({ color: def.color, roughness: 0.72, metalness: 0.25 })
+        new THREE.MeshStandardMaterial({ color: def.color, map: groundNoiseTex, bumpMap: groundNoiseTex, bumpScale: 0.35, roughness: 0.78, metalness: 0.18 })
       );
       m.position.set(x, y, z);
       m.rotation.y = rotY;
@@ -1512,6 +1512,21 @@
       m.receiveShadow = true;
       const edges = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0x1c1917, transparent: true, opacity: 0.55 }));
       m.add(edges);
+      if (def.size[1] >= 2.2 && def.size[0] >= 2) {
+        const winMat = new THREE.MeshStandardMaterial({ color: 0x0f2a3d, emissive: 0xfbbf24, emissiveIntensity: 0.55, roughness: 0.2, metalness: 0.6 });
+        const cols = Math.max(1, Math.floor(def.size[0] / 1.6));
+        for (let wi = 0; wi < cols; wi++) {
+          [-1, 1].forEach(function(side){
+            const win = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.9), winMat);
+            win.position.set(-def.size[0]/2 + (wi + 0.5) * (def.size[0] / cols), 0.35, side * (def.size[2] / 2 + 0.03));
+            if (side < 0) win.rotation.y = Math.PI;
+            m.add(win);
+          });
+        }
+        const door = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 1.9), new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.65, metalness: 0.4 }));
+        door.position.set(0, -def.size[1] / 2 + 0.95, def.size[2] / 2 + 0.04);
+        m.add(door);
+      }
       if (def.size[1] >= 2.5) { const trim = new THREE.Mesh(new THREE.BoxGeometry(def.size[0] + 0.25, 0.18, def.size[2] + 0.25), new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.6, metalness: 0.35 })); trim.position.y = def.size[1] / 2 + 0.05; trim.castShadow = true; m.add(trim); }
       m.userData = { def, hp: hp !== null ? hp : def.hp, cooldown: 0 };
       scene.add(m);
