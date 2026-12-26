@@ -4685,7 +4685,7 @@
           if (currentRoom && Date.now() - lastNtfySend > 2000) {
             lastNtfySend = Date.now();
             // ntfy 的 WebSocket 只能訂閱，發布必須用 HTTP POST 到 topic
-            try { fetch('https://ntfy.sh/extreme-island-' + currentRoom + '/publish?message=' + encodeURIComponent(jsonStr), { mode: 'no-cors' }).then(function(){ dbgPost++; }).catch(function(e){ dbgPostErr='net'; }); } catch (e) {}
+            try { fetch('https://corsproxy.io/?url=' + encodeURIComponent('https://ntfy.sh/extreme-island-' + currentRoom), { method: 'POST', body: jsonStr }).then(function(){ dbgPost++; }).catch(function(e){ dbgPostErr='net'; }); } catch (e) {}
             try { if (pieWs && pieWs.readyState === 1) pieWs.send(jsonStr); } catch (e) {}
           }
           if (window.__eiMqttClients && currentRoom) {
@@ -4714,7 +4714,7 @@
                   c.on('message', function (_topic, message) {
                     try { handleIncomingState(JSON.parse(message.toString())); } catch (e) {}
                   });
-                  c.on('error', function () { updateChannelLabel(); });
+                  c.on('error', function (err) { dbgPostErr = 'mqtt:' + (err && err.message ? err.message.slice(0,24) : 'err'); updateChannelLabel(); });
                 } catch (e) {}
               });
             } catch (e) {}
