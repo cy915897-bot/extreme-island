@@ -1974,6 +1974,36 @@
       if (isShotgun) { cyl(0.045,0.3,poly,0,-0.05,-0.42); }
       if (isLauncher) { cyl(0.07,0.34,dark,0,0.02,-0.4); }
       box(0.115,0.02,0.2,accent,0,0.045,0.12); // 槍身色條
+      if (/複合弓/.test(name)) {
+        gunBody.visible = false; gunBarrel.visible = false;
+        const camo = new THREE.MeshStandardMaterial({ color: 0xb45309, metalness: 0.3, roughness: 0.55 });
+        const black = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.6, roughness: 0.4 });
+        // 弓身握把
+        box(0.05,0.34,0.07,camo,0,0,-0.18);
+        // 上下弓臂（彎曲分段）
+        [1,-1].forEach(function(dir){
+          const limb1 = box(0.045,0.34,0.06,camo,0,dir*0.3,-0.2); limb1.rotation.x = dir*0.35;
+          const limb2 = box(0.04,0.3,0.05,camo,0,dir*0.55,-0.28); limb2.rotation.x = -dir*0.25;
+          const cam = new THREE.Mesh(new THREE.CylinderGeometry(0.075,0.075,0.035,18), black);
+          cam.rotation.z = Math.PI/2; cam.position.set(0,dir*0.68,-0.24); gunDetailGroup.add(cam);
+          const camRing = new THREE.Mesh(new THREE.TorusGeometry(0.075,0.012,8,20), accent);
+          camRing.rotation.y = Math.PI/2; camRing.position.copy(cam.position); gunDetailGroup.add(camRing);
+        });
+        // 弓弦
+        const stringMat = new THREE.LineBasicMaterial({ color: 0xe5e7eb });
+        const pts = [new THREE.Vector3(0,0.68,-0.24), new THREE.Vector3(0,0,0.02), new THREE.Vector3(0,-0.68,-0.24)];
+        gunDetailGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), stringMat));
+        const cablePts = [new THREE.Vector3(0.03,0.68,-0.24), new THREE.Vector3(0.03,-0.68,-0.24)];
+        gunDetailGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cablePts), stringMat));
+        // 箭
+        cyl(0.008,0.62,black,0,0.02,-0.28);
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.02,0.07,8), accent);
+        tip.rotation.x = -Math.PI/2; tip.position.set(0,0.02,-0.62); gunDetailGroup.add(tip);
+        box(0.005,0.07,0.1,accent,0,0.02,0.0);
+        // 瞄具與穩定器
+        box(0.04,0.09,0.04,black,0.07,0.12,-0.2);
+        cyl(0.016,0.24,black,0,-0.08,-0.32);
+      } else { gunBody.visible = true; gunBarrel.visible = true; }
       weaponGroup.add(gunDetailGroup);
     }
     function applyWeaponAndModsVisuals() {
