@@ -2223,7 +2223,7 @@
           const dx = camera.position.x - b.position.x, dz = camera.position.z - b.position.z;
           const def = b.userData.def; if (!def) return;
           const hx = def.size[0] / 2 + 0.55, hz = def.size[2] / 2 + 0.55;
-          if (!(def.id === 'door' && b.userData.open) && Math.abs(dx) < hx && Math.abs(dz) < hz && camera.position.y < b.position.y + def.size[1] / 2) {
+          if (def.id !== 'stairs' && !(def.id === 'door' && b.userData.open) && Math.abs(dx) < hx && Math.abs(dz) < hz && camera.position.y < b.position.y + def.size[1] / 2) {
             if (hx - Math.abs(dx) < hz - Math.abs(dz)) camera.position.x = b.position.x + Math.sign(dx || 1) * hx;
             else camera.position.z = b.position.z + Math.sign(dz || 1) * hz;
           }
@@ -2233,7 +2233,19 @@
         verticalVel -= 19.6 * dt;
         camera.position.y += verticalVel * dt;
         const gy = getTerrainHeight(camera.position.x, camera.position.z);
-        const floorY = Math.max(WATER_LEVEL - 0.3, gy) + 1.9;
+        let floorY = Math.max(WATER_LEVEL - 0.3, gy) + 1.9;
+        placedBuildings.forEach(function(b){
+          const def = b.userData.def; if (!def) return;
+          const dx = camera.position.x - b.position.x, dz = camera.position.z - b.position.z;
+          const cos = Math.cos(-b.rotation.y), sin = Math.sin(-b.rotation.y);
+          const lx = dx * cos - dz * sin, lz = dx * sin + dz * cos;
+          if (Math.abs(lx) < def.size[0] / 2 && Math.abs(lz) < def.size[2] / 2) {
+            let top;
+            if (def.id === 'stairs') top = b.position.y - def.size[1] / 2 + ((lz + def.size[2] / 2) / def.size[2]) * def.size[1];
+            else top = b.position.y + def.size[1] / 2;
+            if (top + 1.9 > floorY && camera.position.y > top - 0.6) floorY = top + 1.9;
+          }
+        });
         if (camera.position.y <= floorY) {
           if (!isGrounded && verticalVel < -5) landingDip = Math.min(0.28, -verticalVel * 0.022);
           camera.position.y = floorY;
