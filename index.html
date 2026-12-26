@@ -1785,7 +1785,7 @@
       const spec = WEAPON_SPECS[STATE.activeWeapon];
       if (STATE.ammo[STATE.activeWeapon] <= 0) {
         if (/連弩/.test(spec.name)) { showToast('按 [R] 1次換箭匣（箭矢無限）', 'text-amber-300'); return; }
-        if (/複合弓|十字弩/.test(spec.name)) { showToast(/十字弩/.test(spec.name) ? '按 [R] 手動裝填 — 搖柄拉弦 1次 0.4秒' : '按 [R] 手動上箭', 'text-amber-300'); return; }
+        if (/複合弓|十字弩/.test(spec.name)) { showToast(/十字弩/.test(spec.name) ? '十字弩射完按 [R] 1次裝填 — 搖柄拉弦 1次 0.4秒' : '複合弓射完按 [R] 1次上箭', 'text-amber-300'); return; }
         startReload();
         return;
       }
@@ -5864,13 +5864,14 @@
           if (STATE.isReloading || STATE.mode !== 'combat' || STATE.buildMode) return;
           if (!isBow(STATE.activeWeapon)) return;
           if (isRepeat(STATE.activeWeapon) && STATE.ammo[STATE.activeWeapon] >= 10) return; // 連弩滿匣不用換
+          if (!isRepeat(STATE.activeWeapon) && STATE.ammo[STATE.activeWeapon] >= 999) return; // 已上箭/裝填好,射完按R 1次即可
           STATE.isReloading = true;
           STATE.isEmptyReload = true;
           window.__bowNeedReloadIdx = -1;
           STATE.reloadTimer = isRepeat(STATE.activeWeapon) ? 1.0 : (isCross(STATE.activeWeapon) ? 0.7 : 0.8);
           STATE.reloadStage = 1;
           if (typeof playSynthSound === 'function') playSynthSound('reload_click');
-          if (manual && typeof showToast === 'function') showToast(isRepeat(STATE.activeWeapon) ? '連弩換箭匣中 — 按 R 1次就好（箭矢無限）' : (isCross(STATE.activeWeapon) ? '十字弩裝填弩箭（箭矢無限）' : '複合弓上箭（箭矢無限）'), 'text-cyan-300');
+          if (manual && typeof showToast === 'function') showToast(isRepeat(STATE.activeWeapon) ? '連弩換箭匣中 — 按 R 1次就好（箭矢無限）' : (isCross(STATE.activeWeapon) ? '十字弩裝填中 — 按 R 1次就好（箭矢無限）' : '複合弓上箭中 — 按 R 1次就好（箭矢無限）'), 'text-cyan-300');
         } catch(e){}
       }
       window.addEventListener('keydown', function(e){
@@ -5883,7 +5884,7 @@
             window.__bowNeedReloadIdx = STATE.activeWeapon;
             STATE.ammo[STATE.activeWeapon] = 0;
             if (typeof updateHUD === 'function') updateHUD();
-            if (typeof showToast === 'function') showToast(isCross(STATE.activeWeapon) ? '按 [R] 手動裝填 — 搖柄拉弦 1次 0.4秒' : '按 [R] 手動上箭', 'text-amber-300');
+            if (typeof showToast === 'function') showToast(isCross(STATE.activeWeapon) ? '十字弩射完按 [R] 1次裝填 — 搖柄拉弦 1次 0.4秒' : '複合弓射完按 [R] 1次上箭', 'text-amber-300');
           }
         } catch(e){}
       }, 50);
@@ -5962,7 +5963,7 @@
       requestAnimationFrame(frame);
     } catch(e){} })();
   </script>
-  <div id="bow-prompt" style="position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:48;display:none;pointer-events:none;background:rgba(69,26,3,.88);border:1px solid rgba(251,191,36,.8);color:#fde68a;border-radius:9999px;padding:7px 16px;font-size:13px;font-weight:800;">按 [R] 手動裝填 — 搖柄拉弦 1次 0.4秒</div>
+  <div id="bow-prompt" style="position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:48;display:none;pointer-events:none;background:rgba(69,26,3,.88);border:1px solid rgba(251,191,36,.8);color:#fde68a;border-radius:9999px;padding:7px 16px;font-size:13px;font-weight:800;">十字弩射完按 [R] 1次裝填 — 搖柄拉弦 1次 0.4秒</div>
   <script>
     (function(){ try {
       var el = document.getElementById('bow-prompt');
@@ -5973,7 +5974,7 @@
           var needRepeat = /連弩/.test(wname) && STATE.ammo[STATE.activeWeapon] <= 0;
           var need = (needBow || needRepeat) && !STATE.isReloading && STATE.mode === 'combat';
           el.style.display = need ? 'block' : 'none';
-          if (need) el.textContent = needRepeat ? '按 [R] 1次換箭匣（箭矢無限）' : (/十字弩/.test(wname) ? '按 [R] 手動裝填 — 搖柄拉弦 1次 0.4秒' : '按 [R] 手動上箭');
+          if (need) el.textContent = needRepeat ? '按 [R] 1次換箭匣（箭矢無限）' : (/十字弩/.test(wname) ? '十字弩射完按 [R] 1次裝填 — 搖柄拉弦 1次 0.4秒' : '複合弓射完按 [R] 1次上箭');
         } catch(e){}
       }, 150);
     } catch(e){} })();
