@@ -5834,5 +5834,107 @@
       requestAnimationFrame(frame);
     } catch(e){} })();
   </script>
+  <!-- 複合弓/十字弩換彈動畫:箭矢無限,射後自動上箭/裝填,R手動上箭 -->
+  <script>
+    (function(){ try {
+      var wrap = document.getElementById('reload-bar-wrap');
+      var fill = document.getElementById('reload-bar-fill');
+      var pct = document.getElementById('reload-bar-pct');
+      var label = document.getElementById('reload-bar-label');
+      function isBow(i){ return /複合弓|十字弩/.test(WEAPON_SPECS[i].name); }
+      function isCross(i){ return /十字弩/.test(WEAPON_SPECS[i].name); }
+      function startBowReload(manual){
+        try {
+          if (STATE.isReloading || STATE.mode !== 'combat' || STATE.buildMode) return;
+          if (!isBow(STATE.activeWeapon)) return;
+          STATE.isReloading = true;
+          STATE.isEmptyReload = false;
+          STATE.reloadTimer = isCross(STATE.activeWeapon) ? 1.2 : 0.8;
+          STATE.reloadStage = 1;
+          if (typeof playSynthSound === 'function') playSynthSound('reload_click');
+          if (manual && typeof showToast === 'function') showToast(isCross(STATE.activeWeapon) ? '十字弩裝填弩箭（箭矢無限）' : '複合弓上箭（箭矢無限）', 'text-cyan-300');
+        } catch(e){}
+      }
+      window.addEventListener('keydown', function(e){
+        if (e.code === 'KeyR') startBowReload(true);
+      });
+      // 射後自動上箭:偵測箭數減少(無限補充前)
+      setInterval(function(){
+        try {
+          if (STATE.mode === 'combat' && !STATE.isReloading && isBow(STATE.activeWeapon) && STATE.ammo[STATE.activeWeapon] < 999) {
+            startBowReload(false);
+          }
+        } catch(e){}
+      }, 50);
+
+      // 手 + 箭
+      var hand = new THREE.Group();
+      var glove = new THREE.MeshStandardMaterial({ color: 0x3f4a3c, roughness: 0.85 });
+      var skin = new THREE.MeshStandardMaterial({ color: 0xc98d64, roughness: 0.7 });
+      hand.add(new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.1, 0.045), glove));
+      for (var fi = 0; fi < 4; fi++) {
+        var f = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.055, 0.02), skin);
+        f.position.set(-0.027 + fi * 0.018, 0.07, 0.01); f.rotation.x = -0.7; hand.add(f);
+      }
+      var sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.3, 8), new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.9 }));
+      sleeve.position.set(0.05, -0.19, 0.06); sleeve.rotation.z = -0.35; sleeve.rotation.x = 0.4; hand.add(sleeve);
+      hand.visible = false; weaponGroup.add(hand);
+
+      var arrow = new THREE.Group();
+      var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.62, 6), new THREE.MeshStandardMaterial({ color: 0x1f2937 }));
+      shaft.rotation.x = Math.PI / 2; arrow.add(shaft);
+      var tip = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.06, 8), new THREE.MeshStandardMaterial({ color: 0xfb923c, metalness: 0.7 }));
+      tip.rotation.x = -Math.PI / 2; tip.position.z = -0.34; arrow.add(tip);
+      var fl1 = new THREE.Mesh(new THREE.BoxGeometry(0.002, 0.05, 0.09), new THREE.MeshStandardMaterial({ color: 0xfb923c, side: THREE.DoubleSide }));
+      fl1.position.z = 0.26; arrow.add(fl1);
+      var fl2 = fl1.clone(); fl2.rotation.z = Math.PI / 2; arrow.add(fl2);
+      arrow.visible = false; weaponGroup.add(arrow);
+
+      var active = false, total = 1;
+      function clamp01(v){ return Math.max(0, Math.min(1, v)); }
+      function seg(p,a,b){ return clamp01((p-a)/(b-a)); }
+      function ease(v){ return v*v*(3-2*v); }
+      function lerp(a,b,v){ return a+(b-a)*v; }
+      function frame(){
+        requestAnimationFrame(frame);
+        try {
+          var bow = isBow(STATE.activeWeapon), cross = isCross(STATE.activeWeapon);
+          if (STATE.isReloading && bow && !active) { active = true; total = Math.max(0.2, STATE.reloadTimer || 0.8); }
+          if (!STATE.isReloading || !bow) {
+            if (active) { active = false; hand.visible = false; arrow.visible = false; weaponGroup.rotation.set(0,0,0); weaponGroup.position.x = 0.32; weaponGroup.position.y = -0.26; if (wrap) wrap.style.display = 'none'; }
+            return;
+          }
+          var p = clamp01(1 - (STATE.reloadTimer || 0) / total);
+          if (wrap) { wrap.style.display = 'block'; label.textContent = cross ? '裝填弩箭中' : '上箭中'; fill.style.width = Math.round(p*100)+'%'; pct.textContent = Math.round(p*100)+'%'; }
+          var tilt = ease(seg(p,0,0.18)) - ease(seg(p,0.82,1));
+          weaponGroup.rotation.z = (cross ? 0.12 : 0.34) * tilt;
+          weaponGroup.rotation.x = (cross ? 0.5 : 0.18) * tilt;
+          weaponGroup.rotation.y = -0.18 * tilt;
+          weaponGroup.position.x = 0.32 - 0.04 * tilt;
+          weaponGroup.position.y = -0.26 - 0.06 * tilt;
+          // 手:弓=取箭搭弦拉弦;弩=搖柄拉弦裝箭
+          hand.visible = p > 0.03 && p < 0.97;
+          if (cross) {
+            var ang = seg(p, 0.15, 0.65) * Math.PI * 4;
+            hand.position.set(0.14, -0.08 + Math.sin(ang) * 0.07, 0.02 + Math.cos(ang) * 0.07);
+            if (p >= 0.65) hand.position.set(lerp(0.14, 0, seg(p,0.65,0.85)), lerp(-0.08, -0.2, seg(p,0.65,0.85)), -0.05);
+          } else {
+            if (p < 0.4) hand.position.set(0.05, lerp(-0.5, -0.05, ease(seg(p,0.05,0.4))), lerp(0.15, -0.1, ease(seg(p,0.05,0.4))));
+            else if (p < 0.75) hand.position.set(0.02, 0.0, lerp(-0.1, 0.16, ease(seg(p,0.4,0.75)))); // 拉弦
+            else hand.position.set(0.05, lerp(0, -0.45, seg(p,0.75,1)), 0.1);
+          }
+          hand.rotation.set(-0.4, 0, 0.25 * tilt);
+          // 新箭滑入定位
+          arrow.visible = p >= 0.3 && p < 0.98;
+          if (arrow.visible) {
+            var inn = ease(seg(p, 0.3, 0.7));
+            arrow.position.set(0, lerp(-0.18, cross ? 0.05 : 0.02, inn), lerp(0.25, cross ? -0.12 : -0.18, inn));
+            arrow.scale.setScalar(cross ? 0.62 : 0.85);
+          }
+        } catch(e){}
+      }
+      requestAnimationFrame(frame);
+    } catch(e){} })();
+  </script>
 </body>
 </html>
