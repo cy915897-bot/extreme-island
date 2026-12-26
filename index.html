@@ -4685,7 +4685,7 @@
           if (currentRoom && Date.now() - lastNtfySend > 2000) {
             lastNtfySend = Date.now();
             // ntfy 的 WebSocket 只能訂閱，發布必須用 HTTP POST 到 topic
-            try { fetch('https://ntfy.sh/extreme-island-' + currentRoom, { method: 'POST', mode: 'no-cors', body: jsonStr }).then(function(){ dbgPost++; }).catch(function(e){ dbgPostErr='net'; }); } catch (e) {}
+            try { fetch('https://ntfy.sh/extreme-island-' + currentRoom + '/publish?message=' + encodeURIComponent(jsonStr), { mode: 'no-cors' }).then(function(){ dbgPost++; }).catch(function(e){ dbgPostErr='net'; }); } catch (e) {}
             try { if (pieWs && pieWs.readyState === 1) pieWs.send(jsonStr); } catch (e) {}
           }
           if (window.__eiMqttClients && currentRoom) {
@@ -4700,7 +4700,7 @@
               if (window.__eiMqttClients) { window.__eiMqttClients.forEach(function(c){ try{c.end(true);}catch(e){} }); }
               window.__eiMqttClients = [];
               mqttClient = null;
-              var brokers = ['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+              var brokers = ['wss://mqtt.eclipseprojects.io/mqtt','wss://broker.hivemq.com:443/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
               brokers.forEach(function(url, bi){
                 try {
                   var c = window.mqtt.connect(url, { clean: true, connectTimeout: 8000, reconnectPeriod: 3000, clientId: 'ei_' + myId + '_' + bi });
