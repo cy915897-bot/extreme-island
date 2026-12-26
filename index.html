@@ -242,7 +242,7 @@
 
   <!-- 左側中段：3 位 AI 隊友狀態 HUD (友軍小隊，非代打) -->
   <div id="squad-hud" class="fixed top-28 left-3 z-30 glass-panel rounded-xl p-2 text-[10px] space-y-1.5 min-w-[165px] hidden">
-    <div class="text-[10px] font-bold text-cyan-300 border-b border-slate-700/60 pb-0.5">友軍小隊 (3人)</div>
+    <div class="text-[10px] font-bold text-cyan-300 border-b border-slate-700/60 pb-0.5">友軍小隊 (5人)</div>
     <div id="squad-list" class="space-y-1.5"></div>
   </div>
 
@@ -4658,7 +4658,7 @@
             const v = findTargetVehicle(slot);
             nameEl.textContent = v && v.userData && v.userData.name ? v.userData.name : slot.label;
             if (v && v.position) {
-              const d = Math.round(v.position.distanceTo(camera.position));
+              const d = (isFinite(v.position.distanceTo(camera.position)) ? Math.round(v.position.distanceTo(camera.position)) : '—');
               distEl.textContent = String(d);
             } else {
               distEl.textContent = '--';
