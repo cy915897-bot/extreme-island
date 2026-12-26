@@ -1895,11 +1895,21 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
+    let dragLook = null;
     window.addEventListener('mousemove', (e) => {
       if (document.pointerLockElement === canvas) {
         yaw -= e.movementX * 0.0022;
         pitch = Math.max(-1.45, Math.min(1.45, pitch - e.movementY * 0.0022));
+      } else if (dragLook && (STATE.mode === 'combat' || STATE.mode === 'vehicle')) {
+        yaw -= (e.clientX - dragLook.x) * 0.005;
+        pitch = Math.max(-1.45, Math.min(1.45, pitch - (e.clientY - dragLook.y) * 0.005));
+        dragLook = { x: e.clientX, y: e.clientY };
       }
+    });
+    canvas.addEventListener('mousedown', (e) => { dragLook = { x: e.clientX, y: e.clientY }; if (STATE.mode === 'combat') requestFPSPointerLock(); });
+    window.addEventListener('mouseup', () => { dragLook = null; });
+    document.addEventListener('pointerlockchange', () => {
+      if (document.pointerLockElement !== canvas && STATE.mode === 'combat') showToast('視角已解鎖：點畫面重新鎖定，或按住左鍵拖曳轉視角', 'text-amber-300');
     });
 
     window.addEventListener('wheel', (e) => {
