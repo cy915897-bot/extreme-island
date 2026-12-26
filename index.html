@@ -163,7 +163,7 @@
     </div>
     <div class="pointer-events-auto flex flex-col items-center gap-3">
       <!-- WebRTC + PeerJS 跨裝置連機面板 -->
-      <div class="glass-panel rounded-2xl p-3.5 w-[92vw] max-w-md space-y-2.5 text-xs border border-cyan-400/30 shadow-xl">
+      <div style="display:none" class="glass-panel rounded-2xl p-3.5 w-[92vw] max-w-md space-y-2.5 text-xs border border-cyan-400/30 shadow-xl">
         <div class="flex items-center justify-between border-b border-slate-700/70 pb-1.5">
           <span class="font-bold text-cyan-300">🌐 跨裝置連機 (WebRTC + PeerJS)</span>
           <span id="net-status" class="text-[11px] text-slate-300">單機模式</span>
@@ -176,9 +176,9 @@
             <select id="net-squad-size" onchange="setDesiredSquadSize(this.value)" class="bg-slate-900 border border-slate-700 rounded px-2 py-1 text-white">
               <option value="1">1 位 (蜂醫)</option>
               <option value="2">2 位</option>
-              <option value="3" selected>3 位 (預設)</option>
+              <option value="3">3 位</option>
               <option value="4">4 位</option>
-              <option value="5">5 位 (滿編)</option>
+              <option value="5" selected>5 位 (滿編)</option>
             </select>
           </label>
         </div>
@@ -4500,9 +4500,9 @@
       <select id="mp-squad" title="隊友人數">
         <option value="1">1人</option>
         <option value="2">2人</option>
-        <option value="3" selected>3人</option>
+        <option value="3">3人</option>
         <option value="4">4人</option>
-        <option value="5">5人</option>
+        <option value="5" selected>5人</option>
       </select>
     </div>
     <div style="display:flex;gap:4px;margin-bottom:5px;">
