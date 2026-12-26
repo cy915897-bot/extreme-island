@@ -465,7 +465,7 @@
     // 跨裝置連機狀態 (WebRTC + PeerJS)
     let peer = null;
     let isHost = false;
-    let desiredSquadSize = 3;
+    let desiredSquadSize = 5;
     const netConns = new Map();
     const remotePlayers = new Map();
     let netSyncTimer = 0;
@@ -2222,7 +2222,7 @@
         const gy = Math.max(WATER_LEVEL, getTerrainHeight(camera.position.x, camera.position.z)) + 1.9;
         if (camera.position.y <= gy) {
           camera.position.y = gy;
-          STATE.player.hp = 100;
+          pitch = 0; STATE.player.hp = 100;
           STATE.player.shield = 100;
           STATE.player.shieldBroken = false;
           STATE.player.lastHitTime = 0;
@@ -2677,8 +2677,8 @@
     } catch (e) {} })();
   </script>
 
-  <button id="btn-interact" style="position:fixed;left:14px;top:370px;z-index:90;background:rgba(2,6,23,0.78);color:#6ee7b7;border:1px solid rgba(110,231,183,0.5);border-radius:10px;padding:7px 12px;font-size:12px;cursor:pointer;">E 互動（門/床）</button>
-  <button id="btn-reset-view" style="position:fixed;left:14px;top:330px;z-index:90;background:rgba(2,6,23,0.78);color:#7dd3fc;border:1px solid rgba(125,211,252,0.5);border-radius:10px;padding:7px 12px;font-size:12px;cursor:pointer;">回正視角</button>
+  <button id="btn-interact" style="position:fixed;left:14px;bottom:210px;z-index:90;background:rgba(2,6,23,0.78);color:#6ee7b7;border:1px solid rgba(110,231,183,0.5);border-radius:10px;padding:7px 12px;font-size:12px;cursor:pointer;">E 互動（門/床）</button>
+  <button id="btn-reset-view" style="position:fixed;left:14px;bottom:250px;z-index:90;background:rgba(2,6,23,0.78);color:#7dd3fc;border:1px solid rgba(125,211,252,0.5);border-radius:10px;padding:7px 12px;font-size:12px;cursor:pointer;">回正視角</button>
   <script>
     (function(){ try {
       function fixView(){
@@ -2729,7 +2729,7 @@
     } catch(e){} })();
   </script>
 
-  <button id="btn-build-house" style="position:fixed;left:14px;top:410px;z-index:90;background:rgba(2,6,23,0.82);color:#fcd34d;border:1px solid rgba(252,211,77,0.55);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">幫我建房子</button>
+  <button id="btn-build-house" style="position:fixed;left:14px;bottom:170px;z-index:90;background:rgba(2,6,23,0.82);color:#fcd34d;border:1px solid rgba(252,211,77,0.55);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">幫我建房子</button>
   <script>
     (function(){ try {
       document.getElementById('btn-build-house').addEventListener('click', function(){
@@ -2792,7 +2792,7 @@
     } catch(e){} })();
   </script>
 
-  <button id="btn-next-weapon" style="position:fixed;left:14px;top:450px;z-index:90;background:rgba(2,6,23,0.82);color:#fda4af;border:1px solid rgba(253,164,175,0.55);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">換武器 Q</button>
+  <button id="btn-next-weapon" style="position:fixed;left:14px;bottom:130px;z-index:90;background:rgba(2,6,23,0.82);color:#fda4af;border:1px solid rgba(253,164,175,0.55);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">換武器 Q</button>
   <script>
     (function(){ try {
       document.getElementById('btn-next-weapon').addEventListener('click', function(){
@@ -2801,6 +2801,15 @@
           applyWeaponAndModsVisuals(); updateHUD();
           if (typeof showToast === 'function') showToast('武器：' + WEAPON_SPECS[STATE.activeWeapon].name, 'text-amber-300');
         } catch(e){}
+      });
+    } catch(e){} })();
+  </script>
+
+  <script>
+    (function(){ try {
+      ['build-menu','mp-panel'].forEach(function(id){
+        const el = document.getElementById(id);
+        if (el) { el.addEventListener('pointerdown', function(e){ e.stopPropagation(); }); el.addEventListener('mousedown', function(e){ e.stopPropagation(); }); }
       });
     } catch(e){} })();
   </script>
