@@ -386,7 +386,7 @@
       dayTime: 0.33,
       timeSpeedIdx: 1,
       weatherIdx: 0,
-      quality: 0,
+      quality: 2,
       dropGraceTimer: 0,
       funds: 5000,
       kills: 0,
@@ -662,7 +662,7 @@
       ctx.putImageData(img, 0, 0);
       const tex = new THREE.CanvasTexture(c);
       tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
-      tex.repeat.set(6, 6);
+      tex.repeat.set(160, 160); tex.anisotropy = 8;
       return tex;
     }
 
@@ -730,7 +730,7 @@
     terrainGeo.computeVertexNormals();
     const terrainMesh = new THREE.Mesh(
       terrainGeo,
-      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.88, metalness: 0.04 })
+      new THREE.MeshStandardMaterial({ vertexColors: true, map: groundNoiseTex, bumpMap: groundNoiseTex, bumpScale: 0.6, roughness: 0.92, metalness: 0.02 })
     );
     terrainMesh.receiveShadow = true;
     scene.add(terrainMesh);
@@ -1993,7 +1993,7 @@
       if (fpsAccum >= 1.0) {
         const fps = Math.round(fpsFrames / fpsAccum);
         document.getElementById('hud-fps').textContent = fps;
-        if (fps < 32 && STATE.quality > 0) applyQuality(STATE.quality - 1);
+        if (fps < 18 && STATE.quality > 0) applyQuality(STATE.quality - 1);
         fpsAccum = 0; fpsFrames = 0;
       }
 
