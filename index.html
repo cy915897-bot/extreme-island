@@ -333,7 +333,23 @@
       { id: 1, name: 'AWM .338 重型狙擊槍', rpm: 45, mag: 5, dmg: 160, auto: false, sound: 'shoot_awm', color: 0x38bdf8, recoil: 0.065 },
       { id: 2, name: 'MP7A2 戰術衝鋒槍', rpm: 950, mag: 40, dmg: 22, auto: true, sound: 'shoot_mp7', color: 0xc084fc, recoil: 0.011 },
       { id: 3, name: 'M79 聚能爆破榴彈砲', rpm: 50, mag: 1, dmg: 220, auto: false, sound: 'shoot_m79', color: 0xf97316, recoil: 0.075 },
-      { id: 4, name: 'M107 .50 反器材重狙', rpm: 70, mag: 10, dmg: 240, auto: false, sound: 'shoot_m107', color: 0xef4444, recoil: 0.085 }
+      { id: 4, name: 'M107 .50 反器材重狙', rpm: 70, mag: 10, dmg: 240, auto: false, sound: 'shoot_m107', color: 0xef4444, recoil: 0.085 },
+      { id: 5, name: 'PSG-1 射手步槍', rpm: 300, mag: 20, dmg: 58, auto: false, sound: 'shoot_m4', color: 0x38bdf8, recoil: 0.032 },
+      { id: 6, name: 'AKS-74U 突擊步槍', rpm: 700, mag: 30, dmg: 34, auto: true, sound: 'shoot_m4', color: 0xf59e0b, recoil: 0.026 },
+      { id: 7, name: 'QSZ92G 手槍', rpm: 450, mag: 15, dmg: 26, auto: false, sound: 'shoot_mp7', color: 0xa3a3a3, recoil: 0.014 },
+      { id: 8, name: 'UZI 衝鋒槍', rpm: 600, mag: 32, dmg: 24, auto: true, sound: 'shoot_mp7', color: 0xc084fc, recoil: 0.016 },
+      { id: 9, name: 'S12K 霰彈槍', rpm: 240, mag: 8, dmg: 95, auto: false, sound: 'shoot_m79', color: 0xfb923c, recoil: 0.055 },
+      { id: 10, name: 'M700 狙擊步槍', rpm: 50, mag: 5, dmg: 150, auto: false, sound: 'shoot_awm', color: 0x38bdf8, recoil: 0.06 },
+      { id: 11, name: 'M16A4 突擊步槍', rpm: 800, mag: 30, dmg: 31, auto: true, sound: 'shoot_m4', color: 0xfde047, recoil: 0.019 },
+      { id: 12, name: 'PTR-32 突擊步槍', rpm: 650, mag: 30, dmg: 36, auto: true, sound: 'shoot_m4', color: 0x84cc16, recoil: 0.028 },
+      { id: 13, name: 'M14 射手步槍', rpm: 420, mag: 20, dmg: 52, auto: false, sound: 'shoot_m4', color: 0xd6d3d1, recoil: 0.034 },
+      { id: 14, name: 'SMG-45 衝鋒槍', rpm: 750, mag: 25, dmg: 27, auto: true, sound: 'shoot_mp7', color: 0x67e8f9, recoil: 0.015 },
+      { id: 15, name: 'SR-25 射手步槍', rpm: 360, mag: 20, dmg: 60, auto: false, sound: 'shoot_m4', color: 0x93c5fd, recoil: 0.033 },
+      { id: 16, name: 'SV-98 狙擊步槍', rpm: 48, mag: 5, dmg: 145, auto: false, sound: 'shoot_awm', color: 0x7dd3fc, recoil: 0.058 },
+      { id: 17, name: 'SR-3M 緊湊型突擊步槍', rpm: 900, mag: 30, dmg: 30, auto: true, sound: 'shoot_mp7', color: 0xf472b6, recoil: 0.02 },
+      { id: 18, name: '野牛衝鋒槍', rpm: 680, mag: 64, dmg: 21, auto: true, sound: 'shoot_mp7', color: 0xa78bfa, recoil: 0.013 },
+      { id: 19, name: 'SKS 射手步槍', rpm: 400, mag: 10, dmg: 48, auto: false, sound: 'shoot_m4', color: 0xfbbf24, recoil: 0.03 },
+      { id: 20, name: 'M250 通用機槍', rpm: 800, mag: 100, dmg: 33, auto: true, sound: 'shoot_m4', color: 0xef4444, recoil: 0.024 }
     ];
 
     const VEHICLE_SPECS = [
@@ -392,9 +408,9 @@
       kills: 0,
       totalDamage: 0,
       activeWeapon: 0,
-      fireModes: [true, false, true, false, false],
-      ammo: [30, 5, 40, 1, 10],
-      reserve: [180, 35, 240, 12, 40],
+      fireModes: [true, false, true, false, false, false, true, false, true, false, false, true, true, false, true, false, false, true, true, false, true],
+      ammo: [30, 5, 40, 1, 10, 20, 30, 15, 32, 8, 5, 30, 30, 20, 25, 20, 5, 30, 64, 10, 100],
+      reserve: [180, 35, 240, 12, 40, 120, 210, 90, 192, 48, 35, 210, 210, 120, 150, 120, 35, 210, 256, 70, 300],
       weaponHeat: 0,
       isReloading: false,
       reloadTimer: 0,
@@ -1996,6 +2012,10 @@
         const idx = parseInt(e.code.replace('Digit', ''), 10) - 1;
         if (STATE.buildMode) selectBuildItem(idx);
         else { STATE.activeWeapon = idx; applyWeaponAndModsVisuals(); updateHUD(); }
+      } else if (e.code === 'KeyQ' && !STATE.buildMode) {
+        STATE.activeWeapon = (STATE.activeWeapon + (e.shiftKey ? WEAPON_SPECS.length - 1 : 1)) % WEAPON_SPECS.length;
+        applyWeaponAndModsVisuals(); updateHUD();
+        showToast('武器：' + WEAPON_SPECS[STATE.activeWeapon].name + '（Q 下一把 / Shift+Q 上一把）', 'text-amber-300');
       } else if (e.code === 'KeyR') {
         if (STATE.buildMode) STATE.buildRotY += Math.PI / 4;
         else startReload();
