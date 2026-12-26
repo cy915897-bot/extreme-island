@@ -407,7 +407,7 @@
       selectedBuildIdx: 0,
       buildRotY: 0,
       activeVehicle: null,
-      vehicleView: 0,
+      vehicleView: 1,
       resetConfirmTimer: 0,
       mods: {
         muzzle: 'none',
@@ -2187,7 +2187,7 @@
         } else {
           v.position.y = v.userData.type === 'sea' ? WATER_LEVEL : Math.max(WATER_LEVEL, getTerrainHeight(v.position.x, v.position.z));
         }
-        camera.position.copy(v.position).add(new THREE.Vector3(0, STATE.vehicleView ? 6 : 2.5, STATE.vehicleView ? 12 : 0));
+        camera.position.copy(v.position).add(new THREE.Vector3(Math.sin(yaw) * (STATE.vehicleView ? 10 : 0), STATE.vehicleView ? 4.5 : 2.6, Math.cos(yaw) * (STATE.vehicleView ? 10 : 0)));
         camera.lookAt(v.position.x, v.position.y + 1.5, v.position.z);
       }
 
