@@ -5532,7 +5532,7 @@
         try { placedBuildings.forEach(function(b){ if (b.userData.def && b.userData.def.id === 'door') { const piv = b.children.find(function(c){ return c.name === 'doorpivot'; }); if (piv) { const target = b.userData.open ? -1.85 : 0; piv.rotation.y += (target - piv.rotation.y) * 0.18; } } }); } catch(err){}
         try { const t = Date.now() / 1000; placedBuildings.forEach(function(b){ if (b.userData.def && b.userData.def.id === 'campfire') { b.children.forEach(function(c){ if (c.name === 'flame') { c.scale.set(1 + Math.sin(t * 11) * 0.16, 1 + Math.sin(t * 13) * 0.22, 1); c.rotation.y = t * 2.4; } if (c.name === 'firelight') c.intensity = 13 + Math.sin(t * 12) * 3.5; }); } }); } catch(e){}
       }, 90);
-      document.getElementById('btn-build-house2').addEventListener('click', function(){
+      document.getElementById('btn-build-house2').addEventListener('pointerdown', function(){
         try {
           const def = function(id){ return BUILDING_CATALOG.find(function(d){ return d.id === id; }); };
           const fwdX = -Math.sin(yaw), fwdZ = -Math.cos(yaw);
@@ -5555,12 +5555,12 @@
           if (typeof showToast === 'function') showToast('房子蓋好了！在你前方，門按 E 開關、床按 E 睡覺', 'text-emerald-300');
         } catch(e){ if (typeof showToast === 'function') showToast('建房子失敗：' + e.message, 'text-red-300'); }
       });
-      document.getElementById('btn-next-weapon2').addEventListener('click', function(){
+      document.getElementById('btn-next-weapon2').addEventListener('pointerdown', function(){
         try { STATE.activeWeapon = (STATE.activeWeapon + 1) % WEAPON_SPECS.length; applyWeaponAndModsVisuals(); updateHUD(); if (typeof showToast === 'function') showToast('武器：' + WEAPON_SPECS[STATE.activeWeapon].name, 'text-amber-300'); } catch(e){}
       });
       const panel = document.getElementById('weapon-list-panel2');
       const grid = document.getElementById('weapon-list-grid2');
-      document.getElementById('btn-weapon-list2').addEventListener('click', function(){
+      document.getElementById('btn-weapon-list2').addEventListener('pointerdown', function(){
         grid.innerHTML = '';
         WEAPON_SPECS.forEach(function(w, i){
           const b = document.createElement('button');
