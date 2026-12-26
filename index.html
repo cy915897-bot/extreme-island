@@ -5610,6 +5610,16 @@
           if (STATE.mode !== 'combat') return;
           placedBuildings.forEach(function(b){
             const def = b.userData.def; if (!def) return;
+            if (def.id === 'roof') {
+              const rdx = camera.position.x - b.position.x, rdz = camera.position.z - b.position.z;
+              const rcos = Math.cos(-b.rotation.y), rsin = Math.sin(-b.rotation.y);
+              const rlx = rdx * rcos - rdz * rsin, rlz = rdx * rsin + rdz * rcos;
+              const bottom = b.position.y - def.size[1] / 2;
+              if (Math.abs(rlx) < def.size[0] / 2 && Math.abs(rlz) < def.size[2] / 2 && camera.position.y > bottom - 0.4 && camera.position.y < b.position.y + 1.2) {
+                camera.position.y = bottom - 0.45;
+              }
+              return;
+            }
             if (def.size[1] < 1.2 || def.id === 'stairs' || (def.id === 'door' && b.userData.open)) return;
             const dx = camera.position.x - b.position.x, dz = camera.position.z - b.position.z;
             const hx = def.size[0] / 2 + 0.55, hz = def.size[2] / 2 + 0.55;
