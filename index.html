@@ -5602,5 +5602,30 @@
       }, 500);
     } catch(e){} })();
   </script>
+
+  <script>
+    (function(){ try {
+      setInterval(function(){
+        try {
+          if (STATE.mode !== 'combat') return;
+          placedBuildings.forEach(function(b){
+            const def = b.userData.def; if (!def) return;
+            if (def.size[1] < 1.2 || def.id === 'stairs' || (def.id === 'door' && b.userData.open)) return;
+            const dx = camera.position.x - b.position.x, dz = camera.position.z - b.position.z;
+            const hx = def.size[0] / 2 + 0.55, hz = def.size[2] / 2 + 0.55;
+            const cos = Math.cos(-b.rotation.y), sin = Math.sin(-b.rotation.y);
+            let lx = dx * cos - dz * sin, lz = dx * sin + dz * cos;
+            if (Math.abs(lx) < hx && Math.abs(lz) < hz && camera.position.y < b.position.y + def.size[1] / 2 && camera.position.y > b.position.y - def.size[1] / 2 - 1) {
+              if (hx - Math.abs(lx) < hz - Math.abs(lz)) lx = Math.sign(lx || 1) * hx;
+              else lz = Math.sign(lz || 1) * hz;
+              const cos2 = Math.cos(b.rotation.y), sin2 = Math.sin(b.rotation.y);
+              camera.position.x = b.position.x + lx * cos2 - lz * sin2;
+              camera.position.z = b.position.z + lx * sin2 + lz * cos2;
+            }
+          });
+        } catch(e){}
+      }, 50);
+    } catch(e){} })();
+  </script>
 </body>
 </html>
