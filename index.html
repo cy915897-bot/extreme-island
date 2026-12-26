@@ -2276,9 +2276,10 @@
           if (keys['ShiftLeft']) v.position.y = Math.max(WATER_LEVEL + 4, v.position.y - 10 * dt);
           if (v.userData.rotor) v.userData.rotor.rotation.y += 18 * dt;
         } else {
-          v.position.y = v.userData.type === 'sea' ? WATER_LEVEL : Math.max(WATER_LEVEL, getTerrainHeight(v.position.x, v.position.z));
+          v.position.y = v.userData.type === 'sea' ? WATER_LEVEL : Math.max(WATER_LEVEL, getTerrainHeight(v.position.x, v.position.z)) + 0.4;
         }
         camera.position.copy(v.position).add(new THREE.Vector3(Math.sin(yaw) * (STATE.vehicleView ? 10 : 0), STATE.vehicleView ? 4.5 : 2.6, Math.cos(yaw) * (STATE.vehicleView ? 10 : 0)));
+        camera.position.y = Math.max(camera.position.y, getTerrainHeight(camera.position.x, camera.position.z) + 2.2, WATER_LEVEL + 2.2);
         camera.lookAt(v.position.x, v.position.y + 1.5, v.position.z);
       }
 
