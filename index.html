@@ -1783,6 +1783,7 @@
       if (STATE.isReloading || weaponFireCooldown > 0 || STATE.mode !== 'combat') return;
       const spec = WEAPON_SPECS[STATE.activeWeapon];
       if (STATE.ammo[STATE.activeWeapon] <= 0) {
+        if (/複合弓|十字弩/.test(spec.name)) { showToast(/十字弩/.test(spec.name) ? '按 [R] 手動裝填 — 搖柄拉弦' : '按 [R] 手動上箭', 'text-amber-300'); return; }
         startReload();
         return;
       }
@@ -2867,7 +2868,7 @@
       function doInteract(){
         const e = { code: 'KeyE' };
         try {
-          const bed = placedBuildings.find(function(b){ return b.userData.def && b.userData.def.id === 'bed' && b.position.distanceTo(camera.position) < 6.5; });
+          const bed = placedBuildings.find(function(b){ return b.userData.def && b.userData.def.id === 'bed' && b.position.distanceTo(camera.position) < 9; });
           if (bed) {
             const isNight = STATE.dayTime > 0.72 || STATE.dayTime < 0.24;
             if (isNight) { STATE.day++; STATE.dayTime = 0.28; }
@@ -2876,7 +2877,7 @@
             if (typeof showToast === 'function') showToast(isNight ? '睡了一覺，天亮了！疲勞全滿、生命回復' : '小睡片刻，疲勞全滿、生命回復', 'text-emerald-300');
             return;
           }
-          const door = placedBuildings.find(function(b){ return b.userData.def && b.userData.def.id === 'door' && b.position.distanceTo(camera.position) < 6.5; });
+          const door = placedBuildings.find(function(b){ return b.userData.def && b.userData.def.id === 'door' && b.position.distanceTo(camera.position) < 9; });
           if (door) { door.userData.open = !door.userData.open; if (typeof showToast === 'function') showToast(door.userData.open ? '門已打開' : '門已關上', 'text-sky-300'); }
           else if (typeof showToast === 'function') showToast('附近沒有門或床，走近一點再按 E', 'text-amber-300');
         } catch(err){}
@@ -5544,7 +5545,7 @@
       document.getElementById('btn-reset-view2').addEventListener('click', fixView);
       function doInteract(){
         try {
-          const bed = placedBuildings.find(function(b){ return b.userData.def && b.userData.def.id === 'bed' && b.position.distanceTo(camera.position) < 6.5; });
+          const bed = placedBuildings.find(function(b){ return b.userData.def && b.userData.def.id === 'bed' && b.position.distanceTo(camera.position) < 9; });
           if (bed) {
             const isNight = STATE.dayTime > 0.72 || STATE.dayTime < 0.24;
             if (isNight) { STATE.day++; STATE.dayTime = 0.28; }
@@ -5553,7 +5554,7 @@
             if (typeof showToast === 'function') showToast(isNight ? '睡了一覺，天亮了！疲勞全滿、生命回復' : '小睡片刻，疲勞全滿、生命回復', 'text-emerald-300');
             return;
           }
-          const door = placedBuildings.find(function(b){ return b.userData.def && b.userData.def.id === 'door' && b.position.distanceTo(camera.position) < 6.5; });
+          const door = placedBuildings.find(function(b){ return b.userData.def && b.userData.def.id === 'door' && b.position.distanceTo(camera.position) < 9; });
           if (door) { door.userData.open = !door.userData.open; if (typeof showToast === 'function') showToast(door.userData.open ? '門已打開' : '門已關上', 'text-sky-300'); }
           else if (typeof showToast === 'function') showToast('附近沒有門或床，走近一點再按 E', 'text-amber-300');
         } catch(err){}
@@ -5710,8 +5711,8 @@
 
       // 左手（手套+袖子）與備用彈匣/霰彈
       var hand = new THREE.Group();
-      var glove = new THREE.MeshStandardMaterial({ color: 0x3f4a3c, roughness: 0.85 });
-      var skin = new THREE.MeshStandardMaterial({ color: 0xc98d64, roughness: 0.7 });
+      var glove = new THREE.MeshStandardMaterial({ color: 0x9a7b4f, roughness: 0.85 });
+      var skin = new THREE.MeshStandardMaterial({ color: 0xe0aa7e, roughness: 0.7 });
       var palm = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.1, 0.045), glove); hand.add(palm);
       for (var fi = 0; fi < 4; fi++) {
         var finger = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.055, 0.02), skin);
@@ -5721,9 +5722,9 @@
       thumb.position.set(0.045, 0.03, 0.015); thumb.rotation.z = -0.6; hand.add(thumb);
       var sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.3, 8), new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.9 }));
       sleeve.position.set(-0.05, -0.19, 0.06); sleeve.rotation.z = 0.35; sleeve.rotation.x = 0.4; hand.add(sleeve);
-      hand.visible = false; weaponGroup.add(hand);
+      hand.visible = false; hand.scale.setScalar(1.55); weaponGroup.add(hand);
 
-      var spareMag = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.19, 0.085), new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.6, roughness: 0.4 }));
+      var spareMag = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.26, 0.1), new THREE.MeshStandardMaterial({ color: 0x4b5563, metalness: 0.6, roughness: 0.4 }));
       spareMag.visible = false; weaponGroup.add(spareMag);
       var shell = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.07, 8), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 }));
       shell.visible = false; weaponGroup.add(shell);
@@ -5803,17 +5804,17 @@
           var isShellType = (curType === 'shotgun' || curType === 'double' || curType === 'launcher');
           if (typeof magMesh !== 'undefined') {
             magMesh.visible = !isShellType && !(out > 0.9 && inn < 0.1);
-            magMesh.position.y = magBaseY - 0.34 * magDrop;
+            magMesh.position.y = magBaseY - 0.52 * magDrop;
             magMesh.rotation.x = 0.35 * magDrop;
           }
           magParts.forEach(function(part){
             part.m.visible = !(out > 0.9 && inn < 0.1);
-            part.m.position.y = part.y - 0.34 * magDrop;
+            part.m.position.y = part.y - 0.52 * magDrop;
           });
 
           // 手部動作
           hand.visible = p > 0.03 && p < 0.97;
-          var hx = 0, hy = -0.3, hz = -0.06;
+          var hx = -0.08, hy = -0.3, hz = -0.02;
           if (p < 0.38) { hy = lerp(-0.42, -0.52, out); }
           else if (p < 0.68) { hy = lerp(-0.58, -0.3, inn); }
           else if (p < 0.86) {
@@ -5885,7 +5886,7 @@
       }
       var sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.3, 8), new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.9 }));
       sleeve.position.set(0.05, -0.19, 0.06); sleeve.rotation.z = -0.35; sleeve.rotation.x = 0.4; hand.add(sleeve);
-      hand.visible = false; weaponGroup.add(hand);
+      hand.visible = false; hand.scale.setScalar(1.45); weaponGroup.add(hand);
 
       var arrow = new THREE.Group();
       var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.62, 6), new THREE.MeshStandardMaterial({ color: 0x1f2937 }));
@@ -5941,6 +5942,19 @@
         } catch(e){}
       }
       requestAnimationFrame(frame);
+    } catch(e){} })();
+  </script>
+  <div id="bow-prompt" style="position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:48;display:none;pointer-events:none;background:rgba(69,26,3,.88);border:1px solid rgba(251,191,36,.8);color:#fde68a;border-radius:9999px;padding:7px 16px;font-size:13px;font-weight:800;">按 [R] 手動裝填 — 搖柄拉弦</div>
+  <script>
+    (function(){ try {
+      var el = document.getElementById('bow-prompt');
+      setInterval(function(){
+        try {
+          var need = window.__bowNeedReloadIdx === STATE.activeWeapon && !STATE.isReloading && STATE.mode === 'combat';
+          el.style.display = need ? 'block' : 'none';
+          if (need) el.textContent = /十字弩/.test(WEAPON_SPECS[STATE.activeWeapon].name) ? '按 [R] 手動裝填 — 搖柄拉弦' : '按 [R] 手動上箭';
+        } catch(e){}
+      }, 150);
     } catch(e){} })();
   </script>
 </body>
