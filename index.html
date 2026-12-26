@@ -2447,6 +2447,45 @@
       }, 90);
     } catch (e) {} })();
   </script>
+
+  <script>
+    (function(){ try {
+      // 遠山剪影層次
+      const mMat = new THREE.MeshStandardMaterial({ color: 0x5b7a99, roughness: 1, flatShading: true });
+      for (let i = 0; i < 14; i++) {
+        const ang = (i / 14) * Math.PI * 2 + Math.random() * 0.3;
+        const dist = 950 + Math.random() * 350;
+        const h = 130 + Math.random() * 170;
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(180 + Math.random() * 160, h, 5), mMat);
+        cone.position.set(Math.cos(ang) * dist, h / 2 - 12, Math.sin(ang) * dist);
+        cone.rotation.y = Math.random() * Math.PI;
+        scene.add(cone);
+        const snow = new THREE.Mesh(new THREE.ConeGeometry(52, h * 0.3, 5), new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7, flatShading: true }));
+        snow.position.set(cone.position.x, h - 12 - h * 0.15, cone.position.z);
+        snow.rotation.y = cone.rotation.y;
+        scene.add(snow);
+      }
+      // 鳥群
+      const birds = [];
+      const bMat = new THREE.MeshBasicMaterial({ color: 0x1e293b, side: THREE.DoubleSide });
+      for (let i = 0; i < 18; i++) {
+        const b = new THREE.Mesh(new THREE.ConeGeometry(0.5, 2.2, 3), bMat);
+        b.rotation.x = Math.PI / 2;
+        b.userData = { ang: Math.random() * Math.PI * 2, r: 90 + Math.random() * 130, h: 55 + Math.random() * 45, sp: 0.05 + Math.random() * 0.05, ph: Math.random() * 9 };
+        scene.add(b); birds.push(b);
+      }
+      let bt = 0;
+      setInterval(function(){
+        bt += 0.05;
+        birds.forEach(function(b){
+          const u = b.userData; u.ang += u.sp * 0.05;
+          b.position.set(Math.cos(u.ang) * u.r, u.h + Math.sin(bt * 2 + u.ph) * 2.2, Math.sin(u.ang) * u.r);
+          b.rotation.z = Math.sin(bt * 9 + u.ph) * 0.55;
+          b.rotation.y = -u.ang;
+        });
+      }, 50);
+    } catch (e) {} })();
+  </script>
 </body> 前，IIFE + try/catch 完全隔離) -->
   <style>
     #tm-wrap {
