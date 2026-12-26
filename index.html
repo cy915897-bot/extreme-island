@@ -1504,7 +1504,7 @@
     function spawnBuildingMesh(def, x, y, z, rotY = 0, hp = null) {
       const m = new THREE.Mesh(
         new THREE.BoxGeometry(def.size[0], def.size[1], def.size[2]),
-        new THREE.MeshStandardMaterial({ color: def.color, map: groundNoiseTex, bumpMap: groundNoiseTex, bumpScale: 0.35, roughness: 0.78, metalness: 0.18 })
+        new THREE.MeshStandardMaterial({ color: new THREE.Color(def.color).lerp(new THREE.Color(0x78716c), 0.45), map: groundNoiseTex, bumpMap: groundNoiseTex, bumpScale: 0.35, roughness: 0.78, metalness: 0.18 })
       );
       m.position.set(x, y, z);
       m.rotation.y = rotY;
@@ -1520,6 +1520,15 @@
             const win = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.9), winMat);
             win.position.set(-def.size[0]/2 + (wi + 0.5) * (def.size[0] / cols), 0.35, side * (def.size[2] / 2 + 0.03));
             if (side < 0) win.rotation.y = Math.PI;
+            m.add(win);
+          });
+        }
+        const rowsSide = Math.max(1, Math.floor(def.size[2] / 1.6));
+        for (let wi = 0; wi < rowsSide; wi++) {
+          [-1, 1].forEach(function(side){
+            const win = new THREE.Mesh(new THREE.PlaneGeometry(0.75, 0.9), winMat);
+            win.position.set(side * (def.size[0] / 2 + 0.03), 0.35, -def.size[2]/2 + (wi + 0.5) * (def.size[2] / rowsSide));
+            win.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2;
             m.add(win);
           });
         }
