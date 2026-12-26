@@ -4543,7 +4543,7 @@
         let mqttClient = null;
         let peerOk = false;
         let mqttOk = false;
-        let ntfyWs = null; let lastNtfySend = 0;
+        let ntfyWs = null; let lastNtfySend = 0; let dbgSend=0, dbgRecv=0, dbgMqtt=0, dbgNtfy=0;
         let isShootingNow = false;
         const remoteMap = new Map();
 
@@ -4629,7 +4629,7 @@
           return g;
         }
 
-        function handleIncomingState(data) {
+        function handleIncomingState(data) { dbgRecv++;
           try {
             if (!data || typeof data !== 'object' || !data.id || data.id === myId) return;
             if (data.ts && window.__eiSeen && window.__eiSeen[data.id] >= data.ts) return;
@@ -4673,7 +4673,7 @@
           } catch (e) {}
         }
 
-        function broadcastPayload(payload) {
+        function broadcastPayload(payload) { dbgSend++;
           const jsonStr = JSON.stringify(payload);
           peerConnMap.forEach(function (conn) {
             try { if (conn && conn.open) conn.send(payload); } catch (e) {}
@@ -4700,7 +4700,7 @@
                   var c = window.mqtt.connect(url, { clean: true, connectTimeout: 8000, reconnectPeriod: 3000, clientId: 'ei_' + myId + '_' + bi });
                   window.__eiMqttClients.push(c);
                   c.on('connect', function () {
-                    mqttOk = true; mqttClient = c;
+                    mqttOk = true; mqttClient = c; dbgMqtt++;
                     try { c.subscribe('extreme-island/' + roomCode); } catch (e) {}
                     setStatus('已連線(MQTT) 房號' + roomCode, '#34d399');
                     updateChannelLabel();
@@ -4779,7 +4779,7 @@
           connectPeer(currentRoom, isHostMode);
           try {
             if (ntfyWs) ntfyWs.close();
-            ntfyWs = new WebSocket('wss://ntfy.sh/extreme-island-' + currentRoom + '/ws');
+            ntfyWs = new WebSocket('wss://ntfy.sh/extreme-island-' + currentRoom + '/ws'); ntfyWs.onopen=function(){dbgNtfy=1;};
             ntfyWs.onmessage = function (ev) {
               try { const o = JSON.parse(ev.data); if (o && o.event === 'message' && typeof o.message === 'string') handleIncomingState(JSON.parse(o.message)); } catch (e) {}
             };
@@ -4850,7 +4850,7 @@
             </div>`;
           }
           mateListEl.innerHTML = html;
-          if (currentRoom) setStatus('已連線(MQTT) 房號' + currentRoom + ' 在線' + (remoteMap.size + 1) + '人', '#34d399');
+          if (currentRoom) setStatus('已連線 房號' + currentRoom + ' 在線' + (remoteMap.size + 1) + '人 送' + dbgSend + ' 收' + dbgRecv + ' M' + dbgMqtt + ' N' + dbgNtfy, '#34d399');
         }
 
         // 每 200ms 同步位置、視角、血量、護盾與開槍狀態
