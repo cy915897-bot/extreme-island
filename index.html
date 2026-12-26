@@ -2374,9 +2374,14 @@
           const dx = camera.position.x - b.position.x, dz = camera.position.z - b.position.z;
           const def = b.userData.def; if (!def) return;
           const hx = def.size[0] / 2 + 0.55, hz = def.size[2] / 2 + 0.55;
-          if (def.size[1] >= 1.2 && def.id !== 'stairs' && !(def.id === 'door' && b.userData.open) && Math.abs(dx) < hx && Math.abs(dz) < hz && camera.position.y < b.position.y + def.size[1] / 2) {
-            if (hx - Math.abs(dx) < hz - Math.abs(dz)) camera.position.x = b.position.x + Math.sign(dx || 1) * hx;
-            else camera.position.z = b.position.z + Math.sign(dz || 1) * hz;
+          const cos = Math.cos(-b.rotation.y), sin = Math.sin(-b.rotation.y);
+          let lx = dx * cos - dz * sin, lz = dx * sin + dz * cos;
+          if (def.size[1] >= 1.2 && def.id !== 'stairs' && !(def.id === 'door' && b.userData.open) && Math.abs(lx) < hx && Math.abs(lz) < hz && camera.position.y < b.position.y + def.size[1] / 2) {
+            if (hx - Math.abs(lx) < hz - Math.abs(lz)) lx = Math.sign(lx || 1) * hx;
+            else lz = Math.sign(lz || 1) * hz;
+            const cos2 = Math.cos(b.rotation.y), sin2 = Math.sin(b.rotation.y);
+            camera.position.x = b.position.x + lx * cos2 - lz * sin2;
+            camera.position.z = b.position.z + lx * sin2 + lz * cos2;
           }
         });
         // Space 跳躍與重力落地緩衝
