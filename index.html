@@ -4543,6 +4543,7 @@
         let mqttClient = null;
         let peerOk = false;
         let mqttOk = false;
+        let ntfyWs = null; let lastNtfySend = 0;
         let isShootingNow = false;
         const remoteMap = new Map();
 
@@ -4677,6 +4678,10 @@
           peerConnMap.forEach(function (conn) {
             try { if (conn && conn.open) conn.send(payload); } catch (e) {}
           });
+          if (ntfyWs && ntfyWs.readyState === 1 && currentRoom && Date.now() - lastNtfySend > 500) {
+            lastNtfySend = Date.now();
+            try { ntfyWs.send(JSON.stringify({ topic: 'extreme-island-' + currentRoom, message: jsonStr })); } catch (e) {}
+          }
           if (window.__eiMqttClients && currentRoom) {
             window.__eiMqttClients.forEach(function(c){ try { if (c.connected) c.publish('extreme-island/' + currentRoom, jsonStr); } catch (e) {} });
           }
@@ -4772,6 +4777,13 @@
           setStatus('連線中...', '#fde047');
           connectMQTT(currentRoom);
           connectPeer(currentRoom, isHostMode);
+          try {
+            if (ntfyWs) ntfyWs.close();
+            ntfyWs = new WebSocket('wss://ntfy.sh/extreme-island-' + currentRoom + '/ws');
+            ntfyWs.onmessage = function (ev) {
+              try { const o = JSON.parse(ev.data); if (o && o.event === 'message' && typeof o.message === 'string') handleIncomingState(JSON.parse(o.message)); } catch (e) {}
+            };
+          } catch (e) {}
         }
 
         [nickEl, roomInEl].forEach(function(el){ if(el){ el.addEventListener('keydown', function(e){ e.stopPropagation(); }); el.addEventListener('keyup', function(e){ e.stopPropagation(); }); }});
