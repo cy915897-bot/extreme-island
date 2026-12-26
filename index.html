@@ -275,7 +275,7 @@
       <span class="font-bold text-emerald-300">建造模式 (24 款建築) · [R]旋轉 · 左鍵放置 · [G]退出</span>
       <button id="btn-demolish" onclick="toggleDemolishMode()" class="px-2.5 py-0.5 rounded bg-rose-800/80 hover:bg-rose-700 text-[11px]">拆除模式: 關</button>
     </div>
-    <div id="build-list" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5 max-h-40 overflow-y-auto text-[11px]"></div>
+    <div id="build-list" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5 max-h-40 overflow-y-auto text-[11px]"></div><div class="flex gap-2 mt-2"><button onclick="tryPlaceBuilding()" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">放置建築</button><button onclick="STATE.buildRotY+=Math.PI/4" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold text-sm">旋轉</button></div>
   </div>
 
   <!-- [U] 改槍台 Modal -->
@@ -1508,6 +1508,9 @@
       m.rotation.y = rotY;
       m.castShadow = true;
       m.receiveShadow = true;
+      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: 0x1c1917, transparent: true, opacity: 0.55 }));
+      m.add(edges);
+      if (def.size[1] >= 2.5) { const trim = new THREE.Mesh(new THREE.BoxGeometry(def.size[0] + 0.25, 0.18, def.size[2] + 0.25), new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.6, metalness: 0.35 })); trim.position.y = def.size[1] / 2 + 0.05; trim.castShadow = true; m.add(trim); }
       m.userData = { def, hp: hp !== null ? hp : def.hp, cooldown: 0 };
       scene.add(m);
       placedBuildings.push(m);
