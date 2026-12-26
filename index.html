@@ -2805,7 +2805,17 @@
         try { yaw = 0; pitch = 0; } catch(e){}
         const cx = isFinite(camera.position.x) ? camera.position.x : 0;
         const cz = isFinite(camera.position.z) ? camera.position.z : 18;
-        camera.position.set(cx, getTerrainHeight(cx, cz) + 2.2, cz);
+        let fx = cx, fz = cz;
+        for (let r = 0; r <= 14; r += 2) {
+          let found = false;
+          for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
+            const tx = cx + Math.cos(a) * r, tz = cz + Math.sin(a) * r;
+            const inside = placedBuildings.some(function(b){ const d = b.userData.def; return d && Math.abs(tx - b.position.x) < d.size[0]/2 + 0.8 && Math.abs(tz - b.position.z) < d.size[2]/2 + 0.8; });
+            if (!inside) { fx = tx; fz = tz; found = true; break; }
+          }
+          if (found) break;
+        }
+        camera.position.set(fx, getTerrainHeight(fx, fz) + 2.2, fz);
         try { if (STATE.activeVehicle && (!isFinite(STATE.activeVehicle.position.x) || !isFinite(STATE.activeVehicle.position.z))) STATE.activeVehicle.position.set(cx + 3, getTerrainHeight(cx + 3, cz) + 0.5, cz); if (STATE.mode === 'vehicle') STATE.mode = 'combat'; } catch(e){}
         camera.rotation.order = 'YXZ'; camera.rotation.set(0, 0, 0); camera.up.set(0,1,0);
         if (typeof showToast === 'function') showToast('視角已回正', 'text-emerald-300');
