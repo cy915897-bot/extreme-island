@@ -2033,7 +2033,14 @@
           document.getElementById('hud-vehicle-panel').classList.add('hidden');
           showToast('已離開載具', 'text-slate-200');
         } else {
-          const near = vehicles.find(v => v.position.distanceTo(camera.position) < 8);
+          const fwdV = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
+          const near = vehicles.filter(v => v.position.distanceTo(camera.position) < 9)
+            .sort((a, b) => {
+              const da = a.position.distanceTo(camera.position), db = b.position.distanceTo(camera.position);
+              const fa = new THREE.Vector3().subVectors(a.position, camera.position).setY(0).normalize().dot(fwdV);
+              const fb = new THREE.Vector3().subVectors(b.position, camera.position).setY(0).normalize().dot(fwdV);
+              return (da - fa * 6) - (db - fb * 6);
+            })[0];
           if (near) {
             STATE.activeVehicle = near;
             STATE.mode = 'vehicle';
