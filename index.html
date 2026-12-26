@@ -1833,7 +1833,7 @@
     });
 
     window.addEventListener('mousemove', (e) => {
-      if (document.pointerLockElement === canvas && !STATE.buildMode) {
+      if (document.pointerLockElement === canvas) {
         yaw -= e.movementX * 0.0022;
         pitch = Math.max(-1.45, Math.min(1.45, pitch - e.movementY * 0.0022));
       }
@@ -1928,7 +1928,7 @@
     });
 
     window.addEventListener('mousedown', (e) => {
-      if (e.target.closest('button') || e.target.closest('select') || e.target.closest('#gunsmith-modal') || e.target.closest('#status-modal') || e.target.closest('#end-modal') || e.target.closest('#build-menu')) return;
+      if (e.target.closest('button') || e.target.closest('select') || e.target.closest('#gunsmith-modal') || e.target.closest('#status-modal') || e.target.closest('#end-modal') || e.target.closest('#build-menu') || e.target.closest('#mp-panel') || e.target.closest('input')) return;
       if (e.button === 0) {
         if (STATE.buildMode) { STATE.demolishMode ? tryDemolishNearest() : tryPlaceBuilding(); return; }
         isLeftMouseHeld = true;
@@ -4799,14 +4799,14 @@
         }
 
         [nickEl, roomInEl].forEach(function(el){ if(el){ el.addEventListener('keydown', function(e){ e.stopPropagation(); }); el.addEventListener('keyup', function(e){ e.stopPropagation(); }); }});
-        createBtn.addEventListener('click', function () {
+        createBtn.addEventListener('click', function () { if(document.activeElement)document.activeElement.blur();
           const code = genRoomCode();
           roomInEl.value = code;
           startRoom(code, true);
           if (typeof showToast === 'function') showToast(`已建立房間：${code}`, 'text-emerald-300');
         });
 
-        joinBtn.addEventListener('click', function () {
+        joinBtn.addEventListener('click', function () { if(document.activeElement)document.activeElement.blur();
           const code = (roomInEl.value || '').trim().toUpperCase();
           if (!code || code.length < 4) {
             if (typeof showToast === 'function') showToast('請輸入有效房號', 'text-amber-300');
