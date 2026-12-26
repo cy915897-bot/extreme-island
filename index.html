@@ -2651,6 +2651,7 @@
     } catch (e) {} })();
   </script>
 
+  <button id="btn-interact" style="position:fixed;right:14px;top:190px;z-index:90;background:rgba(2,6,23,0.78);color:#6ee7b7;border:1px solid rgba(110,231,183,0.5);border-radius:10px;padding:7px 12px;font-size:12px;cursor:pointer;">E 互動（門/床）</button>
   <button id="btn-reset-view" style="position:fixed;right:14px;top:150px;z-index:90;background:rgba(2,6,23,0.78);color:#7dd3fc;border:1px solid rgba(125,211,252,0.5);border-radius:10px;padding:7px 12px;font-size:12px;cursor:pointer;">回正視角</button>
   <script>
     (function(){ try {
@@ -2674,10 +2675,10 @@
     (function(){ try {
       function clearADS(){ try { STATE.isADS = false; document.getElementById('thermal-scope').classList.remove('active'); camera.fov = 72; camera.updateProjectionMatrix(); } catch(e){} }
       window.addEventListener('blur', clearADS);
-      window.addEventListener('keydown', function(e){
-        if (e.code !== 'KeyE') return;
+      function doInteract(){
+        const e = { code: 'KeyE' };
         try {
-          const bed = placedBuildings.find(function(b){ return b.userData.def && b.userData.def.id === 'bed' && b.position.distanceTo(camera.position) < 4; });
+          const bed = placedBuildings.find(function(b){ return b.userData.def && b.userData.def.id === 'bed' && b.position.distanceTo(camera.position) < 6.5; });
           if (bed) {
             const isNight = STATE.dayTime > 0.72 || STATE.dayTime < 0.24;
             if (isNight) { STATE.day++; STATE.dayTime = 0.28; }
@@ -2686,10 +2687,13 @@
             if (typeof showToast === 'function') showToast(isNight ? '睡了一覺，天亮了！疲勞全滿、生命回復' : '小睡片刻，疲勞全滿、生命回復', 'text-emerald-300');
             return;
           }
-          const door = placedBuildings.find(function(b){ return b.userData.def && b.userData.def.id === 'door' && b.position.distanceTo(camera.position) < 4.5; });
+          const door = placedBuildings.find(function(b){ return b.userData.def && b.userData.def.id === 'door' && b.position.distanceTo(camera.position) < 6.5; });
           if (door) { door.userData.open = !door.userData.open; if (typeof showToast === 'function') showToast(door.userData.open ? '門已打開' : '門已關上', 'text-sky-300'); }
+          else if (typeof showToast === 'function') showToast('附近沒有門或床，走近一點再按 E', 'text-amber-300');
         } catch(err){}
-      });
+      }
+      window.addEventListener('keydown', function(e){ if (e.code === 'KeyE') doInteract(); });
+      document.getElementById('btn-interact').addEventListener('click', doInteract);
       setInterval(function(){
         try { placedBuildings.forEach(function(b){ if (b.userData.def && b.userData.def.id === 'door') { const piv = b.children.find(function(c){ return c.name === 'doorpivot'; }); if (piv) { const target = b.userData.open ? -1.85 : 0; piv.rotation.y += (target - piv.rotation.y) * 0.18; } } }); } catch(err){}
       }, 50);
