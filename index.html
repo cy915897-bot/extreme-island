@@ -5979,5 +5979,30 @@
       }, 150);
     } catch(e){} })();
   </script>
+
+  <script>
+    // 連弩不用長按:點一下滑鼠自動連發射完整匣(10發),再點一下可停
+    (function(){ try {
+      window.__repeatBurst = false;
+      window.addEventListener('mousedown', function(e){
+        try {
+          if (e.button !== 0 || STATE.mode !== 'combat' || STATE.buildMode) return;
+          if (e.target && e.target.closest && e.target.closest('button,input,select,#mp-panel,#build-menu')) return;
+          if (!/連弩/.test(WEAPON_SPECS[STATE.activeWeapon].name)) { window.__repeatBurst = false; return; }
+          if (STATE.ammo[STATE.activeWeapon] > 0 && !STATE.isReloading) {
+            window.__repeatBurst = !window.__repeatBurst || true; // 點一下開始連發,不用長按
+            if (typeof showToast === 'function') showToast('連弩連發中 — 不用長按，點一下射完整匣', 'text-cyan-300');
+          }
+        } catch(err){}
+      });
+      setInterval(function(){
+        try {
+          if (!window.__repeatBurst) return;
+          if (STATE.mode !== 'combat' || STATE.buildMode || !/連弩/.test(WEAPON_SPECS[STATE.activeWeapon].name) || STATE.ammo[STATE.activeWeapon] <= 0 || STATE.isReloading) { window.__repeatBurst = false; return; }
+          if (typeof fireWeapon === 'function') fireWeapon();
+        } catch(err){}
+      }, 40);
+    } catch(err){} })();
+  </script>
 </body>
 </html>
