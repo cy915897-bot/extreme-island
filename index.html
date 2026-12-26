@@ -23,7 +23,9 @@
       display: block;
       width: 100%;
       height: 100%;
+      filter: saturate(1.28) contrast(1.09) brightness(1.03);
     }
+    #vignette { position: fixed; inset: 0; pointer-events: none; z-index: 5; background: radial-gradient(ellipse at center, transparent 58%, rgba(2,6,23,0.42) 100%); }
     #thermal-scope {
       position: fixed;
       inset: 0;
@@ -58,7 +60,7 @@
   </style>
 </head>
 <body class="text-slate-100">
-  <canvas id="game-canvas"></canvas>
+  <canvas id="game-canvas"></canvas><div id="vignette"></div>
 
   <!-- 受傷紅邊 -->
   <div id="damage-vignette"></div>
@@ -671,11 +673,11 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
+    renderer.toneMappingExposure = 1.18;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x0f172a);
-    scene.fog = new THREE.FogExp2(0x1e293b, 0.0042);
+    scene.fog = new THREE.FogExp2(0x1e293b, 0.0026);
 
     const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 2800);
     scene.add(camera);
@@ -686,7 +688,7 @@
     const sunLight = new THREE.DirectionalLight(0xfff7ed, 1.4);
     sunLight.position.set(80, 120, 60);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.mapSize.set(2048, 2048); sunLight.shadow.camera.left=-90; sunLight.shadow.camera.right=90; sunLight.shadow.camera.top=90; sunLight.shadow.camera.bottom=-90; sunLight.shadow.camera.far=400; sunLight.shadow.bias=-0.0004; scene.add(sunLight.target);
     scene.add(sunLight);
 
     // 高度圖函式
@@ -2114,6 +2116,7 @@
         camera.lookAt(v.position.x, v.position.y + 1.5, v.position.z);
       }
 
+      sunLight.position.set(camera.position.x + 80, camera.position.y + 120, camera.position.z + 60); sunLight.target.position.copy(camera.position);
       // 建造全息預覽
       if (STATE.buildMode) {
         const fwd = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
