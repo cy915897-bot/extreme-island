@@ -4633,7 +4633,7 @@
           return g;
         }
 
-        function handleIncomingState(data) { if (data && data.id && data.id !== myId) dbgRecv++;
+        function handleIncomingState(data) { if (data && data.room && currentRoom && data.room !== currentRoom) return; if (data && data.id && data.id !== myId) dbgRecv++;
           try {
             if (!data || typeof data !== 'object' || !data.id || data.id === myId) return;
             if (data.ts && window.__eiSeen && window.__eiSeen[data.id] >= data.ts) return;
@@ -4700,7 +4700,7 @@
               if (window.__eiMqttClients) { window.__eiMqttClients.forEach(function(c){ try{c.end(true);}catch(e){} }); }
               window.__eiMqttClients = [];
               mqttClient = null;
-              var brokers = ['wss://mqtt.eclipseprojects.io/mqtt','wss://broker.hivemq.com:443/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+              var brokers = ['wss://broker.emqx.io:443/mqtt','wss://mqtt.eclipseprojects.io/mqtt','wss://broker.hivemq.com:443/mqtt','wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
               brokers.forEach(function(url, bi){
                 try {
                   var c = window.mqtt.connect(url, { clean: true, connectTimeout: 8000, reconnectPeriod: 3000, clientId: 'ei_' + myId + '_' + bi });
@@ -4787,7 +4787,7 @@
           try {
             if (ntfyWs) ntfyWs.close();
             ntfyWs = new WebSocket('wss://ntfy.sh/extreme-island-' + currentRoom + '/ws'); ntfyWs.onopen=function(){dbgNtfy=1;};
-            try { if (pieWs) pieWs.close(); pieWs = new WebSocket('wss://demo.piesocket.com/v3/extreme-island-' + currentRoom + '?api_key=VCXCEuvhGcBDP7XhiJJUDvR1e1D3eiVjgZ9VRiaV&notify_self=0'); pieWs.onopen=function(){dbgPie=1;}; pieWs.onmessage=function(ev){ try{ handleIncomingState(JSON.parse(ev.data)); }catch(e){} }; } catch (e) {}
+            try { if (pieWs) pieWs.close(); pieWs = new WebSocket('wss://demo.piesocket.com/v3/channel_1?api_key=VCXCEuvhGcBDP7XhiJJUDvR1e1D3eiVjgZ9VRiaV&notify_self=0'); pieWs.onopen=function(){dbgPie=1;}; pieWs.onmessage=function(ev){ try{ handleIncomingState(JSON.parse(ev.data)); }catch(e){} }; } catch (e) {}
             ntfyWs.onmessage = function (ev) {
               try { const o = JSON.parse(ev.data); if (o && o.event === 'message' && typeof o.message === 'string') handleIncomingState(JSON.parse(o.message)); } catch (e) {}
             };
@@ -4877,6 +4877,7 @@
               const hp = (typeof STATE !== 'undefined' && STATE.player) ? STATE.player.hp : 100;
               const sh = (typeof STATE !== 'undefined' && STATE.player) ? STATE.player.shield : 100;
               broadcastPayload({
+                room: currentRoom,
                 id: myId,
                 name: nm,
                 x: camera.position.x,
