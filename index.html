@@ -4547,7 +4547,7 @@
         let mqttClient = null;
         let peerOk = false;
         let mqttOk = false;
-        let ntfyWs = null; let pieWs = null; let dbgPie=0; let lastNtfySend = 0; let dbgSend=0, dbgRecv=0, dbgMqtt=0, dbgNtfy=0, dbgHttp=0, dbgPost=0, dbgPeerErr='', dbgPostErr='';
+        let ntfyWs = null; let pieWs = null; let dbgPie=0; let droneWs=null; let dbgDrone=0; let dbgRaw=0; let lastNtfySend = 0; let dbgSend=0, dbgRecv=0, dbgMqtt=0, dbgNtfy=0, dbgHttp=0, dbgPost=0, dbgPeerErr='', dbgPostErr='';
         let isShootingNow = false;
         const remoteMap = new Map();
 
@@ -4687,6 +4687,7 @@
             // ntfy 的 WebSocket 只能訂閱，發布必須用 HTTP POST 到 topic
             try { fetch('https://corsproxy.io/?url=' + encodeURIComponent('https://ntfy.sh/extreme-island-' + currentRoom), { method: 'POST', body: jsonStr }).then(function(){ dbgPost++; }).catch(function(e){ dbgPostErr='net'; }); } catch (e) {}
             try { if (pieWs && pieWs.readyState === 1) pieWs.send(jsonStr); } catch (e) {}
+            try { if (droneWs && droneWs.readyState === 1) droneWs.send(JSON.stringify({type:'publish',room:'observable-room',message:payload})); } catch (e) {}
           }
           if (window.__eiMqttClients && currentRoom) {
             window.__eiMqttClients.forEach(function(c){ try { if (c.connected) c.publish('extreme-island/' + currentRoom, jsonStr); } catch (e) {} });
@@ -4787,7 +4788,8 @@
           try {
             if (ntfyWs) ntfyWs.close();
             ntfyWs = new WebSocket('wss://ntfy.sh/extreme-island-' + currentRoom + '/ws'); ntfyWs.onopen=function(){dbgNtfy=1;};
-            try { if (pieWs) pieWs.close(); pieWs = new WebSocket('wss://demo.piesocket.com/v3/channel_1?api_key=VCXCEuvhGcBDP7XhiJJUDvR1e1D3eiVjgZ9VRiaV&notify_self=0'); pieWs.onopen=function(){dbgPie=1;}; pieWs.onmessage=function(ev){ try{ handleIncomingState(JSON.parse(ev.data)); }catch(e){} }; } catch (e) {}
+            try { if (pieWs) pieWs.close(); pieWs = new WebSocket('wss://demo.piesocket.com/v3/channel_1?api_key=VCXCEuvhGcBDP7XhiJJUDvR1e1D3eiVjgZ9VRiaV&notify_self=0'); pieWs.onopen=function(){dbgPie=1;}; pieWs.onmessage=function(ev){ dbgRaw++; try{ handleIncomingState(JSON.parse(ev.data)); }catch(e){} }; } catch (e) {}
+            try { if (droneWs) droneWs.close(); droneWs = new WebSocket('wss://api.scaledrone.com/v3/websocket?channel_id=yiS12Ts5RdNhebyM'); droneWs.onopen=function(){ dbgDrone=1; droneWs.send(JSON.stringify({type:'subscribe',room:'observable-room'})); }; droneWs.onmessage=function(ev){ dbgRaw++; try{ const o=JSON.parse(ev.data); if(o && o.message) handleIncomingState(o.message); }catch(e){} }; } catch (e) {}
             ntfyWs.onmessage = function (ev) {
               try { const o = JSON.parse(ev.data); if (o && o.event === 'message' && typeof o.message === 'string') handleIncomingState(JSON.parse(o.message)); } catch (e) {}
             };
@@ -4865,7 +4867,7 @@
             </div>`;
           }
           mateListEl.innerHTML = html;
-          if (currentRoom) setStatus('已連線 房號' + currentRoom + ' 在線' + (remoteMap.size + 1) + '人 送' + dbgSend + ' 收' + dbgRecv + ' M' + dbgMqtt + ' N' + dbgNtfy + ' H' + dbgHttp + ' F' + dbgPost + ' S' + dbgPie + ' P' + (peerOk?1:0) + '/' + peerConnMap.size + (dbgPeerErr?' E:'+dbgPeerErr:'') + (dbgPostErr?' X:'+dbgPostErr:''), '#34d399');
+          if (currentRoom) setStatus('已連線 房號' + currentRoom + ' 在線' + (remoteMap.size + 1) + '人 送' + dbgSend + ' 收' + dbgRecv + ' M' + dbgMqtt + ' N' + dbgNtfy + ' H' + dbgHttp + ' F' + dbgPost + ' S' + dbgPie + ' D' + dbgDrone + ' R' + dbgRaw + ' P' + (peerOk?1:0) + '/' + peerConnMap.size + (dbgPeerErr?' E:'+dbgPeerErr:'') + (dbgPostErr?' X:'+dbgPostErr:''), '#34d399');
         }
 
         // 每 200ms 同步位置、視角、血量、護盾與開槍狀態
