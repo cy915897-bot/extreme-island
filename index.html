@@ -4851,7 +4851,7 @@
             </div>`;
           }
           mateListEl.innerHTML = html;
-          if (currentRoom) setStatus('已連線 房號' + currentRoom + ' 在線' + (remoteMap.size + 1) + '人 送' + dbgSend + ' 收' + dbgRecv + ' M' + dbgMqtt + ' N' + dbgNtfy, '#34d399');
+          if (currentRoom) setStatus('已連線 房號' + currentRoom + ' 在線' + (remoteMap.size + 1) + '人 送' + dbgSend + ' 收' + dbgRecv + ' M' + dbgMqtt + ' N' + dbgNtfy + ' P' + (peerOk?1:0) + '/' + peerConnMap.size, '#34d399');
         }
 
         // 每 200ms 同步位置、視角、血量、護盾與開槍狀態
