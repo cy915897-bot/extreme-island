@@ -708,7 +708,7 @@
     }
 
     // 地形網格 (96x96 分段 + 高度坡度混合頂點色 + 小徑過渡)
-    const terrainGeo = new THREE.PlaneGeometry(2800, 2800, 96, 96);
+    const terrainGeo = new THREE.PlaneGeometry(2800, 2800, 220, 220);
     terrainGeo.rotateX(-Math.PI / 2);
     const tPos = terrainGeo.attributes.position;
     const tColors = new Float32Array(tPos.count * 3);
@@ -724,7 +724,7 @@
         c.setHex(isOnIslandPath(x, z) ? 0xb59a72 : 0x4d7c0f); // 小徑與飽和草地
       } else if (y < 11.5) c.setHex(0x64748b);
       else c.setHex(0x94a3b8);
-      tColors[i * 3] = c.r; tColors[i * 3 + 1] = c.g; tColors[i * 3 + 2] = c.b;
+      const nVar = 0.88 + 0.24 * Math.abs(Math.sin(x * 0.37 + z * 0.53) * Math.cos(z * 0.29 - x * 0.17)); tColors[i * 3] = c.r * nVar; tColors[i * 3 + 1] = c.g * nVar; tColors[i * 3 + 2] = c.b * nVar;
     }
     terrainGeo.setAttribute('color', new THREE.BufferAttribute(tColors, 3));
     terrainGeo.computeVertexNormals();
@@ -2406,7 +2406,27 @@
     };
   </script>
 
-  <!-- 獨立戰術小地圖模組 (零侵入附加於 </body> 前，IIFE + try/catch 完全隔離) -->
+  <!-- 獨立戰術小地圖模組 (零侵入附加於 
+  <script>
+    (function(){ try {
+      const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.72, roughness: 1, metalness: 0, emissive: 0x8899aa, emissiveIntensity: 0.18 });
+      const clouds = [];
+      for (let i = 0; i < 42; i++) {
+        const g = new THREE.Group();
+        const puffs = 3 + Math.floor(Math.random() * 4);
+        for (let j = 0; j < puffs; j++) {
+          const m = new THREE.Mesh(new THREE.SphereGeometry(9 + Math.random() * 14, 10, 8), cloudMat);
+          m.position.set(j * 13 - puffs * 6, Math.random() * 4, Math.random() * 10 - 5);
+          m.scale.y = 0.42;
+          g.add(m);
+        }
+        g.position.set(Math.random() * 1600 - 800, 150 + Math.random() * 90, Math.random() * 1600 - 800);
+        scene.add(g); clouds.push(g);
+      }
+      setInterval(function(){ clouds.forEach(function(c){ c.position.x += 0.55; if (c.position.x > 900) c.position.x = -900; }); }, 50);
+    } catch (e) {} })();
+  </script>
+</body> 前，IIFE + try/catch 完全隔離) -->
   <style>
     #tm-wrap {
       position: fixed;
