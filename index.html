@@ -5575,5 +5575,27 @@
       panel.addEventListener('pointerdown', function(e){ e.stopPropagation(); });
     } catch(e){} })();
   </script>
+
+  <script>
+    (function(){ try {
+      let lastPos = null, stuckSince = 0, lastHint = 0;
+      setInterval(function(){
+        try {
+          const moving = keys['KeyW'] || keys['KeyA'] || keys['KeyS'] || keys['KeyD'];
+          const pos = camera.position;
+          if (moving && lastPos && pos.distanceTo(lastPos) < 0.05) {
+            if (!stuckSince) stuckSince = Date.now();
+            if (Date.now() - stuckSince > 1800 && Date.now() - lastHint > 6000) {
+              lastHint = Date.now();
+              if (typeof showToast === 'function') showToast('卡住了？點左邊「回正視角」脫困', 'text-amber-300');
+              const btn = document.getElementById('btn-reset-view2');
+              if (btn) { btn.style.background = 'rgba(127,29,29,0.92)'; setTimeout(function(){ btn.style.background = 'rgba(2,6,23,0.85)'; }, 2500); }
+            }
+          } else stuckSince = 0;
+          lastPos = pos.clone();
+        } catch(e){}
+      }, 500);
+    } catch(e){} })();
+  </script>
 </body>
 </html>
