@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <style>
     html, body {
       margin: 0;
@@ -4590,7 +4590,7 @@
             }
             const sc = document.createElement('script');
             sc.id = 'mp-mqtt-cdn';
-            sc.src = 'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js';
+            sc.src = 'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';
             sc.async = true;
             sc.onload = function () { cb(true); };
             sc.onerror = function () { cb(false); };
