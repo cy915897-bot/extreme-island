@@ -1502,6 +1502,38 @@
     }
 
     function spawnBuildingMesh(def, x, y, z, rotY = 0, hp = null) {
+      if (def.id === 'stairs') {
+        const g = new THREE.Group();
+        const stepMat = new THREE.MeshStandardMaterial({ color: 0x8a6a4a, map: groundNoiseTex, bumpMap: groundNoiseTex, bumpScale: 0.3, roughness: 0.85 });
+        const railMat = new THREE.MeshStandardMaterial({ color: 0x44403c, roughness: 0.5, metalness: 0.6 });
+        const steps = 8;
+        for (let i = 0; i < steps; i++) {
+          const h = (i + 1) / steps * def.size[1];
+          const step = new THREE.Mesh(new THREE.BoxGeometry(def.size[0], h, def.size[2] / steps), stepMat);
+          step.position.set(0, -def.size[1] / 2 + h / 2, -def.size[2] / 2 + (i + 0.5) * (def.size[2] / steps));
+          step.castShadow = true; step.receiveShadow = true;
+          g.add(step);
+        }
+        [-1, 1].forEach(function(side){
+          const rail = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, Math.hypot(def.size[2], def.size[1])), railMat);
+          rail.position.set(side * (def.size[0] / 2 - 0.08), 0.55, 0);
+          rail.rotation.x = Math.atan2(def.size[1], def.size[2]);
+          rail.castShadow = true;
+          g.add(rail);
+          for (let i = 0; i < 4; i++) {
+            const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.95, 0.08), railMat);
+            const pz = -def.size[2] / 2 + (i + 0.5) * (def.size[2] / 4);
+            post.position.set(side * (def.size[0] / 2 - 0.08), -def.size[1] / 2 + (i + 0.5) / 4 * def.size[1] + 0.45, pz);
+            g.add(post);
+          }
+        });
+        g.position.set(x, y, z);
+        g.rotation.y = rotY;
+        g.userData = { def, hp: hp !== null ? hp : def.hp, cooldown: 0 };
+        scene.add(g);
+        placedBuildings.push(g);
+        return g;
+      }
       const m = new THREE.Mesh(
         new THREE.BoxGeometry(def.size[0], def.size[1], def.size[2]),
         new THREE.MeshStandardMaterial({ color: new THREE.Color(def.color).lerp(new THREE.Color(0x78716c), 0.45), map: groundNoiseTex, bumpMap: groundNoiseTex, bumpScale: 0.35, roughness: 0.78, metalness: 0.18 })
