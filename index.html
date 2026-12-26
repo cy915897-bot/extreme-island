@@ -1887,9 +1887,55 @@
       playSynthSound(isKill ? 'kill_chime' : 'hitmarker');
     }
 
+    let gunDetailGroup = null;
+    function buildGunDetails(spec) {
+      if (gunDetailGroup) { weaponGroup.remove(gunDetailGroup); }
+      gunDetailGroup = new THREE.Group();
+      const dark = new THREE.MeshStandardMaterial({ color: 0x1f2937, metalness: 0.8, roughness: 0.32 });
+      const poly = new THREE.MeshStandardMaterial({ color: 0x374151, metalness: 0.35, roughness: 0.62 });
+      const accent = new THREE.MeshStandardMaterial({ color: spec.color, metalness: 0.55, roughness: 0.4 });
+      const name = spec.name;
+      const isSniper = /狙擊|M700|SV-98|AWM|M107/.test(name);
+      const isSMG = /衝鋒|MP7|UZI|SMG|野牛|SR-3M/.test(name);
+      const isPistol = /手槍|QSZ/.test(name);
+      const isShotgun = /霰彈|S12K/.test(name);
+      const isLMG = /機槍|M250/.test(name);
+      const isLauncher = /榴彈|M79/.test(name);
+      const bodyLen = isPistol ? 0.3 : isSMG ? 0.42 : isSniper ? 0.72 : 0.58;
+      gunBody.scale.set(isShotgun || isLauncher ? 1.45 : 1, isShotgun || isLauncher ? 1.5 : 1, bodyLen / 0.56);
+      gunBarrel.scale.set(isShotgun || isLauncher ? 2.1 : isSniper ? 0.85 : 1, isSniper ? 1.55 : isPistol ? 0.35 : isSMG ? 0.55 : 1, 1);
+      gunBarrel.position.z = isPistol ? -0.24 : isSMG ? -0.36 : isSniper ? -0.62 : -0.46;
+      function box(w,h,d,mat,x,y,z,rx,rz){ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); if(rx)m.rotation.x=rx; if(rz)m.rotation.z=rz; gunDetailGroup.add(m); return m; }
+      function cyl(r,len,mat,x,y,z){ const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,10),mat); m.rotation.x=Math.PI/2; m.position.set(x,y,z); gunDetailGroup.add(m); return m; }
+      if (!isPistol) {
+        box(0.09,0.13,0.24,poly,0,-0.02,0.36,0.12); // 槍托
+        box(0.1,0.11,0.3,poly,0,0.01,-0.3); // 護木
+        box(0.05,0.16,0.07,dark,0,-0.15,0.14,0.35); // 握把
+        box(0.12,0.03,0.5,dark,0,0.09,-0.05); // 導軌
+      } else {
+        box(0.07,0.2,0.09,dark,0,-0.14,0.1,0.25);
+      }
+      if (isSniper || /射手|PSG|SR-25|M14|SKS/.test(name)) {
+        cyl(0.035,0.24,dark,0,0.16,-0.05); // 瞄準鏡
+        cyl(0.045,0.05,accent,0,0.16,-0.18);
+        box(0.04,0.07,0.04,dark,0,0.1,-0.12); box(0.04,0.07,0.04,dark,0,0.1,0.03);
+      } else if (!isPistol) {
+        box(0.07,0.09,0.1,dark,0,0.15,-0.02); // 紅點
+        box(0.05,0.05,0.02,accent,0,0.16,-0.08);
+      }
+      if (/野牛/.test(name)) { const drum=new THREE.Mesh(new THREE.CylinderGeometry(0.11,0.11,0.09,16),dark); drum.rotation.z=Math.PI/2; drum.position.set(0,-0.16,-0.12); gunDetailGroup.add(drum); }
+      else if (isLMG) { box(0.13,0.2,0.16,dark,0,-0.18,-0.05); }
+      else if (!isPistol && !isLauncher) { box(0.06,isSniper?0.13:0.22,0.09,dark,0,-0.16,-0.06,0.18); }
+      if (isSniper || isLMG) { box(0.03,0.2,0.03,dark,-0.07,-0.16,-0.42,0,0.35); box(0.03,0.2,0.03,dark,0.07,-0.16,-0.42,0,-0.35); } // 兩腳架
+      if (isShotgun) { cyl(0.045,0.3,poly,0,-0.05,-0.42); }
+      if (isLauncher) { cyl(0.07,0.34,dark,0,0.02,-0.4); }
+      box(0.115,0.02,0.2,accent,0,0.045,0.12); // 槍身色條
+      weaponGroup.add(gunDetailGroup);
+    }
     function applyWeaponAndModsVisuals() {
       try {
         const spec = WEAPON_SPECS[STATE.activeWeapon] || WEAPON_SPECS[0];
+        buildGunDetails(spec);
         if (suppressorMesh) suppressorMesh.visible = STATE.mods.muzzle === 'suppressor';
         const skinMap = { default: 0x334155, prism: 0x06b6d4, blackgold: 0x1e1b18, arc: 0x38bdf8 };
         if (gunBodyMat) gunBodyMat.color.setHex(skinMap[STATE.mods.skin] || 0x334155);
