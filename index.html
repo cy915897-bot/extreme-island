@@ -4629,7 +4629,7 @@
           return g;
         }
 
-        function handleIncomingState(data) { dbgRecv++;
+        function handleIncomingState(data) { if (data && data.id && data.id !== myId) dbgRecv++;
           try {
             if (!data || typeof data !== 'object' || !data.id || data.id === myId) return;
             if (data.ts && window.__eiSeen && window.__eiSeen[data.id] >= data.ts) return;
@@ -4678,9 +4678,10 @@
           peerConnMap.forEach(function (conn) {
             try { if (conn && conn.open) conn.send(payload); } catch (e) {}
           });
-          if (ntfyWs && ntfyWs.readyState === 1 && currentRoom && Date.now() - lastNtfySend > 500) {
+          if (currentRoom && Date.now() - lastNtfySend > 500) {
             lastNtfySend = Date.now();
-            try { ntfyWs.send(JSON.stringify({ topic: 'extreme-island-' + currentRoom, message: jsonStr })); } catch (e) {}
+            // ntfy 的 WebSocket 只能訂閱，發布必須用 HTTP POST 到 topic
+            try { fetch('https://ntfy.sh/extreme-island-' + currentRoom, { method: 'POST', body: jsonStr, headers: { 'X-Cache': 'no' } }).catch(function(){}); } catch (e) {}
           }
           if (window.__eiMqttClients && currentRoom) {
             window.__eiMqttClients.forEach(function(c){ try { if (c.connected) c.publish('extreme-island/' + currentRoom, jsonStr); } catch (e) {} });
