@@ -5683,5 +5683,156 @@
       }, 300);
     } catch(e){} })();
   </script>
+  <!-- ALL武器換彈動畫模組：分類動作(步槍/衝鋒/機槍/霰彈/狙擊/手槍/左輪/榴彈) + 手部 + 彈匣進出 + 換彈進度條 + 補齊M7 -->
+  <div id="reload-bar-wrap" style="position:fixed;right:12px;bottom:252px;width:184px;z-index:47;display:none;pointer-events:none;background:rgba(15,23,42,.78);border:1px solid rgba(251,191,36,.55);border-radius:10px;padding:6px 9px;color:#fde68a;font-size:11px;font-weight:700;">
+    <div style="display:flex;justify-content:space-between;"><span id="reload-bar-label">換彈中</span><span id="reload-bar-pct">0%</span></div>
+    <div style="height:7px;background:rgba(255,255,255,.14);border-radius:99px;margin-top:4px;overflow:hidden;"><div id="reload-bar-fill" style="height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#fde047);border-radius:99px;"></div></div>
+  </div>
+  <script>
+    (function(){ try {
+      // 補齊武器清單：M7 戰鬥步槍
+      if (!WEAPON_SPECS.some(function(w){ return /M7/.test(w.name); })) {
+        WEAPON_SPECS.push({ id: WEAPON_SPECS.length, name: 'M7 戰鬥步槍', rpm: 620, mag: 25, dmg: 46, auto: true, sound: 'shoot_m4', color: 0x84cc16, recoil: 0.03 });
+      }
+      WEAPON_SPECS.forEach(function(w, i){
+        if (STATE.ammo[i] === undefined) STATE.ammo[i] = w.mag;
+        if (STATE.reserve[i] === undefined) STATE.reserve[i] = w.mag * 6;
+        if (STATE.fireModes[i] === undefined) STATE.fireModes[i] = !!w.auto;
+      });
+
+      var wrap = document.getElementById('reload-bar-wrap');
+      var fill = document.getElementById('reload-bar-fill');
+      var pct = document.getElementById('reload-bar-pct');
+      var label = document.getElementById('reload-bar-label');
+
+      // 左手（手套+袖子）與備用彈匣/霰彈
+      var hand = new THREE.Group();
+      var glove = new THREE.MeshStandardMaterial({ color: 0x3f4a3c, roughness: 0.85 });
+      var skin = new THREE.MeshStandardMaterial({ color: 0xc98d64, roughness: 0.7 });
+      var palm = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.1, 0.045), glove); hand.add(palm);
+      for (var fi = 0; fi < 4; fi++) {
+        var finger = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.055, 0.02), skin);
+        finger.position.set(-0.027 + fi * 0.018, 0.07, 0.01); finger.rotation.x = -0.7; hand.add(finger);
+      }
+      var thumb = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.05, 0.02), skin);
+      thumb.position.set(0.045, 0.03, 0.015); thumb.rotation.z = -0.6; hand.add(thumb);
+      var sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.3, 8), new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.9 }));
+      sleeve.position.set(-0.05, -0.19, 0.06); sleeve.rotation.z = 0.35; sleeve.rotation.x = 0.4; hand.add(sleeve);
+      hand.visible = false; weaponGroup.add(hand);
+
+      var spareMag = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.19, 0.085), new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.6, roughness: 0.4 }));
+      spareMag.visible = false; weaponGroup.add(spareMag);
+      var shell = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.07, 8), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 }));
+      shell.visible = false; weaponGroup.add(shell);
+
+      var active = false, total = 1, magParts = [], magBaseY = -0.14, lastPhase = -1, curType = 'rifle';
+      function clamp01(v){ return Math.max(0, Math.min(1, v)); }
+      function seg(p, a, b){ return clamp01((p - a) / (b - a)); }
+      function ease(v){ return v * v * (3 - 2 * v); }
+      function lerp(a, b, v){ return a + (b - a) * v; }
+      function click(){ try { if (typeof playSynthSound === 'function') playSynthSound('reload_click'); } catch(e){} }
+      function typeOf(name){
+        if (/複合弓|十字弩/.test(name)) return 'bow';
+        if (/左輪/.test(name)) return 'revolver';
+        if (/725|雙管/.test(name)) return 'double';
+        if (/霰彈/.test(name)) return 'shotgun';
+        if (/榴彈|M79/.test(name)) return 'launcher';
+        if (/機槍|M250|M249|PKM|QJB/.test(name)) return 'lmg';
+        if (/狙擊|M700|SV-98|AWM|M107|R93|M82|Marlin/.test(name)) return 'sniper';
+        if (/手槍|QSZ|沙漠之鷹/.test(name)) return 'pistol';
+        return 'rifle';
+      }
+      function collectMagParts(){
+        magParts = [];
+        try {
+          if (typeof gunDetailGroup !== 'undefined' && gunDetailGroup) {
+            gunDetailGroup.children.forEach(function(m){
+              if (m.position && Math.abs(m.position.x) < 0.03 && m.position.y < -0.1 && m.position.z > -0.22 && m.position.z < 0.05) {
+                magParts.push({ m: m, y: m.position.y, z: m.position.z });
+              }
+            });
+          }
+        } catch(e){}
+      }
+      function restore(){
+        weaponGroup.rotation.set(0, 0, 0);
+        weaponGroup.position.x = 0.32; weaponGroup.position.y = -0.26;
+        if (typeof magMesh !== 'undefined') { magMesh.position.set(0, magBaseY, -0.06); magMesh.rotation.x = 0; magMesh.visible = true; }
+        magParts.forEach(function(p){ p.m.position.y = p.y; p.m.position.z = p.z; p.m.visible = true; });
+        hand.visible = false; spareMag.visible = false; shell.visible = false;
+        if (wrap) wrap.style.display = 'none';
+      }
+      function frame(){
+        requestAnimationFrame(frame);
+        try {
+          if (STATE.isReloading && !active) {
+            active = true; total = Math.max(0.2, STATE.reloadTimer || 1.15); lastPhase = -1;
+            curType = typeOf(WEAPON_SPECS[STATE.activeWeapon].name);
+            collectMagParts();
+            if (label) label.textContent = '換彈中 · ' + WEAPON_SPECS[STATE.activeWeapon].name.split(' ')[0];
+          }
+          if (!STATE.isReloading) { if (active) { active = false; restore(); } return; }
+          if (curType === 'bow') return; // 弓/弩箭無限，不換彈
+          var p = clamp01(1 - (STATE.reloadTimer || 0) / total);
+          if (wrap) { wrap.style.display = 'block'; fill.style.width = Math.round(p * 100) + '%'; pct.textContent = Math.round(p * 100) + '%'; }
+
+          var tilt = ease(seg(p, 0, 0.15)) - ease(seg(p, 0.82, 1));
+          var out = ease(seg(p, 0.15, 0.38));
+          var inn = ease(seg(p, 0.45, 0.68));
+          var rack = Math.sin(seg(p, 0.68, 0.86) * Math.PI);
+          var phase = p < 0.15 ? 0 : p < 0.38 ? 1 : p < 0.45 ? 2 : p < 0.68 ? 3 : p < 0.86 ? 4 : 5;
+          if (phase !== lastPhase) { lastPhase = phase; if (phase > 0) click(); }
+
+          // 槍身姿勢：依類型不同
+          var rz = 0.38, rx = 0.3, dy = -0.07;
+          if (curType === 'pistol' || curType === 'revolver') { rz = 0.55; rx = 0.2; }
+          if (curType === 'lmg') { rz = 0.18; rx = 0.42; dy = -0.1; }
+          if (curType === 'double' || curType === 'launcher') { rz = 0.1; rx = 0.85; }
+          if (curType === 'sniper') { rz = 0.3; rx = 0.22; }
+          weaponGroup.rotation.z = rz * tilt;
+          weaponGroup.rotation.x = rx * tilt + (curType === 'shotgun' ? rack * 0.12 : 0);
+          weaponGroup.rotation.y = -0.22 * tilt;
+          weaponGroup.position.x = 0.32 - 0.05 * tilt;
+          weaponGroup.position.y = -0.26 + dy * tilt + (phase === 3 ? Math.abs(Math.sin(seg(p,0.6,0.68)*Math.PI)) * 0.012 : 0);
+
+          // 舊彈匣退出 / 新彈匣插入
+          var magDrop = out * (1 - inn);
+          var isShellType = (curType === 'shotgun' || curType === 'double' || curType === 'launcher');
+          if (typeof magMesh !== 'undefined') {
+            magMesh.visible = !isShellType && !(out > 0.9 && inn < 0.1);
+            magMesh.position.y = magBaseY - 0.34 * magDrop;
+            magMesh.rotation.x = 0.35 * magDrop;
+          }
+          magParts.forEach(function(part){
+            part.m.visible = !(out > 0.9 && inn < 0.1);
+            part.m.position.y = part.y - 0.34 * magDrop;
+          });
+
+          // 手部動作
+          hand.visible = p > 0.03 && p < 0.97;
+          var hx = 0, hy = -0.3, hz = -0.06;
+          if (p < 0.38) { hy = lerp(-0.42, -0.52, out); }
+          else if (p < 0.68) { hy = lerp(-0.58, -0.3, inn); }
+          else if (p < 0.86) {
+            // 拉槍機/滑套/槍栓/泵動
+            if (curType === 'shotgun') { hz = -0.42 + rack * 0.16; hy = -0.14; }
+            else if (curType === 'sniper') { hx = 0.09; hz = -0.02 + rack * 0.18; hy = 0.02; }
+            else if (curType === 'pistol' || curType === 'revolver') { hz = -0.05 + rack * 0.14; hy = 0.05; }
+            else if (curType === 'lmg') { hx = 0.08; hz = 0.05 + rack * 0.12; hy = -0.02; }
+            else { hz = 0.12 + rack * 0.1; hy = 0.04; }
+          } else { hy = lerp(-0.3, -0.55, seg(p, 0.86, 1)); }
+          hand.position.set(hx, hy, hz);
+          hand.rotation.set(-0.4, 0, 0.3 * tilt);
+
+          // 備用彈匣/霰彈跟著手插入
+          spareMag.visible = !isShellType && p >= 0.42 && p < 0.68;
+          if (spareMag.visible) { spareMag.position.set(0, hy + 0.12, -0.06); spareMag.rotation.x = 0.18 * (1 - inn); }
+          shell.visible = isShellType && p >= 0.42 && p < 0.7;
+          if (shell.visible) { shell.position.set(0, hy + 0.1, -0.1); shell.rotation.x = 0.5; }
+        } catch(e){}
+      }
+      requestAnimationFrame(frame);
+    } catch(e){} })();
+  </script>
 </body>
 </html>
