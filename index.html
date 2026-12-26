@@ -304,7 +304,7 @@
     // =========================================================================
     const SURVIVAL_SAVE_KEY = 'extreme_island_survival_v3';
     const WATER_LEVEL = 0.0;
-    const MAX_BUILDINGS = 80;
+    const MAX_BUILDINGS = 300;
 
     const QUALITY_LEVELS = [
       { name: '低', pixelRatio: 0.75, shadow: false },
@@ -1711,7 +1711,7 @@
     }
 
     function tryPlaceBuilding() {
-      if (placedBuildings.length >= MAX_BUILDINGS) { showToast('已達建築上限 (80)', 'text-rose-400'); return; }
+      if (placedBuildings.length >= MAX_BUILDINGS) { showToast('已達建築上限 (300)', 'text-rose-400'); return; }
       const def = BUILDING_CATALOG[STATE.selectedBuildIdx];
       if (!canAfford(def.cost)) { showToast('資源不足，按 [E] 採集更多資源', 'text-rose-400'); return; }
       Object.entries(def.cost).forEach(([k, v]) => STATE.resources[k] -= v);
