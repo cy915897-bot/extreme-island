@@ -5610,6 +5610,16 @@
           if (STATE.mode !== 'combat') return;
           placedBuildings.forEach(function(b){
             const def = b.userData.def; if (!def) return;
+            if (def.id === 'foundation') {
+              const fdx = camera.position.x - b.position.x, fdz = camera.position.z - b.position.z;
+              const fcos = Math.cos(-b.rotation.y), fsin = Math.sin(-b.rotation.y);
+              const flx = fdx * fcos - fdz * fsin, flz = fdx * fsin + fdz * fcos;
+              const top = b.position.y + def.size[1] / 2;
+              if (Math.abs(flx) < def.size[0] / 2 && Math.abs(flz) < def.size[2] / 2 && camera.position.y < top + 1.9 && camera.position.y > top - 0.8) {
+                camera.position.y = top + 1.9;
+              }
+              return;
+            }
             if (def.id === 'roof') {
               const rdx = camera.position.x - b.position.x, rdz = camera.position.z - b.position.z;
               const rcos = Math.cos(-b.rotation.y), rsin = Math.sin(-b.rotation.y);
