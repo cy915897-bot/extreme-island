@@ -394,7 +394,8 @@
       { id: 62, name: '沙漠之鷹 手槍', rpm: 450, mag: 7, dmg: 65, auto: false, sound: 'shoot_mp7', color: 0x38bdf8, recoil: 0.015 },
       { id: 63, name: 'M1911 手槍', rpm: 450, mag: 15, dmg: 27, auto: false, sound: 'shoot_mp7', color: 0xc084fc, recoil: 0.015 },
       { id: 64, name: '複合弓', rpm: 60, mag: 999, dmg: 130, auto: false, sound: 'shoot_awm', color: 0xfb923c, recoil: 0.02 },
-      { id: 65, name: '十字弩', rpm: 45, mag: 999, dmg: 160, auto: false, sound: 'shoot_awm', color: 0xfb923c, recoil: 0.03 }
+      { id: 65, name: '十字弩', rpm: 45, mag: 999, dmg: 160, auto: false, sound: 'shoot_awm', color: 0xfb923c, recoil: 0.03 },
+      { id: 66, name: '連弩', rpm: 360, mag: 10, dmg: 85, auto: true, sound: 'shoot_awm', color: 0xfacc15, recoil: 0.015 }
     ];
 
     const VEHICLE_SPECS = [
@@ -453,9 +454,9 @@
       kills: 0,
       totalDamage: 0,
       activeWeapon: 0,
-      fireModes: [true, false, true, false, false, false, true, false, true, false, false, true, true, false, true, false, false, true, true, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false],
-      ammo: [30, 5, 40, 1, 10, 20, 30, 15, 32, 8, 5, 30, 30, 20, 25, 20, 5, 30, 64, 10, 100, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 25, 25, 25, 32, 50, 32, 32, 32, 32, 32, 100, 100, 100, 20, 20, 20, 20, 5, 10, 5, 7, 7, 7, 2, 15, 15, 20, 6, 7, 15, 999, 999],
-      reserve: [180, 35, 240, 12, 40, 120, 210, 90, 192, 48, 35, 210, 210, 120, 150, 120, 35, 210, 256, 70, 300, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 150, 150, 150, 192, 300, 192, 192, 192, 192, 192, 600, 600, 600, 120, 120, 120, 120, 30, 60, 30, 42, 42, 42, 12, 90, 90, 120, 36, 42, 90, 9999, 9999],
+      fireModes: [true, false, true, false, false, false, true, false, true, false, false, true, true, false, true, false, false, true, true, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false, true],
+      ammo: [30, 5, 40, 1, 10, 20, 30, 15, 32, 8, 5, 30, 30, 20, 25, 20, 5, 30, 64, 10, 100, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 25, 25, 25, 32, 50, 32, 32, 32, 32, 32, 100, 100, 100, 20, 20, 20, 20, 5, 10, 5, 7, 7, 7, 2, 15, 15, 20, 6, 7, 15, 999, 999, 10],
+      reserve: [180, 35, 240, 12, 40, 120, 210, 90, 192, 48, 35, 210, 210, 120, 150, 120, 35, 210, 256, 70, 300, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 150, 150, 150, 192, 300, 192, 192, 192, 192, 192, 600, 600, 600, 120, 120, 120, 120, 30, 60, 30, 42, 42, 42, 12, 90, 90, 120, 36, 42, 90, 9999, 9999, 9999],
       weaponHeat: 0,
       isReloading: false,
       reloadTimer: 0,
@@ -1783,6 +1784,7 @@
       if (STATE.isReloading || weaponFireCooldown > 0 || STATE.mode !== 'combat') return;
       const spec = WEAPON_SPECS[STATE.activeWeapon];
       if (STATE.ammo[STATE.activeWeapon] <= 0) {
+        if (/連弩/.test(spec.name)) { showToast('按 [R] 換箭匣（箭矢無限）', 'text-amber-300'); return; }
         if (/複合弓|十字弩/.test(spec.name)) { showToast(/十字弩/.test(spec.name) ? '按 [R] 手動裝填 — 搖柄拉弦 1次 0.4秒' : '按 [R] 手動上箭', 'text-amber-300'); return; }
         startReload();
         return;
@@ -1792,7 +1794,7 @@
       STATE.weaponHeat = Math.min(1, STATE.weaponHeat + (STATE.activeWeapon === 1 ? 0.42 : 0.08));
 
       const isSupp = STATE.mods.muzzle === 'suppressor';
-      const isBowWeapon = /複合弓|十字弩/.test(spec.name);
+      const isBowWeapon = /複合弓|十字弩|連弩/.test(spec.name);
       if (isBowWeapon) playSynthSound('reload_click'); else playSynthSound(spec.sound, isSupp);
       if (STATE.activeWeapon === 1 && STATE.ammo[1] === 0) playSynthSound('last_round_ping');
 
@@ -1843,6 +1845,7 @@
     function startReload() {
       if (STATE.isReloading) return;
       const spec = WEAPON_SPECS[STATE.activeWeapon];
+      if (/複合弓|十字弩|連弩/.test(spec.name)) return; // 弓弩由手動裝填模組處理(十字弩0.7秒/連弩換匣1秒)
       const magCap = STATE.mods.mag === 'drum' ? 100 : (STATE.mods.mag === 'ext' ? Math.round(spec.mag * 1.5) : spec.mag);
       if (STATE.ammo[STATE.activeWeapon] >= magCap || STATE.reserve[STATE.activeWeapon] <= 0) return;
       STATE.isReloading = true;
@@ -2012,7 +2015,7 @@
         // 瞄具與穩定器
         box(0.04,0.09,0.04,black,0.07,0.12,-0.2);
         cyl(0.016,0.24,black,0,-0.08,-0.32);
-      } else if (/十字弩/.test(name)) {
+      } else if (/十字弩|連弩/.test(name)) {
         gunBody.visible = false; gunBarrel.visible = false; gunDetailGroup.scale.setScalar(0.7);
         const camo2 = new THREE.MeshStandardMaterial({ color: 0x9a7b4f, metalness: 0.25, roughness: 0.6 });
         const black2 = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.6, roughness: 0.4 });
@@ -2031,6 +2034,13 @@
         tip2.rotation.x = -Math.PI/2; tip2.position.set(0,0.045,-0.48); gunDetailGroup.add(tip2);
         cyl(0.035,0.2,black2,0,0.13,-0.02); // 瞄準鏡
         box(0.03,0.07,0.03,black2,0,0.07,-0.02);
+        if (/連弩/.test(name)) {
+          box(0.1,0.24,0.36,camo2,0,0.22,-0.1); // 上置箭匣(10發)
+          box(0.11,0.04,0.38,black2,0,0.35,-0.1); // 箭匣蓋
+          for (let bi=0; bi<5; bi++) cyl(0.007,0.3,accent,0,0.16+bi*0.035,-0.28); // 匣內弩箭
+          const lever = box(0.035,0.3,0.05,black2,0.1,0.08,0.18); lever.rotation.x = -0.6; // 連發拉桿
+          box(0.05,0.05,0.12,accent,0.1,0.2,0.08); // 拉桿握把
+        }
       } else { gunBody.visible = true; gunBarrel.visible = true; gunDetailGroup.scale.setScalar(1); }
       weaponGroup.add(gunDetailGroup);
     }
@@ -5681,7 +5691,8 @@
       setInterval(function(){
         try {
           WEAPON_SPECS.forEach(function(w, i){
-            if (/複合弓|十字弩/.test(w.name)) { if (!(window.__bowNeedReloadIdx === i)) STATE.ammo[i] = 999; STATE.reserve[i] = 9999; }
+            if (/連弩/.test(w.name)) { STATE.reserve[i] = 9999; if (STATE.ammo[i] === undefined) STATE.ammo[i] = 10; }
+            else if (/複合弓|十字弩/.test(w.name)) { if (!(window.__bowNeedReloadIdx === i)) STATE.ammo[i] = 999; STATE.reserve[i] = 9999; }
           });
         } catch(e){}
       }, 300);
@@ -5736,7 +5747,7 @@
       function lerp(a, b, v){ return a + (b - a) * v; }
       function click(){ try { if (typeof playSynthSound === 'function') playSynthSound('reload_click'); } catch(e){} }
       function typeOf(name){
-        if (/複合弓|十字弩/.test(name)) return 'bow';
+        if (/複合弓|十字弩|連弩/.test(name)) return 'bow';
         if (/左輪/.test(name)) return 'revolver';
         if (/725|雙管/.test(name)) return 'double';
         if (/霰彈/.test(name)) return 'shotgun';
@@ -5845,19 +5856,21 @@
       var fill = document.getElementById('reload-bar-fill');
       var pct = document.getElementById('reload-bar-pct');
       var label = document.getElementById('reload-bar-label');
-      function isBow(i){ return /複合弓|十字弩/.test(WEAPON_SPECS[i].name); }
+      function isBow(i){ return /複合弓|十字弩|連弩/.test(WEAPON_SPECS[i].name); }
+      function isRepeat(i){ return /連弩/.test(WEAPON_SPECS[i].name); }
       function isCross(i){ return /十字弩/.test(WEAPON_SPECS[i].name); }
       function startBowReload(manual){
         try {
           if (STATE.isReloading || STATE.mode !== 'combat' || STATE.buildMode) return;
           if (!isBow(STATE.activeWeapon)) return;
+          if (isRepeat(STATE.activeWeapon) && STATE.ammo[STATE.activeWeapon] >= 10) return; // 連弩滿匣不用換
           STATE.isReloading = true;
           STATE.isEmptyReload = true;
           window.__bowNeedReloadIdx = -1;
-          STATE.reloadTimer = isCross(STATE.activeWeapon) ? 0.7 : 0.8;
+          STATE.reloadTimer = isRepeat(STATE.activeWeapon) ? 1.0 : (isCross(STATE.activeWeapon) ? 0.7 : 0.8);
           STATE.reloadStage = 1;
           if (typeof playSynthSound === 'function') playSynthSound('reload_click');
-          if (manual && typeof showToast === 'function') showToast(isCross(STATE.activeWeapon) ? '十字弩裝填弩箭（箭矢無限）' : '複合弓上箭（箭矢無限）', 'text-cyan-300');
+          if (manual && typeof showToast === 'function') showToast(isRepeat(STATE.activeWeapon) ? '連弩換箭匣（箭矢無限）' : (isCross(STATE.activeWeapon) ? '十字弩裝填弩箭（箭矢無限）' : '複合弓上箭（箭矢無限）'), 'text-cyan-300');
         } catch(e){}
       }
       window.addEventListener('keydown', function(e){
@@ -5866,7 +5879,7 @@
       // 射完手動裝填:偵測射擊後進入待裝填,按R才搖柄拉弦/上箭,不自動
       setInterval(function(){
         try {
-          if (STATE.mode === 'combat' && !STATE.isReloading && isBow(STATE.activeWeapon) && STATE.ammo[STATE.activeWeapon] < 999 && STATE.ammo[STATE.activeWeapon] > 0) {
+          if (STATE.mode === 'combat' && !STATE.isReloading && isBow(STATE.activeWeapon) && !isRepeat(STATE.activeWeapon) && STATE.ammo[STATE.activeWeapon] < 999 && STATE.ammo[STATE.activeWeapon] > 0) {
             window.__bowNeedReloadIdx = STATE.activeWeapon;
             STATE.ammo[STATE.activeWeapon] = 0;
             if (typeof updateHUD === 'function') updateHUD();
@@ -5906,23 +5919,28 @@
       function frame(){
         requestAnimationFrame(frame);
         try {
-          var bow = isBow(STATE.activeWeapon), cross = isCross(STATE.activeWeapon);
+          var bow = isBow(STATE.activeWeapon), cross = isCross(STATE.activeWeapon), repeat = isRepeat(STATE.activeWeapon);
           if (STATE.isReloading && bow && !active) { active = true; total = Math.max(0.2, STATE.reloadTimer || 0.8); }
           if (!STATE.isReloading || !bow) {
             if (active) { active = false; hand.visible = false; arrow.visible = false; weaponGroup.rotation.set(0,0,0); weaponGroup.position.x = 0.32; weaponGroup.position.y = -0.26; if (wrap) wrap.style.display = 'none'; }
             return;
           }
           var p = clamp01(1 - (STATE.reloadTimer || 0) / total);
-          if (wrap) { wrap.style.display = 'block'; label.textContent = cross ? '裝填弩箭中 · 搖柄拉弦 1次 0.4秒' : '上箭中'; fill.style.width = Math.round(p*100)+'%'; pct.textContent = Math.round(p*100)+'%'; }
+          if (wrap) { wrap.style.display = 'block'; label.textContent = repeat ? '連弩換箭匣中' : (cross ? '裝填弩箭中 · 搖柄拉弦 1次 0.4秒' : '上箭中'); fill.style.width = Math.round(p*100)+'%'; pct.textContent = Math.round(p*100)+'%'; }
           var tilt = ease(seg(p,0,0.18)) - ease(seg(p,0.82,1));
-          weaponGroup.rotation.z = (cross ? 0.12 : 0.34) * tilt;
-          weaponGroup.rotation.x = (cross ? 0.5 : 0.18) * tilt;
+          weaponGroup.rotation.z = ((cross || repeat) ? 0.12 : 0.34) * tilt;
+          weaponGroup.rotation.x = ((cross || repeat) ? 0.5 : 0.18) * tilt;
           weaponGroup.rotation.y = -0.18 * tilt;
           weaponGroup.position.x = 0.32 - 0.04 * tilt;
           weaponGroup.position.y = -0.26 - 0.06 * tilt;
           // 手:弓=取箭搭弦拉弦;弩=搖柄拉弦裝箭
           hand.visible = p > 0.03 && p < 0.97;
-          if (cross) {
+          if (repeat) {
+            // 換箭匣:手上抬抽出舊匣,再壓入新匣
+            if (p < 0.45) hand.position.set(0.02, lerp(-0.25, 0.22, ease(seg(p,0.05,0.45))), -0.05);
+            else if (p < 0.75) hand.position.set(0.02, lerp(0.22, 0.34, ease(seg(p,0.45,0.6))) - 0.16*ease(seg(p,0.6,0.75)), -0.05);
+            else hand.position.set(0.05, lerp(0.18, -0.45, seg(p,0.75,1)), 0.05);
+          } else if (cross) {
             var ang = seg(p, 0.10, 0.67) * Math.PI * 2; // 搖柄拉弦 1次 0.4秒(一圈)=0.4秒
             hand.position.set(0.14, -0.08 + Math.sin(ang) * 0.09, 0.02 + Math.cos(ang) * 0.09);
             if (p >= 0.72) hand.position.set(lerp(0.14, 0, seg(p,0.72,0.88)), lerp(-0.08, -0.2, seg(p,0.72,0.88)), -0.05);
@@ -5933,7 +5951,7 @@
           }
           hand.rotation.set(-0.4, 0, 0.25 * tilt);
           // 新箭滑入定位
-          arrow.visible = p >= 0.3 && p < 0.98;
+          arrow.visible = !repeat && p >= 0.3 && p < 0.98;
           if (arrow.visible) {
             var inn = ease(seg(p, 0.3, 0.7));
             arrow.position.set(0, lerp(-0.18, cross ? 0.05 : 0.02, inn), lerp(0.25, cross ? -0.12 : -0.18, inn));
