@@ -2149,6 +2149,15 @@
         // 平滑加速/減速曲線
         playerVel.lerp(wishDir, Math.min(1, dt * 10));
         camera.position.addScaledVector(playerVel, dt);
+        placedBuildings.forEach(function(b){
+          const dx = camera.position.x - b.position.x, dz = camera.position.z - b.position.z;
+          const def = b.userData.def; if (!def) return;
+          const hx = def.size[0] / 2 + 0.55, hz = def.size[2] / 2 + 0.55;
+          if (Math.abs(dx) < hx && Math.abs(dz) < hz && camera.position.y < b.position.y + def.size[1] / 2) {
+            if (hx - Math.abs(dx) < hz - Math.abs(dz)) camera.position.x = b.position.x + Math.sign(dx || 1) * hx;
+            else camera.position.z = b.position.z + Math.sign(dz || 1) * hz;
+          }
+        });
         // Space 跳躍與重力落地緩衝
         if (keys['Space'] && isGrounded) { verticalVel = 7.4; isGrounded = false; }
         verticalVel -= 19.6 * dt;
