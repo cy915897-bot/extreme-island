@@ -5188,7 +5188,7 @@
           const now = Date.now();
           let html = '';
           remoteMap.forEach(function (rp, id) {
-            if (now - rp.lastSeen > 8000) {
+            if (now - rp.lastSeen > 25000) {
               if (rp.mesh && typeof scene !== 'undefined') scene.remove(rp.mesh);
               remoteMap.delete(id);
               if (typeof remotePlayers !== 'undefined' && remotePlayers && typeof remotePlayers.delete === 'function') {
