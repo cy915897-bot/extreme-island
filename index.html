@@ -393,7 +393,8 @@
       { id: 61, name: '.357 左輪 手槍', rpm: 450, mag: 6, dmg: 65, auto: false, sound: 'shoot_mp7', color: 0xfde047, recoil: 0.015 },
       { id: 62, name: '沙漠之鷹 手槍', rpm: 450, mag: 7, dmg: 65, auto: false, sound: 'shoot_mp7', color: 0x38bdf8, recoil: 0.015 },
       { id: 63, name: 'M1911 手槍', rpm: 450, mag: 15, dmg: 27, auto: false, sound: 'shoot_mp7', color: 0xc084fc, recoil: 0.015 },
-      { id: 64, name: '複合弓', rpm: 60, mag: 999, dmg: 130, auto: false, sound: 'shoot_awm', color: 0xfb923c, recoil: 0.02 }
+      { id: 64, name: '複合弓', rpm: 60, mag: 999, dmg: 130, auto: false, sound: 'shoot_awm', color: 0xfb923c, recoil: 0.02 },
+      { id: 65, name: '十字弩', rpm: 45, mag: 999, dmg: 160, auto: false, sound: 'shoot_awm', color: 0xfb923c, recoil: 0.03 }
     ];
 
     const VEHICLE_SPECS = [
@@ -452,9 +453,9 @@
       kills: 0,
       totalDamage: 0,
       activeWeapon: 0,
-      fireModes: [true, false, true, false, false, false, true, false, true, false, false, true, true, false, true, false, false, true, true, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false],
-      ammo: [30, 5, 40, 1, 10, 20, 30, 15, 32, 8, 5, 30, 30, 20, 25, 20, 5, 30, 64, 10, 100, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 25, 25, 25, 32, 50, 32, 32, 32, 32, 32, 100, 100, 100, 20, 20, 20, 20, 5, 10, 5, 7, 7, 7, 2, 15, 15, 20, 6, 7, 15, 999],
-      reserve: [180, 35, 240, 12, 40, 120, 210, 90, 192, 48, 35, 210, 210, 120, 150, 120, 35, 210, 256, 70, 300, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 150, 150, 150, 192, 300, 192, 192, 192, 192, 192, 600, 600, 600, 120, 120, 120, 120, 30, 60, 30, 42, 42, 42, 12, 90, 90, 120, 36, 42, 90, 9999],
+      fireModes: [true, false, true, false, false, false, true, false, true, false, false, true, true, false, true, false, false, true, true, false, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false],
+      ammo: [30, 5, 40, 1, 10, 20, 30, 15, 32, 8, 5, 30, 30, 20, 25, 20, 5, 30, 64, 10, 100, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30, 25, 25, 25, 32, 50, 32, 32, 32, 32, 32, 100, 100, 100, 20, 20, 20, 20, 5, 10, 5, 7, 7, 7, 2, 15, 15, 20, 6, 7, 15, 999, 999],
+      reserve: [180, 35, 240, 12, 40, 120, 210, 90, 192, 48, 35, 210, 210, 120, 150, 120, 35, 210, 256, 70, 300, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 180, 150, 150, 150, 192, 300, 192, 192, 192, 192, 192, 600, 600, 600, 120, 120, 120, 120, 30, 60, 30, 42, 42, 42, 12, 90, 90, 120, 36, 42, 90, 9999, 9999],
       weaponHeat: 0,
       isReloading: false,
       reloadTimer: 0,
@@ -2007,6 +2008,25 @@
         // 瞄具與穩定器
         box(0.04,0.09,0.04,black,0.07,0.12,-0.2);
         cyl(0.016,0.24,black,0,-0.08,-0.32);
+      } else if (/十字弩/.test(name)) {
+        gunBody.visible = false; gunBarrel.visible = false;
+        const camo2 = new THREE.MeshStandardMaterial({ color: 0x9a7b4f, metalness: 0.25, roughness: 0.6 });
+        const black2 = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.6, roughness: 0.4 });
+        box(0.09,0.11,0.72,black2,0,0,-0.1); // 弩身軌道
+        box(0.07,0.16,0.24,camo2,0,-0.06,0.28); // 槍托
+        box(0.05,0.18,0.06,black2,0,-0.14,0.08); // 握把
+        [1,-1].forEach(function(dir){
+          const limb = box(0.42,0.045,0.07,camo2,dir*0.26,0.02,-0.42); limb.rotation.y = -dir*0.38;
+          const cam = new THREE.Mesh(new THREE.CylinderGeometry(0.055,0.055,0.03,16), black2);
+          cam.rotation.x = Math.PI/2; cam.position.set(dir*0.46,0.02,-0.34); gunDetailGroup.add(cam);
+        });
+        const sm = new THREE.LineBasicMaterial({ color: 0xe5e7eb });
+        gunDetailGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.46,0.02,-0.34), new THREE.Vector3(0,0.03,0.12), new THREE.Vector3(0.46,0.02,-0.34)]), sm));
+        cyl(0.008,0.5,black2,0,0.045,-0.2); // 弩箭
+        const tip2 = new THREE.Mesh(new THREE.ConeGeometry(0.018,0.06,8), accent);
+        tip2.rotation.x = -Math.PI/2; tip2.position.set(0,0.045,-0.48); gunDetailGroup.add(tip2);
+        cyl(0.035,0.2,black2,0,0.13,-0.02); // 瞄準鏡
+        box(0.03,0.07,0.03,black2,0,0.07,-0.02);
       } else { gunBody.visible = true; gunBarrel.visible = true; }
       weaponGroup.add(gunDetailGroup);
     }
