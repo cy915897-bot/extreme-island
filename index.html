@@ -5025,7 +5025,7 @@
           peerConnMap.forEach(function (conn) {
             try { if (conn && conn.open) conn.send(payload); } catch (e) {}
           });
-          if (currentRoom && Date.now() - lastNtfySend > 2000) {
+          if (currentRoom && Date.now() - lastNtfySend > 3500) {
             lastNtfySend = Date.now();
             // ntfy 的 WebSocket 只能訂閱，發布必須用 HTTP POST 到 topic
             try { fetch('https://corsproxy.io/?url=' + encodeURIComponent('https://ntfy.sh/extreme-island-' + currentRoom), { method: 'POST', body: jsonStr }).then(function(r){ if (r.ok) dbgPost++; }).catch(function(e){}); } catch (e) {}
@@ -5144,7 +5144,7 @@
             };
             if (window.__eiPoll) clearInterval(window.__eiPoll);
             window.__eiPoll = setInterval(function(){
-              fetch('https://ntfy.sh/extreme-island-' + currentRoom + '/json?poll=1&since=5s')
+              fetch('https://ntfy.sh/extreme-island-' + currentRoom + '/json?poll=1&since=20s')
                 .then(function(r){ return r.text(); })
                 .then(function(t){ dbgHttp++; t.split('\n').forEach(function(line){ try{ const o=JSON.parse(line); if(o && o.event==='message' && typeof o.message==='string') handleIncomingState(JSON.parse(o.message)); }catch(e){} }); })
                 .catch(function(){});
