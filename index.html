@@ -309,7 +309,7 @@
     const QUALITY_LEVELS = [
       { name: '低', pixelRatio: 0.75, shadow: false },
       { name: '中', pixelRatio: 1.0, shadow: true },
-      { name: '高', pixelRatio: 1.25, shadow: true },
+      { name: '高', pixelRatio: 1.1, shadow: true },
       { name: '極致真實', pixelRatio: Math.min(window.devicePixelRatio || 1.5, 2), shadow: true }
     ];
 
@@ -448,7 +448,7 @@
       dayTime: 0.33,
       timeSpeedIdx: 1,
       weatherIdx: 0,
-      quality: 2,
+      quality: 1, // 預設中畫質不卡頓,可手動切高/極致
       dropGraceTimer: 0,
       funds: 5000,
       kills: 0,
@@ -762,7 +762,7 @@
     const sunLight = new THREE.DirectionalLight(0xfff7ed, 1.4);
     sunLight.position.set(80, 120, 60);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.set(2048, 2048); sunLight.shadow.camera.left=-90; sunLight.shadow.camera.right=90; sunLight.shadow.camera.top=90; sunLight.shadow.camera.bottom=-90; sunLight.shadow.camera.far=400; sunLight.shadow.bias=-0.0004; scene.add(sunLight.target);
+    sunLight.shadow.mapSize.set(1024, 1024); sunLight.shadow.camera.left=-90; sunLight.shadow.camera.right=90; sunLight.shadow.camera.top=90; sunLight.shadow.camera.bottom=-90; sunLight.shadow.camera.far=400; sunLight.shadow.bias=-0.0004; scene.add(sunLight.target);
     scene.add(sunLight);
 
     // 高度圖函式
@@ -2334,7 +2334,7 @@
       if (fpsAccum >= 1.0) {
         const fps = Math.round(fpsFrames / fpsAccum);
         document.getElementById('hud-fps').textContent = fps;
-        if (fps < 18 && STATE.quality > 0) applyQuality(STATE.quality - 1);
+        if (fps < 30 && STATE.quality > 0) applyQuality(STATE.quality - 1); // 不卡頓優先,FPS<30自動降畫質
         fpsAccum = 0; fpsFrames = 0;
       }
 
@@ -6042,7 +6042,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202612282036';
+  el.textContent='版本 v202612282044';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
