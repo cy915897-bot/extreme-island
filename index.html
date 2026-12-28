@@ -2711,7 +2711,7 @@
           STATE.isReloading = false;
           weaponGroup.rotation.x = 0;
           const spec = WEAPON_SPECS[STATE.activeWeapon];
-          const cap = STATE.mods.mag === 'drum' ? 100 : (STATE.mods.mag === 'ext' ? Math.round(spec.mag * 1.5) : spec.mag);
+          const cap = /複合弓|十字弩/.test(spec.name) ? 999 : (/連弩/.test(spec.name) ? 10 : (STATE.mods.mag === 'drum' ? 100 : (STATE.mods.mag === 'ext' ? Math.round(spec.mag * 1.5) : spec.mag))); // 弓弩裝填回999,不受彈鼓改裝100上限影響
           const need = cap - STATE.ammo[STATE.activeWeapon];
           const take = Math.min(need, STATE.reserve[STATE.activeWeapon]);
           STATE.ammo[STATE.activeWeapon] += take;
@@ -5900,17 +5900,7 @@
           startBowReload(true); // 按R 1次裝填/換匣,不用長按
         }
       }, true);
-      // 射完手動裝填:偵測射擊後進入待裝填,按R才搖柄拉弦/上箭,不自動
-      setInterval(function(){
-        try {
-          if (STATE.mode === 'combat' && !STATE.isReloading && isBow(STATE.activeWeapon) && !isRepeat(STATE.activeWeapon) && STATE.ammo[STATE.activeWeapon] < 999 && STATE.ammo[STATE.activeWeapon] > 0) {
-            window.__bowNeedReloadIdx = STATE.activeWeapon;
-            STATE.ammo[STATE.activeWeapon] = 0;
-            if (typeof updateHUD === 'function') updateHUD();
-            if (typeof showToast === 'function') showToast(isCross(STATE.activeWeapon) ? '十字弩射完按 [R] 1次裝填，不用長按 — 搖柄拉弦 1次 0.4秒' : '複合弓射完按 [R] 1次裝填，不用長按', 'text-amber-300');
-          }
-        } catch(e){}
-      }, 50);
+      // 射完歸零+提示由 fireWeapon 立即處理,不用偵測計時器(避免裝填完成後被誤判歸零)
 
       // 手 + 箭
       var hand = new THREE.Group();
@@ -6051,7 +6041,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202612281755';
+  el.textContent='版本 v202612281808';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
