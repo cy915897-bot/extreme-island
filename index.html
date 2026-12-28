@@ -5879,7 +5879,8 @@
       function isCross(i){ return /十字弩/.test(WEAPON_SPECS[i].name); }
       function startBowReload(manual){
         try {
-          if (STATE.isReloading || STATE.mode !== 'combat' || STATE.buildMode) return;
+          if (STATE.isReloading && STATE.reloadTimer > 0) return; // 裝填中不重複;計時卡住則放行重裝
+          STATE.isReloading = false; // 不擋模式/建造模式:按R 1次就要裝填
           if (!isBow(STATE.activeWeapon)) return;
           if (isRepeat(STATE.activeWeapon) && STATE.ammo[STATE.activeWeapon] >= 10) return; // 連弩滿匣不用換
           if (!isRepeat(STATE.activeWeapon) && STATE.ammo[STATE.activeWeapon] >= 999) return; // 已上箭/裝填好,射完按R 1次即可
@@ -5892,9 +5893,13 @@
           if (manual && typeof showToast === 'function') showToast(isRepeat(STATE.activeWeapon) ? '連弩換箭匣中 — 按 R 1次就好，不用長按（箭矢無限）' : (isCross(STATE.activeWeapon) ? '十字弩裝填中 — 按 R 1次就好，不用長按（箭矢無限）' : '複合弓裝填中 — 按 R 1次就好，不用長按（箭矢無限）'), 'text-cyan-300');
         } catch(e){}
       }
+      window.__startBowReload = startBowReload;
       window.addEventListener('keydown', function(e){
-        if (e.code === 'KeyR' && !e.repeat) startBowReload(true); // 按R 1次裝填/換匣,不用長按(!e.repeat,放開也照常裝填完)
-      });
+        if ((e.code === 'KeyR' || e.key === 'r' || e.key === 'R') && !e.repeat) {
+          if (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) document.activeElement.blur(); // 焦點卡輸入框時R被吃掉,先釋放
+          startBowReload(true); // 按R 1次裝填/換匣,不用長按
+        }
+      }, true);
       // 射完手動裝填:偵測射擊後進入待裝填,按R才搖柄拉弦/上箭,不自動
       setInterval(function(){
         try {
@@ -5981,10 +5986,11 @@
       requestAnimationFrame(frame);
     } catch(e){} })();
   </script>
-  <div id="bow-prompt" style="position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:48;display:none;pointer-events:none;background:rgba(69,26,3,.88);border:1px solid rgba(251,191,36,.8);color:#fde68a;border-radius:9999px;padding:7px 16px;font-size:13px;font-weight:800;">十字弩射完按 [R] 1次裝填，不用長按 — 搖柄拉弦 1次 0.4秒</div>
+  <div id="bow-prompt" style="position:fixed;left:50%;bottom:120px;transform:translateX(-50%);z-index:48;display:none;pointer-events:auto;cursor:pointer;background:rgba(69,26,3,.88);border:1px solid rgba(251,191,36,.8);color:#fde68a;border-radius:9999px;padding:7px 16px;font-size:13px;font-weight:800;">十字弩射完按 [R] 1次裝填，不用長按 — 搖柄拉弦 1次 0.4秒</div>
   <script>
     (function(){ try {
       var el = document.getElementById('bow-prompt');
+      if (el && !el.__reloadClick) { el.__reloadClick = true; el.title = '點這裡也可以裝填'; el.addEventListener('pointerdown', function(ev){ ev.preventDefault(); ev.stopPropagation(); if (window.__startBowReload) window.__startBowReload(true); }); }
       setInterval(function(){
         try {
           var wname = WEAPON_SPECS[STATE.activeWeapon].name;
@@ -6045,7 +6051,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202612281748';
+  el.textContent='版本 v202612281755';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
