@@ -6041,7 +6041,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202612281832';
+  el.textContent='版本 v202612281836';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -6079,6 +6079,38 @@
   b.style.cssText='position:fixed;left:212px;top:calc(44% + 210px);z-index:120;padding:7px 12px;border-radius:10px;background:rgba(8,47,73,.88);color:#a5f3fc;border:1px solid rgba(103,232,249,.6);font-size:13px;font-weight:700;cursor:pointer;';
   b.addEventListener('pointerdown',function(e){ e.preventDefault(); e.stopPropagation(); trySlide(); });
   document.body.appendChild(b);
+})();
+</script>
+<script>
+// 點券/暗域羅盤等級:金色菱形徽章(參考圖全加) 擊殺+生存天數累積點券升級
+(function(){
+  var wrap=document.createElement('div'); wrap.id='compass-badge';
+  wrap.style.cssText='position:fixed;right:14px;top:216px;z-index:115;width:118px;text-align:center;cursor:pointer;pointer-events:auto;';
+  wrap.innerHTML='<div style="margin:0 auto;width:64px;height:64px;transform:rotate(45deg);background:linear-gradient(135deg,#fef3c7,#f59e0b 45%,#b45309);border:2px solid #fde68a;box-shadow:0 0 18px rgba(245,158,11,.85),inset 0 0 12px rgba(255,255,255,.55);border-radius:10px;display:flex;align-items:center;justify-content:center;"><div id="compass-lv" style="transform:rotate(-45deg);font-weight:900;color:#451a03;font-size:17px;text-shadow:0 1px 0 #fef3c7;">LV.1</div></div>'
+    +'<div style="margin-top:14px;background:rgba(20,12,2,.82);border:1px solid rgba(245,158,11,.75);border-radius:8px;padding:5px 6px;color:#fde68a;font-size:12px;font-weight:800;line-height:1.45;">點券 <span id="compass-points">0</span><br>暗域羅盤等級 <span id="compass-lv2">1</span>'
+    +'<div style="height:5px;background:rgba(255,255,255,.18);border-radius:99px;margin-top:4px;overflow:hidden;"><div id="compass-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#fbbf24,#f59e0b);"></div></div></div>';
+  document.body.appendChild(wrap);
+  var lastLv=0;
+  function upd(){
+    try{
+      var kills=(typeof STATE!=='undefined'&&STATE.kills)||0;
+      var day=(typeof STATE!=='undefined'&&STATE.day)||1;
+      var funds=(typeof STATE!=='undefined'&&STATE.funds)||0;
+      var points=1000+kills*25+day*100+Math.floor(funds/10);
+      var lv=Math.floor(Math.sqrt(points/120))+1;
+      var cur=(lv-1)*(lv-1)*120, next=lv*lv*120;
+      var pct=Math.max(0,Math.min(100,(points-cur)/(next-cur)*100));
+      document.getElementById('compass-points').textContent=points.toLocaleString();
+      document.getElementById('compass-lv').textContent='LV.'+lv;
+      document.getElementById('compass-lv2').textContent=lv;
+      document.getElementById('compass-bar').style.width=pct+'%';
+      if(lastLv&&lv>lastLv&&typeof showToast==='function') showToast('暗域羅盤升級! LV.'+lv+' 點券 '+points.toLocaleString(),'text-amber-300');
+      lastLv=lv;
+      wrap.title='點券 '+points+' · 暗域羅盤等級 LV.'+lv+' · 擊殺+25點券/天+100點券';
+    }catch(e){}
+  }
+  wrap.addEventListener('pointerdown',function(e){ e.stopPropagation(); upd(); if(typeof showToast==='function') showToast(wrap.title,'text-amber-300'); });
+  setInterval(upd,1000); upd();
 })();
 </script>
 </body>
