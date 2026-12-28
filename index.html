@@ -2420,7 +2420,7 @@
         if (keys['KeyA']) wishDir.sub(rgt);
         if (wishDir.lengthSq() > 0) wishDir.normalize().multiplyScalar(targetSpeed);
         // 平滑加速/減速曲線
-        playerVel.lerp(wishDir, Math.min(1, dt * 10));
+        const __sliding = window.__slideEnd && Date.now() < window.__slideEnd; if (__sliding && wishDir.lengthSq() > 0) wishDir.multiplyScalar(2.4); playerVel.lerp(wishDir, Math.min(1, dt * (__sliding ? 2.2 : 10))); // 滑步保留動量
         camera.position.addScaledVector(playerVel, dt);
         placedBuildings.forEach(function(b){
           const dx = camera.position.x - b.position.x, dz = camera.position.z - b.position.z;
@@ -2461,9 +2461,9 @@
           isGrounded = true;
         }
         landingDip += (0 - landingDip) * Math.min(1, dt * 11);
-        camera.position.y -= landingDip;
+        camera.position.y -= landingDip + ((window.__slideEnd && Date.now() < window.__slideEnd) ? 0.72 * Math.min(1, (window.__slideEnd - Date.now()) / 220) : 0); // 滑步壓低視角
         // 衝刺 FOV 微幅變化
-        const desiredFov = STATE.isADS ? 26 : (isSprinting && wishDir.lengthSq() > 0 ? 78 : 72);
+        const desiredFov = STATE.isADS ? 26 : ((window.__slideEnd && Date.now() < window.__slideEnd) ? 84 : (isSprinting && wishDir.lengthSq() > 0 ? 78 : 72)); // 滑步FOV拉寬
         camera.fov += (desiredFov - camera.fov) * Math.min(1, dt * 8);
         camera.updateProjectionMatrix();
         // 武器呼吸晃動與步伐擺動
@@ -6041,9 +6041,44 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202612281808';
+  el.textContent='版本 v202612281832';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
+})();
+</script>
+<script>
+// 滑步移動(參考FPS身法):疾跑移動中按 Ctrl 滑步,速度爆發+視角壓低+FOV拉寬,可接跳躍取消
+(function(){
+  window.__slideEnd=0; var cd=0;
+  function trySlide(){
+    try{
+      if(typeof STATE==='undefined'||STATE.mode!=='combat'||STATE.buildMode) return;
+      if(Date.now()<cd) return;
+      var moving = keys['KeyW']||keys['KeyA']||keys['KeyS']||keys['KeyD'];
+      if(!moving) { if(typeof showToast==='function') showToast('滑步:先按住 W 疾跑,再按 Ctrl 滑步','text-cyan-300'); return; }
+      cd=Date.now()+1400; window.__slideEnd=Date.now()+850;
+      var fwd=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
+      var rgt=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));
+      var dir=new THREE.Vector3();
+      if(keys['KeyW'])dir.add(fwd); if(keys['KeyS'])dir.sub(fwd);
+      if(keys['KeyD'])dir.add(rgt); if(keys['KeyA'])dir.sub(rgt);
+      if(dir.lengthSq()===0)dir.copy(fwd);
+      dir.normalize().multiplyScalar(23);
+      playerVel.copy(dir);
+      if(typeof playSound==='function') playSound('reload_click');
+      if(typeof showToast==='function') showToast('滑步!按空白鍵可跳躍取消','text-cyan-300');
+    }catch(e){}
+  }
+  window.__trySlide=trySlide;
+  window.addEventListener('keydown',function(e){
+    if(e.repeat) return;
+    if(e.code==='ControlLeft'||e.code==='ControlRight'){ e.preventDefault(); trySlide(); }
+    if(e.code==='Space' && window.__slideEnd && Date.now()<window.__slideEnd){ window.__slideEnd=0; } // 跳躍取消滑步
+  },true);
+  var b=document.createElement('button'); b.id='btn-slide'; b.textContent='滑步 Ctrl';
+  b.style.cssText='position:fixed;left:212px;top:calc(44% + 210px);z-index:120;padding:7px 12px;border-radius:10px;background:rgba(8,47,73,.88);color:#a5f3fc;border:1px solid rgba(103,232,249,.6);font-size:13px;font-weight:700;cursor:pointer;';
+  b.addEventListener('pointerdown',function(e){ e.preventDefault(); e.stopPropagation(); trySlide(); });
+  document.body.appendChild(b);
 })();
 </script>
 </body>
