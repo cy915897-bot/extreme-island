@@ -5554,9 +5554,9 @@
 
   <button id="btn-reset-view2" style="position:fixed;left:212px;top:44%;z-index:120;background:rgba(2,6,23,0.85);color:#7dd3fc;border:1px solid rgba(125,211,252,0.6);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">回正視角 (B)</button>
   <button id="btn-interact2" style="position:fixed;left:212px;top:calc(44% + 42px);z-index:120;background:rgba(2,6,23,0.85);color:#6ee7b7;border:1px solid rgba(110,231,183,0.6);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">E 互動（門/床）</button>
-  <button id="btn-build-house2" style="position:fixed;left:212px;top:calc(44% + 84px);z-index:120;background:rgba(2,6,23,0.85);color:#fcd34d;border:1px solid rgba(252,211,77,0.6);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">幫我建房子</button>
+  <button id="btn-build-house2" style="position:fixed;left:212px;top:calc(44% + 84px);z-index:120;background:rgba(2,6,23,0.85);color:#fcd34d;border:1px solid rgba(252,211,77,0.6);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">幫我建房子 (J)</button>
   <button id="btn-next-weapon2" style="position:fixed;left:212px;top:calc(44% + 126px);z-index:120;background:rgba(2,6,23,0.85);color:#fda4af;border:1px solid rgba(253,164,175,0.6);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">換武器 Q</button>
-  <button id="btn-weapon-list2" style="position:fixed;left:212px;top:calc(44% + 168px);z-index:120;background:rgba(2,6,23,0.85);color:#fde68a;border:1px solid rgba(253,230,138,0.6);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">武器庫</button>
+  <button id="btn-weapon-list2" style="position:fixed;left:212px;top:calc(44% + 168px);z-index:120;background:rgba(2,6,23,0.85);color:#fde68a;border:1px solid rgba(253,230,138,0.6);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">武器庫 (P)</button>
   <div id="weapon-list-panel2" style="position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:130;background:rgba(2,6,23,0.95);border:1px solid rgba(125,211,252,0.5);border-radius:16px;padding:16px;width:min(92vw,760px);max-height:82vh;overflow:auto;display:none;">
     <div style="color:#7dd3fc;font-weight:800;font-size:16px;margin-bottom:10px;">武器庫（點選裝備）<span id="weapon-list-close2" style="float:right;cursor:pointer;color:#fda4af;">✕</span></div>
     <div id="weapon-list-grid2" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px;"></div>
@@ -6043,7 +6043,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202612282140';
+  el.textContent='版本 v202612282202';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -6205,7 +6205,7 @@
 </script>
 
 <script>
-// 12/28武器QA修復:弓弩備箭顯示守護 + 金色菱形點券/暗域羅盤徽章(小地圖下方) + 小地圖點擊不開火
+// 12/28武器QA修復:弓弩備箭顯示守護 + 小地圖點擊不開火
 (function(){
   try{
     setInterval(function(){
@@ -6222,30 +6222,21 @@
       var el=document.getElementById(id);
       if(el){ el.addEventListener('mousedown',function(e){e.stopPropagation();}); el.addEventListener('pointerdown',function(e){e.stopPropagation();}); }
     });
-    var badge=document.createElement('div'); badge.id='gold-badge';
-    badge.style.cssText='position:fixed;top:314px;right:12px;width:148px;z-index:33;cursor:pointer;background:rgba(69,26,3,.88);border:1px solid rgba(251,191,36,.9);border-radius:12px;padding:7px 9px;color:#fde68a;box-shadow:0 0 16px rgba(245,158,11,.55);font-size:12px;font-weight:800;';
-    badge.innerHTML='<div style="display:flex;align-items:center;gap:7px;"><span style="display:inline-block;width:16px;height:16px;transform:rotate(45deg);background:linear-gradient(135deg,#fde68a,#f59e0b);border:1px solid #fff7ed;border-radius:3px;box-shadow:0 0 10px #f59e0b;flex:none;"></span><span id="gold-badge-main">暗域羅盤 LV1</span></div><div id="gold-badge-points" style="margin-top:4px;color:#fff7ed;">點券 0</div><div style="margin-top:5px;height:7px;background:rgba(0,0,0,.55);border-radius:999px;overflow:hidden;"><div id="gold-badge-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#fde68a);"></div></div><div id="gold-badge-detail" style="display:none;margin-top:6px;font-size:11px;font-weight:600;color:#fef3c7;line-height:1.5;"></div>';
-    document.body.appendChild(badge);
-    var detail=badge.querySelector('#gold-badge-detail');
-    ['mousedown','pointerdown'].forEach(function(ev){ badge.addEventListener(ev,function(e){e.stopPropagation();}); });
-    badge.addEventListener('click',function(e){ e.stopPropagation(); detail.style.display=detail.style.display==='none'?'block':'none'; });
-    var prevLv=null;
-    function refresh(){
-      try{
-        var kills=STATE.kills||0, day=STATE.day||1, funds=STATE.funds||0;
-        var killPts=kills*25, dayPts=Math.max(0,day-1)*100, fundPts=Math.floor(funds/10);
-        var pts=killPts+dayPts+fundPts;
-        var lv=Math.floor(pts/500)+1, prog=pts%500;
-        badge.querySelector('#gold-badge-main').textContent='暗域羅盤 LV'+lv;
-        badge.querySelector('#gold-badge-points').textContent='點券 '+pts+'（下一級 '+prog+'/500）';
-        badge.querySelector('#gold-badge-bar').style.width=(prog/5)+'%';
-        detail.innerHTML='擊殺 '+kills+' ×25 = '+killPts+'<br>生存 '+(day-1)+' 天 ×100 = '+dayPts+'<br>資金 $'+funds+' 換算 = '+fundPts+'<br>每 500 點券升 1 級';
-        if(prevLv!==null && lv>prevLv && typeof showToast==='function') showToast('暗域羅盤升級！LV'+lv,'text-amber-300');
-        prevLv=lv;
-      }catch(e){}
-    }
-    refresh(); setInterval(refresh,500);
   }catch(e){}
+})();
+</script>
+<script>
+// 快捷鍵 J:幫我建房子
+(function(){
+  window.addEventListener('keydown',function(e){
+    if(e.repeat) return;
+    var t=e.target&&e.target.tagName;
+    if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+    if(e.code==='KeyJ'){
+      var el=document.getElementById('btn-build-house2');
+      if(el) el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
+    }
+  },true);
 })();
 </script>
 </body>
