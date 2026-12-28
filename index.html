@@ -6043,7 +6043,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202612282202';
+  el.textContent='版本 v202612282206';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -6237,6 +6237,40 @@
       if(el) el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
     }
   },true);
+})();
+</script>
+<script>
+// 熱成像穿牆見敵人:開熱成像時敵人熱源透視(牆後也亮),關閉還原
+(function(){
+  var on=false;
+  function apply(v){
+    try{
+      if(typeof enemies==='undefined') return;
+      enemies.forEach(function(en){
+        en.traverse(function(o){
+          if(!o.isMesh||!o.material) return;
+          var mats=Array.isArray(o.material)?o.material:[o.material];
+          mats.forEach(function(m){
+            if(v){
+              if(m.userData.__th===undefined){ m.userData.__th={dt:m.depthTest,em:m.emissive?m.emissive.getHex():null,ei:m.emissiveIntensity}; }
+              m.depthTest=false;
+              if(m.emissive){ m.emissive.setHex(0xff5500); m.emissiveIntensity=1.6; }
+              o.renderOrder=999;
+            }else if(m.userData.__th!==undefined){
+              m.depthTest=m.userData.__th.dt;
+              if(m.emissive&&m.userData.__th.em!==null){ m.emissive.setHex(m.userData.__th.em); m.emissiveIntensity=m.userData.__th.ei; }
+              o.renderOrder=0;
+            }
+            m.needsUpdate=true;
+          });
+        });
+      });
+    }catch(e){}
+  }
+  setInterval(function(){
+    var v=!!(typeof STATE!=='undefined'&&STATE.isADS);
+    if(v!==on){ on=v; apply(v); if(v&&typeof showToast==='function') showToast('熱成像穿牆：敵人熱源透視中','text-amber-300'); }
+  },200);
 })();
 </script>
 </body>
