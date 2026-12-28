@@ -5989,6 +5989,7 @@
         try {
           var wname = WEAPON_SPECS[STATE.activeWeapon].name;
           if (/複合弓|十字弩|連弩/.test(wname)) STATE.reserve[STATE.activeWeapon] = 9999; // 備箭即時補滿,避免裝填完成瞬間顯示9000
+          if (/複合弓|十字弩/.test(wname) && STATE.ammo[STATE.activeWeapon] > 0 && STATE.ammo[STATE.activeWeapon] < 999 && window.__bowNeedReloadIdx !== STATE.activeWeapon && !STATE.isReloading) { STATE.ammo[STATE.activeWeapon] = 999; if (typeof updateHUD === 'function') updateHUD(); } // 舊存檔彈藥正規化
           var needBow = window.__bowNeedReloadIdx === STATE.activeWeapon;
           var needRepeat = /連弩/.test(wname) && STATE.ammo[STATE.activeWeapon] <= 0;
           var need = (needBow || needRepeat) && !STATE.isReloading && STATE.mode === 'combat';
@@ -6038,6 +6039,15 @@
   }catch(e){}
   setInterval(function(){ try{ localStorage.setItem(KEY,String(STATE.activeWeapon)); }catch(e){} },1000);
   window.addEventListener('beforeunload',function(){ try{ localStorage.setItem(KEY,String(STATE.activeWeapon)); }catch(e){} });
+})();
+</script>
+
+<script>
+(function(){
+  var el=document.createElement('div'); el.id='build-version-pill';
+  el.textContent='版本 v202612281748';
+  el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
+  document.body.appendChild(el);
 })();
 </script>
 </body>
