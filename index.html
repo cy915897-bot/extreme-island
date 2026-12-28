@@ -1828,6 +1828,7 @@
 
       const ray = new THREE.Raycaster();
       ray.setFromCamera(new THREE.Vector2(0, 0), camera);
+      ray.far = 2000; // 子彈可穿地形/牆壁:射線只判定敵人,不被地形擋下
       const hits = ray.intersectObjects(enemies.filter(e => e.userData.alive), true);
       const muzzleWorld = camera.position.clone().add(new THREE.Vector3(0.25, -0.15, -0.8).applyQuaternion(camera.quaternion));
       if (hits.length > 0) {
@@ -6043,7 +6044,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202612282206';
+  el.textContent='版本 v202612282210';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -6240,7 +6241,7 @@
 })();
 </script>
 <script>
-// 熱成像穿牆見敵人:開熱成像時敵人熱源透視(牆後也亮),關閉還原
+// 熱成像穿牆見敵人:敵人熱源透視(牆後也亮),關閉還原
 (function(){
   var on=false;
   function apply(v){
@@ -6253,9 +6254,9 @@
           mats.forEach(function(m){
             if(v){
               if(m.userData.__th===undefined){ m.userData.__th={dt:m.depthTest,em:m.emissive?m.emissive.getHex():null,ei:m.emissiveIntensity}; }
-              m.depthTest=false;
+              m.depthTest=false; // 穿牆見敵人
               if(m.emissive){ m.emissive.setHex(0xff5500); m.emissiveIntensity=1.6; }
-              o.renderOrder=999;
+              o.renderOrder=0;
             }else if(m.userData.__th!==undefined){
               m.depthTest=m.userData.__th.dt;
               if(m.emissive&&m.userData.__th.em!==null){ m.emissive.setHex(m.userData.__th.em); m.emissiveIntensity=m.userData.__th.ei; }
