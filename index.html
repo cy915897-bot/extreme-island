@@ -1790,6 +1790,12 @@
         return;
       }
       STATE.ammo[STATE.activeWeapon]--;
+      if (/複合弓|十字弩/.test(spec.name)) {
+        // 射完立即進入待裝填(不等偵測計時器,避免被無限補箭競態蓋掉):按R 1次裝填,不用長按
+        STATE.ammo[STATE.activeWeapon] = 0;
+        window.__bowNeedReloadIdx = STATE.activeWeapon;
+        showToast(/十字弩/.test(spec.name) ? '十字弩射完按 [R] 1次裝填，不用長按 — 搖柄拉弦 1次 0.4秒' : '複合弓射完按 [R] 1次裝填，不用長按', 'text-amber-300');
+      }
       weaponFireCooldown = 60 / spec.rpm;
       STATE.weaponHeat = Math.min(1, STATE.weaponHeat + (STATE.activeWeapon === 1 ? 0.42 : 0.08));
 
@@ -5692,7 +5698,7 @@
         try {
           WEAPON_SPECS.forEach(function(w, i){
             if (/連弩/.test(w.name)) { STATE.reserve[i] = 9999; if (STATE.ammo[i] === undefined) STATE.ammo[i] = 10; }
-            else if (/複合弓|十字弩/.test(w.name)) { if (!(window.__bowNeedReloadIdx === i)) STATE.ammo[i] = 999; STATE.reserve[i] = 9999; }
+            else if (/複合弓|十字弩/.test(w.name)) { if (STATE.ammo[i] === undefined) STATE.ammo[i] = 999; STATE.reserve[i] = 9999; } // 只補備箭,不自動補上膛箭(射完必須按R 1次裝填)
           });
         } catch(e){}
       }, 300);
@@ -5706,7 +5712,7 @@
   <script>
     (function(){ try {
       // 補齊武器清單：M7 戰鬥步槍
-      if (!WEAPON_SPECS.some(function(w){ return /M7/.test(w.name); })) {
+      if (!WEAPON_SPECS.some(function(w){ return /^M7\s/.test(w.name); })) { // 精確比對,避免誤認 M79/M700 導致 M7 從未加入
         WEAPON_SPECS.push({ id: WEAPON_SPECS.length, name: 'M7 戰鬥步槍', rpm: 620, mag: 25, dmg: 46, auto: true, sound: 'shoot_m4', color: 0x84cc16, recoil: 0.03 });
       }
       WEAPON_SPECS.forEach(function(w, i){
