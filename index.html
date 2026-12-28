@@ -6044,7 +6044,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202612282210';
+  el.textContent='版本 v202612282212';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -6274,5 +6274,9 @@
   },200);
 })();
 </script>
+<style>
+/* 左側按鈕隱藏(全改快捷鍵),手機觸控按鈕不受影響 */
+#btn-reset-view,#btn-reset-view2,#btn-interact2,#btn-build-house2,#btn-next-weapon2,#btn-weapon-list,#btn-weapon-list2,#btn-slide,#btn-thermal{display:none!important;}
+</style>
 </body>
 </html>
