@@ -2195,7 +2195,7 @@
       } else if (e.code === 'KeyR') {
         if (STATE.buildMode) STATE.buildRotY += Math.PI / 4;
         else startReload();
-      } else if (e.code === 'KeyB') {
+      } else if (e.code === 'KeyN') { // 射擊模式改N,B給回正視角
         STATE.fireModes[STATE.activeWeapon] = !STATE.fireModes[STATE.activeWeapon];
         updateHUD();
       } else if (e.code === 'KeyT') {
@@ -2860,7 +2860,7 @@
   </script>
 
   <button id="btn-interact" style="position:fixed;left:212px;top:calc(44% + 42px);z-index:90;background:rgba(2,6,23,0.78);color:#6ee7b7;border:1px solid rgba(110,231,183,0.5);border-radius:10px;padding:7px 12px;font-size:12px;cursor:pointer;">E 互動（門/床）</button>
-  <button id="btn-reset-view" style="position:fixed;left:212px;top:44%;z-index:90;background:rgba(2,6,23,0.78);color:#7dd3fc;border:1px solid rgba(125,211,252,0.5);border-radius:10px;padding:7px 12px;font-size:12px;cursor:pointer;">回正視角</button>
+  <button id="btn-reset-view" style="position:fixed;left:212px;top:44%;z-index:90;background:rgba(2,6,23,0.78);color:#7dd3fc;border:1px solid rgba(125,211,252,0.5);border-radius:10px;padding:7px 12px;font-size:12px;cursor:pointer;">回正視角 (B)</button>
   <script>
     (function(){ try {
       function fixView(){
@@ -5551,7 +5551,7 @@
   </script>
 
 
-  <button id="btn-reset-view2" style="position:fixed;left:212px;top:44%;z-index:120;background:rgba(2,6,23,0.85);color:#7dd3fc;border:1px solid rgba(125,211,252,0.6);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">回正視角</button>
+  <button id="btn-reset-view2" style="position:fixed;left:212px;top:44%;z-index:120;background:rgba(2,6,23,0.85);color:#7dd3fc;border:1px solid rgba(125,211,252,0.6);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">回正視角 (B)</button>
   <button id="btn-interact2" style="position:fixed;left:212px;top:calc(44% + 42px);z-index:120;background:rgba(2,6,23,0.85);color:#6ee7b7;border:1px solid rgba(110,231,183,0.6);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">E 互動（門/床）</button>
   <button id="btn-build-house2" style="position:fixed;left:212px;top:calc(44% + 84px);z-index:120;background:rgba(2,6,23,0.85);color:#fcd34d;border:1px solid rgba(252,211,77,0.6);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">幫我建房子</button>
   <button id="btn-next-weapon2" style="position:fixed;left:212px;top:calc(44% + 126px);z-index:120;background:rgba(2,6,23,0.85);color:#fda4af;border:1px solid rgba(253,164,175,0.6);border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;cursor:pointer;">換武器 Q</button>
@@ -6042,7 +6042,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202612282118';
+  el.textContent='版本 v202612282121';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -6183,6 +6183,20 @@
     if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
     if(e.code==='KeyP'){
       var el=document.getElementById('btn-weapon-list2');
+      if(el) el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
+    }
+  },true);
+})();
+</script>
+<script>
+// 快捷鍵 B:回正視角/脫困(射擊模式改 N)
+(function(){
+  window.addEventListener('keydown',function(e){
+    if(e.repeat) return;
+    var t=e.target&&e.target.tagName;
+    if(t==='INPUT'||t==='TEXTAREA'||t==='SELECT') return;
+    if(e.code==='KeyB'){
+      var el=document.getElementById('btn-reset-view2')||document.getElementById('btn-reset-view');
       if(el) el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
     }
   },true);
