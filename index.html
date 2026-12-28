@@ -6042,7 +6042,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202612282020';
+  el.textContent='版本 v202612282026';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -6079,6 +6079,29 @@
   var b=document.createElement('button'); b.id='btn-slide'; b.textContent='滑步 Ctrl';
   b.style.cssText='position:fixed;left:212px;top:calc(44% + 210px);z-index:120;padding:7px 12px;border-radius:10px;background:rgba(8,47,73,.88);color:#a5f3fc;border:1px solid rgba(103,232,249,.6);font-size:13px;font-weight:700;cursor:pointer;';
   b.addEventListener('pointerdown',function(e){ e.preventDefault(); e.stopPropagation(); trySlide(); });
+  document.body.appendChild(b);
+})();
+</script>
+<script>
+// 八倍外裝熱成像按鈕(右鍵之外可點開關,避免右鍵沒反應看不到)
+(function(){
+  var on=false;
+  var b=document.createElement('button'); b.id='btn-thermal'; b.textContent='熱成像 8X';
+  b.style.cssText='position:fixed;left:212px;top:calc(44% + 252px);z-index:120;padding:7px 12px;border-radius:10px;background:rgba(69,26,3,.9);color:#fde68a;border:1px solid rgba(251,191,36,.8);font-size:13px;font-weight:800;cursor:pointer;';
+  function setThermal(v){
+    on=v;
+    try{
+      STATE.isADS=v;
+      document.getElementById('thermal-scope').classList.toggle('active',v);
+      var gc=document.getElementById('game-canvas');
+      if(gc) gc.style.filter=v?'grayscale(1) sepia(1) hue-rotate(-18deg) saturate(3.2) contrast(1.25) brightness(1.12)':'';
+      camera.fov=v?14:72; camera.updateProjectionMatrix();
+      b.textContent=v?'熱成像 8X 開':'熱成像 8X';
+      if(typeof showToast==='function') showToast(v?'八倍外裝熱成像 開':'八倍外裝熱成像 關','text-amber-300');
+    }catch(e){}
+  }
+  window.__setThermal=setThermal;
+  b.addEventListener('pointerdown',function(e){ e.preventDefault(); e.stopPropagation(); setThermal(!on); });
   document.body.appendChild(b);
 })();
 </script>
