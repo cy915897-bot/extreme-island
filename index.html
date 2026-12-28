@@ -6042,7 +6042,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202612282026';
+  el.textContent='版本 v202612282032';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -6103,6 +6103,61 @@
   window.__setThermal=setThermal;
   b.addEventListener('pointerdown',function(e){ e.preventDefault(); e.stopPropagation(); setThermal(!on); });
   document.body.appendChild(b);
+})();
+</script>
+<script>
+// 手機觸控:左搖桿移動/右半屏拖曳轉視角/開火跳躍滑步熱成像裝填按鈕
+(function(){
+  var isTouch=('ontouchstart' in window)||navigator.maxTouchPoints>0||window.innerWidth<820;
+  if(!isTouch) return;
+  var css='position:fixed;z-index:130;touch-action:none;user-select:none;-webkit-user-select:none;';
+  var joy=document.createElement('div');
+  joy.style.cssText=css+'left:18px;bottom:96px;width:118px;height:118px;border-radius:50%;background:rgba(15,23,42,.45);border:2px solid rgba(148,163,184,.7);';
+  joy.innerHTML='<div id="joy-knob" style="position:absolute;left:34px;top:34px;width:50px;height:50px;border-radius:50%;background:rgba(56,189,248,.75);border:2px solid #e0f2fe;"></div>';
+  document.body.appendChild(joy);
+  var knob=joy.querySelector('#joy-knob'); var joyId=null;
+  function setKeys(dx,dy){
+    keys['KeyW']=dy<-0.32; keys['KeyS']=dy>0.32; keys['KeyA']=dx<-0.32; keys['KeyD']=dx>0.32;
+    keys['ShiftLeft']=Math.hypot(dx,dy)>0.92;
+  }
+  function joyMove(e){
+    var r=joy.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+    var dx=(e.clientX-cx)/(r.width/2), dy=(e.clientY-cy)/(r.height/2);
+    var m=Math.hypot(dx,dy); if(m>1){dx/=m;dy/=m;}
+    knob.style.left=(34+dx*34)+'px'; knob.style.top=(34+dy*34)+'px';
+    setKeys(dx,dy);
+  }
+  joy.addEventListener('pointerdown',function(e){e.preventDefault();joyId=e.pointerId;joy.setPointerCapture(e.pointerId);joyMove(e);});
+  joy.addEventListener('pointermove',function(e){if(e.pointerId===joyId)joyMove(e);});
+  function joyEnd(e){if(e.pointerId!==joyId)return;joyId=null;knob.style.left='34px';knob.style.top='34px';setKeys(0,0);keys['ShiftLeft']=false;}
+  joy.addEventListener('pointerup',joyEnd); joy.addEventListener('pointercancel',joyEnd);
+  // 右半屏拖曳轉視角
+  var look=document.createElement('div');
+  look.style.cssText=css+'right:0;top:0;width:52%;height:62%;background:transparent;';
+  document.body.appendChild(look);
+  var lookId=null,lx=0,ly=0;
+  look.addEventListener('pointerdown',function(e){lookId=e.pointerId;lx=e.clientX;ly=e.clientY;});
+  look.addEventListener('pointermove',function(e){
+    if(e.pointerId!==lookId)return;
+    try{ yaw-=(e.clientX-lx)*0.0052; pitch-=(e.clientY-ly)*0.0052; pitch=Math.max(-1.45,Math.min(1.45,pitch)); }catch(err){}
+    lx=e.clientX;ly=e.clientY;
+  });
+  look.addEventListener('pointerup',function(){lookId=null;});
+  look.addEventListener('pointercancel',function(){lookId=null;});
+  function btn(label,right,bottom,size,bg,down,up){
+    var b=document.createElement('button'); b.textContent=label;
+    b.style.cssText=css+'right:'+right+'px;bottom:'+bottom+'px;width:'+size+'px;height:'+size+'px;border-radius:50%;background:'+bg+';color:#fff;border:2px solid rgba(255,255,255,.75);font-size:14px;font-weight:900;';
+    b.addEventListener('pointerdown',function(e){e.preventDefault();e.stopPropagation();down&&down();});
+    if(up){b.addEventListener('pointerup',function(e){e.preventDefault();up();});b.addEventListener('pointercancel',up);}
+    document.body.appendChild(b); return b;
+  }
+  btn('開火',22,108,84,'rgba(220,38,38,.78)',function(){try{isLeftMouseHeld=true;fireWeapon();}catch(e){}},function(){try{isLeftMouseHeld=false;}catch(e){}});
+  btn('跳',122,92,58,'rgba(37,99,235,.78)',function(){keys['Space']=true;},function(){keys['Space']=false;});
+  btn('滑步',126,164,58,'rgba(8,145,178,.82)',function(){if(window.__trySlide)window.__trySlide();});
+  btn('熱成像',36,212,62,'rgba(180,83,9,.88)',function(){var el=document.getElementById('btn-thermal');if(el)el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));});
+  btn('裝填',112,236,54,'rgba(71,85,105,.88)',function(){window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyR',key:'r',bubbles:true}));});
+  btn('換槍',34,292,54,'rgba(124,58,237,.85)',function(){window.dispatchEvent(new KeyboardEvent('keydown',{code:'KeyQ',key:'q',bubbles:true}));});
+  if(typeof showToast==='function') setTimeout(function(){showToast('手機觸控:左搖桿移動,右邊拖曳轉視角,開火/跳/滑步/熱成像按鈕','text-cyan-300');},1200);
 })();
 </script>
 </body>
