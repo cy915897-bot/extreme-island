@@ -644,6 +644,7 @@
 
     function saveSurvivalProgress() {
       try {
+        if (window.__resettingSave) return;
         STATE.bestDay = Math.max(STATE.bestDay, STATE.day);
         localStorage.setItem(SURVIVAL_SAVE_KEY, JSON.stringify({
           day: STATE.day,
@@ -652,6 +653,10 @@
           funds: STATE.funds,
           kills: STATE.kills,
           totalDamage: STATE.totalDamage,
+          activeWeapon: STATE.activeWeapon,
+          ammo: STATE.ammo,
+          reserve: STATE.reserve,
+          fireModes: STATE.fireModes,
           player: STATE.player,
           mods: STATE.mods,
           resources: STATE.resources,
@@ -681,6 +686,10 @@
         if (d.player) Object.assign(STATE.player, d.player);
         if (d.mods) Object.assign(STATE.mods, d.mods);
         if (d.resources) Object.assign(STATE.resources, d.resources);
+        if (Array.isArray(d.ammo)) d.ammo.forEach((v, i) => { if (typeof v === 'number' && i < STATE.ammo.length) STATE.ammo[i] = v; });
+        if (Array.isArray(d.reserve)) d.reserve.forEach((v, i) => { if (typeof v === 'number' && i < STATE.reserve.length) STATE.reserve[i] = v; });
+        if (Array.isArray(d.fireModes)) d.fireModes.forEach((v, i) => { if (typeof v === 'boolean' && i < STATE.fireModes.length) STATE.fireModes[i] = v; });
+        if (typeof d.activeWeapon === 'number' && d.activeWeapon >= 0 && d.activeWeapon < WEAPON_SPECS.length) STATE.activeWeapon = Math.floor(d.activeWeapon);
         if (Array.isArray(d.buildings)) {
           placedBuildings.forEach(b => scene.remove(b));
           placedBuildings.length = 0;
@@ -701,9 +710,12 @@
         showToast('再次點擊「重置生存進度」以確認清除存檔！', 'text-rose-400');
         return;
       }
+      window.__resettingSave = true;
       try { localStorage.removeItem(SURVIVAL_SAVE_KEY); } catch (e) {}
       location.reload();
     }
+    window.addEventListener('beforeunload', saveSurvivalProgress);
+    document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') saveSurvivalProgress(); });
 
     // =========================================================================
     // 5. Three.js 場景、PBR 程序化紋理、地形高度圖與光影
@@ -5976,6 +5988,7 @@
       setInterval(function(){
         try {
           var wname = WEAPON_SPECS[STATE.activeWeapon].name;
+          if (/複合弓|十字弩|連弩/.test(wname)) STATE.reserve[STATE.activeWeapon] = 9999; // 備箭即時補滿,避免裝填完成瞬間顯示9000
           var needBow = window.__bowNeedReloadIdx === STATE.activeWeapon;
           var needRepeat = /連弩/.test(wname) && STATE.ammo[STATE.activeWeapon] <= 0;
           var need = (needBow || needRepeat) && !STATE.isReloading && STATE.mode === 'combat';
