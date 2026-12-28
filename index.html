@@ -71,8 +71,8 @@
       <div class="w-[72vmin] h-[72vmin] rounded-full border-2 border-emerald-400/70 relative shadow-[0_0_40px_rgba(16,185,129,0.25)]">
         <div class="absolute top-1/2 left-0 right-0 h-[1px] bg-emerald-400/60"></div>
         <div class="absolute left-1/2 top-0 bottom-0 w-[1px] bg-emerald-400/60"></div>
-        <div class="absolute top-4 left-1/2 -translate-x-1/2 text-xs tracking-widest text-emerald-300 font-mono">THERMAL 8X · FLIR</div>
-        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 text-[11px] font-mono text-emerald-300/80">LOCK-ON READY</div>
+        <div class="absolute top-4 left-1/2 -translate-x-1/2 text-xs tracking-widest text-emerald-300 font-mono">八倍外裝熱成像 · 8X THERMAL</div>
+        <div class="absolute bottom-4 left-1/2 -translate-x-1/2 text-[11px] font-mono text-emerald-300/80">熱源鎖定 · 點券/暗域羅盤等級</div><div style="position:absolute;left:50%;top:50%;width:120px;height:120px;transform:translate(-50%,-50%) rotate(45deg);border:2px solid rgba(251,191,36,.95);box-shadow:0 0 22px rgba(245,158,11,.9),inset 0 0 18px rgba(245,158,11,.45);border-radius:8px;"></div><div style="position:absolute;left:50%;top:50%;width:10px;height:10px;transform:translate(-50%,-50%);background:#fbbf24;border-radius:50%;box-shadow:0 0 14px #f59e0b;"></div>
       </div>
     </div>
   </div>
@@ -2283,12 +2283,12 @@
         if (STATE.mode === 'combat' || STATE.mode === 'drop') { requestFPSPointerLock(); fireWeapon(); }
       } else if (e.button === 2) {
         if (STATE.buildMode) { toggleBuildMode(); return; }
-        if (STATE.mods.optic === 'thermal8x') {
-          STATE.isADS = true;
-          document.getElementById('thermal-scope').classList.add('active');
-          camera.fov = 26;
-          camera.updateProjectionMatrix();
-        }
+        // 八倍外裝熱成像:右鍵直接開,不用先改槍
+        STATE.isADS = true;
+        document.getElementById('thermal-scope').classList.add('active');
+        var __gc=document.getElementById('game-canvas'); if(__gc) __gc.style.filter='grayscale(1) sepia(1) hue-rotate(-18deg) saturate(3.2) contrast(1.25) brightness(1.12)';
+        camera.fov = 14;
+        camera.updateProjectionMatrix();
       }
     });
 
@@ -2297,6 +2297,7 @@
       else if (e.button === 2) {
         STATE.isADS = false;
         document.getElementById('thermal-scope').classList.remove('active');
+        var __gc2=document.getElementById('game-canvas'); if(__gc2) __gc2.style.filter='';
         camera.fov = 72;
         camera.updateProjectionMatrix();
       }
@@ -2463,7 +2464,7 @@
         landingDip += (0 - landingDip) * Math.min(1, dt * 11);
         camera.position.y -= landingDip + ((window.__slideEnd && Date.now() < window.__slideEnd) ? 0.72 * Math.min(1, (window.__slideEnd - Date.now()) / 220) : 0); // 滑步壓低視角
         // 衝刺 FOV 微幅變化
-        const desiredFov = STATE.isADS ? 26 : ((window.__slideEnd && Date.now() < window.__slideEnd) ? 84 : (isSprinting && wishDir.lengthSq() > 0 ? 78 : 72)); // 滑步FOV拉寬
+        const desiredFov = STATE.isADS ? 14 : ((window.__slideEnd && Date.now() < window.__slideEnd) ? 84 : (isSprinting && wishDir.lengthSq() > 0 ? 78 : 72)); // 滑步FOV拉寬
         camera.fov += (desiredFov - camera.fov) * Math.min(1, dt * 8);
         camera.updateProjectionMatrix();
         // 武器呼吸晃動與步伐擺動
@@ -6041,7 +6042,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202612281836';
+  el.textContent='版本 v202612282020';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -6079,38 +6080,6 @@
   b.style.cssText='position:fixed;left:212px;top:calc(44% + 210px);z-index:120;padding:7px 12px;border-radius:10px;background:rgba(8,47,73,.88);color:#a5f3fc;border:1px solid rgba(103,232,249,.6);font-size:13px;font-weight:700;cursor:pointer;';
   b.addEventListener('pointerdown',function(e){ e.preventDefault(); e.stopPropagation(); trySlide(); });
   document.body.appendChild(b);
-})();
-</script>
-<script>
-// 點券/暗域羅盤等級:金色菱形徽章(參考圖全加) 擊殺+生存天數累積點券升級
-(function(){
-  var wrap=document.createElement('div'); wrap.id='compass-badge';
-  wrap.style.cssText='position:fixed;right:14px;top:216px;z-index:115;width:118px;text-align:center;cursor:pointer;pointer-events:auto;';
-  wrap.innerHTML='<div style="margin:0 auto;width:64px;height:64px;transform:rotate(45deg);background:linear-gradient(135deg,#fef3c7,#f59e0b 45%,#b45309);border:2px solid #fde68a;box-shadow:0 0 18px rgba(245,158,11,.85),inset 0 0 12px rgba(255,255,255,.55);border-radius:10px;display:flex;align-items:center;justify-content:center;"><div id="compass-lv" style="transform:rotate(-45deg);font-weight:900;color:#451a03;font-size:17px;text-shadow:0 1px 0 #fef3c7;">LV.1</div></div>'
-    +'<div style="margin-top:14px;background:rgba(20,12,2,.82);border:1px solid rgba(245,158,11,.75);border-radius:8px;padding:5px 6px;color:#fde68a;font-size:12px;font-weight:800;line-height:1.45;">點券 <span id="compass-points">0</span><br>暗域羅盤等級 <span id="compass-lv2">1</span>'
-    +'<div style="height:5px;background:rgba(255,255,255,.18);border-radius:99px;margin-top:4px;overflow:hidden;"><div id="compass-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#fbbf24,#f59e0b);"></div></div></div>';
-  document.body.appendChild(wrap);
-  var lastLv=0;
-  function upd(){
-    try{
-      var kills=(typeof STATE!=='undefined'&&STATE.kills)||0;
-      var day=(typeof STATE!=='undefined'&&STATE.day)||1;
-      var funds=(typeof STATE!=='undefined'&&STATE.funds)||0;
-      var points=1000+kills*25+day*100+Math.floor(funds/10);
-      var lv=Math.floor(Math.sqrt(points/120))+1;
-      var cur=(lv-1)*(lv-1)*120, next=lv*lv*120;
-      var pct=Math.max(0,Math.min(100,(points-cur)/(next-cur)*100));
-      document.getElementById('compass-points').textContent=points.toLocaleString();
-      document.getElementById('compass-lv').textContent='LV.'+lv;
-      document.getElementById('compass-lv2').textContent=lv;
-      document.getElementById('compass-bar').style.width=pct+'%';
-      if(lastLv&&lv>lastLv&&typeof showToast==='function') showToast('暗域羅盤升級! LV.'+lv+' 點券 '+points.toLocaleString(),'text-amber-300');
-      lastLv=lv;
-      wrap.title='點券 '+points+' · 暗域羅盤等級 LV.'+lv+' · 擊殺+25點券/天+100點券';
-    }catch(e){}
-  }
-  wrap.addEventListener('pointerdown',function(e){ e.stopPropagation(); upd(); if(typeof showToast==='function') showToast(wrap.title,'text-amber-300'); });
-  setInterval(upd,1000); upd();
 })();
 </script>
 </body>
