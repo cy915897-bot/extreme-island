@@ -6023,5 +6023,22 @@
       }, 40);
     } catch(err){} })();
   </script>
+
+<script>
+(function(){
+  // 存檔保留目前武器(獨立key,避免主存檔載入時機問題):每秒存,開機立即還原
+  var KEY='extreme_island_active_weapon_v1';
+  try{
+    var v=parseInt(localStorage.getItem(KEY),10);
+    if(!isNaN(v)&&v>=0&&v<WEAPON_SPECS.length&&v!==STATE.activeWeapon){
+      STATE.activeWeapon=v;
+      if(typeof applyWeaponAndModsVisuals==='function')applyWeaponAndModsVisuals();
+      if(typeof updateHUD==='function')updateHUD();
+    }
+  }catch(e){}
+  setInterval(function(){ try{ localStorage.setItem(KEY,String(STATE.activeWeapon)); }catch(e){} },1000);
+  window.addEventListener('beforeunload',function(){ try{ localStorage.setItem(KEY,String(STATE.activeWeapon)); }catch(e){} });
+})();
+</script>
 </body>
 </html>
