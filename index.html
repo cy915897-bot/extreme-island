@@ -5601,7 +5601,7 @@
             return;
           }
           const door = __doorNear;
-          if (door) { door.userData.open = !door.userData.open; if (typeof showToast === 'function') showToast(door.userData.open ? '門已打開' : '門已關上', 'text-sky-300'); }
+          if (door) { const __target = !door.userData.open; placedBuildings.forEach(function(b){ if (b.userData.def && b.userData.def.id === 'door' && b.position.distanceTo(door.position) < 2.5) b.userData.open = __target; }); if (typeof showToast === 'function') showToast(__target ? '門已打開' : '門已關上', 'text-sky-300'); } // 重疊房子同位置的門一起開關
           else if (typeof showToast === 'function') showToast('附近沒有門或床，走近一點再按 E', 'text-amber-300');
         } catch(err){}
       }
@@ -6061,7 +6061,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202612292117';
+  el.textContent='版本 v202612292145';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
