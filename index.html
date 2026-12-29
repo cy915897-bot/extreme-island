@@ -277,7 +277,7 @@
       <span class="font-bold text-emerald-300">建造模式 (24 款建築) · [R]旋轉 · 左鍵放置 · [G]退出</span>
       <button id="btn-demolish" onclick="toggleDemolishMode()" class="px-2.5 py-0.5 rounded bg-rose-800/80 hover:bg-rose-700 text-[11px]">拆除模式: 關</button>
     </div>
-    <div id="build-list" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5 max-h-40 overflow-y-auto text-[11px]"></div><div class="flex gap-2 mt-2"><button onclick="tryPlaceBuilding()" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">放置建築</button><button onclick="STATE.buildRotY+=Math.PI/4" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold text-sm">旋轉</button></div>
+    <div id="build-list" class="grid grid-cols-4 sm:grid-cols-6 gap-1.5 max-h-40 overflow-y-auto text-[11px]"></div><div class="flex gap-2 mt-2"><button onclick="STATE.demolishMode?tryDemolishNearest():tryPlaceBuilding()" class="flex-1 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">放置建築</button><button onclick="STATE.buildRotY+=Math.PI/4;showToast('已旋轉建築方向','text-sky-300')" class="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 font-bold text-sm">旋轉</button></div>
   </div>
 
   <!-- [U] 改槍台 Modal -->
@@ -1571,6 +1571,7 @@
     function toggleDemolishMode() {
       STATE.demolishMode = !STATE.demolishMode;
       document.getElementById('btn-demolish').textContent = `拆除模式: ${STATE.demolishMode ? '開' : '關'}`;
+      showToast(STATE.demolishMode ? '拆除模式開：走近建築按左鍵或放置建築鈕拆除' : '拆除模式關', 'text-amber-300');
     }
 
     function canAfford(cost) {
@@ -1749,6 +1750,8 @@
         STATE.resources.wood += 2;
         updateResourceHUD();
         showToast(`已拆除：${removed.userData.def.name}`, 'text-amber-300');
+      } else {
+        showToast('附近沒有可拆除的建築，走近一點再拆', 'text-amber-300');
       }
     }
 
@@ -2921,8 +2924,7 @@
           else if (typeof showToast === 'function') showToast('附近沒有門或床，走近一點再按 E', 'text-amber-300');
         } catch(err){}
       }
-      window.addEventListener('keydown', function(e){ if (e.code === 'KeyE') doInteract(); });
-      document.getElementById('btn-interact').addEventListener('click', doInteract);
+      // 舊版E互動(床優先)已停用,避免與新版最近門/床E重複觸發
       setInterval(function(){
         try { placedBuildings.forEach(function(b){ if (b.userData.def && b.userData.def.id === 'door') { const piv = b.children.find(function(c){ return c.name === 'doorpivot'; }); if (piv) { const target = b.userData.open ? -1.85 : 0; piv.rotation.y += (target - piv.rotation.y) * 0.18; } } }); } catch(err){}
       }, 50);
@@ -5609,11 +5611,13 @@
         try { placedBuildings.forEach(function(b){ if (b.userData.def && b.userData.def.id === 'door') { const piv = b.children.find(function(c){ return c.name === 'doorpivot'; }); if (piv) { const target = b.userData.open ? -1.85 : 0; piv.rotation.y += (target - piv.rotation.y) * 0.18; } } }); } catch(err){}
         try { const t = Date.now() / 1000; placedBuildings.forEach(function(b){ if (b.userData.def && b.userData.def.id === 'campfire') { b.children.forEach(function(c){ if (c.name === 'flame') { c.scale.set(1 + Math.sin(t * 11) * 0.16, 1 + Math.sin(t * 13) * 0.22, 1); c.rotation.y = t * 2.4; } if (c.name === 'firelight') c.intensity = 13 + Math.sin(t * 12) * 3.5; }); } }); } catch(e){}
       }, 90);
+      let __lastHouseAt = 0;
       document.getElementById('btn-build-house2').addEventListener('pointerdown', function(){
+        if (Date.now() - __lastHouseAt < 3000) return; __lastHouseAt = Date.now(); // 防連按蓋出重疊房子擋門
         try {
           const def = function(id){ return BUILDING_CATALOG.find(function(d){ return d.id === id; }); };
           const fwdX = -Math.sin(yaw), fwdZ = -Math.cos(yaw);
-          const cx = camera.position.x + fwdX * 13, cz = camera.position.z + fwdZ * 13;
+          const cx = camera.position.x, cz = camera.position.z; // 建房子在這:以玩家位置為中心,玩家在屋內
           const baseY = Math.max(WATER_LEVEL, getTerrainHeight(cx, cz));
           const rot = Math.round(yaw / (Math.PI / 2)) * (Math.PI / 2);
           const cos = Math.cos(rot), sin = Math.sin(rot);
@@ -5629,7 +5633,7 @@
           place('bed',-2.6,0.9,2.8); place('chest',2.8,1.0,3.2); place('campfire',0,0.8,0.5); place('medstation',3.0,1.4,-2.8);
           place('stairs',0,1.0,-6.2,Math.PI);
           place('sandbag',-3.4,1.05,-5.4); place('sandbag',3.4,1.05,-5.4);
-          if (typeof showToast === 'function') showToast('房子蓋好了！在你前方，門按 E 開關、床按 E 睡覺', 'text-emerald-300');
+          if (typeof showToast === 'function') showToast('房子蓋好了！就在你這裡，門按 E 開關、床按 E 睡覺', 'text-emerald-300');
         } catch(e){ if (typeof showToast === 'function') showToast('建房子失敗：' + e.message, 'text-red-300'); }
       });
       document.getElementById('btn-next-weapon2').addEventListener('pointerdown', function(){
@@ -6057,7 +6061,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202612291902';
+  el.textContent='版本 v202612292117';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -6289,7 +6293,7 @@
 </script>
 <style>
 /* 左側按鈕隱藏(全改快捷鍵),手機觸控按鈕不受影響 */
-#btn-reset-view,#btn-reset-view2,#btn-interact2,#btn-build-house2,#btn-next-weapon2,#btn-weapon-list,#btn-weapon-list2,#btn-slide,#btn-thermal{display:none!important;}
+#btn-reset-view,#btn-reset-view2,#btn-interact,#btn-interact2,#btn-build-house,#btn-build-house2,#btn-next-weapon2,#btn-weapon-list,#btn-weapon-list2,#btn-slide,#btn-thermal{display:none!important;}
 </style>
 <script>
 // 改槍存檔:彈鼓等改裝重新整理保留
