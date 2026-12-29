@@ -2938,7 +2938,7 @@
         try {
           const def = function(id){ return BUILDING_CATALOG.find(function(d){ return d.id === id; }); };
           const fwdX = -Math.sin(yaw), fwdZ = -Math.cos(yaw);
-          const cx = camera.position.x + fwdX * 13, cz = camera.position.z + fwdZ * 13;
+          const cx = camera.position.x, cz = camera.position.z; // 建房子在這:以玩家位置為中心
           const baseY = Math.max(WATER_LEVEL, getTerrainHeight(cx, cz));
           const rot = Math.round(yaw / (Math.PI / 2)) * (Math.PI / 2);
           const cos = Math.cos(rot), sin = Math.sin(rot);
@@ -2965,7 +2965,7 @@
           // 門口樓梯與沙包
           place('stairs', 0, 1.0, -6.2, Math.PI);
           place('sandbag', -3.4, 1.05, -5.4); place('sandbag', 3.4, 1.05, -5.4);
-          if (typeof showToast === 'function') showToast('房子蓋好了！在你前方，門按 E 開關、床按 E 睡覺', 'text-emerald-300');
+          if (typeof showToast === 'function') showToast('房子蓋好了！就在你這裡，門按 E 開關、床按 E 睡覺', 'text-emerald-300');
         } catch (e) { if (typeof showToast === 'function') showToast('建房子失敗：' + e.message, 'text-red-300'); }
       });
     } catch (e) {} })();
@@ -5664,7 +5664,7 @@
             if (!stuckSince) stuckSince = Date.now();
             if (Date.now() - stuckSince > 1800 && Date.now() - lastHint > 6000) {
               lastHint = Date.now();
-              if (typeof showToast === 'function') showToast('卡住了？點左邊「回正視角」脫困', 'text-amber-300');
+              if (typeof showToast === 'function') showToast('卡住了？按 B 回正視角脫困', 'text-amber-300');
               const btn = document.getElementById('btn-reset-view2');
               if (btn) { btn.style.background = 'rgba(127,29,29,0.92)'; setTimeout(function(){ btn.style.background = 'rgba(2,6,23,0.85)'; }, 2500); }
             }
@@ -6057,7 +6057,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202612291858';
+  el.textContent='版本 v202612291902';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
