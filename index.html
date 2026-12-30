@@ -1501,6 +1501,20 @@
       netConns.forEach(conn => { if (conn.open) { try { conn.send(msg); } catch (e) {} } });
     }
 
+    // 載具建築碰撞:牆/門(關)/塔等高建築擋車,開門/平台/停機坪不擋,飛高過屋頂不擋
+    function vehicleHitsBuilding(v) {
+      for (const b of placedBuildings) {
+        const def = b.userData.def; if (!def || def.size[1] < 1.2 || def.id === 'stairs') continue;
+        if (def.id === 'door' && b.userData.open) continue;
+        if (v.position.y > b.position.y + def.size[1] / 2) continue;
+        const dx = v.position.x - b.position.x, dz = v.position.z - b.position.z;
+        const cos = Math.cos(-b.rotation.y), sin = Math.sin(-b.rotation.y);
+        const lx = dx * cos - dz * sin, lz = dx * sin + dz * cos;
+        if (Math.abs(lx) < def.size[0] / 2 + 1.6 && Math.abs(lz) < def.size[2] / 2 + 1.6) return true;
+      }
+      return false;
+    }
+
     // 生成 10 款可駕駛海陸空載具
     VEHICLE_SPECS.forEach((spec, i) => {
       const vg = new THREE.Group();
@@ -2207,11 +2221,14 @@
         STATE.fireModes[STATE.activeWeapon] = !STATE.fireModes[STATE.activeWeapon];
         updateHUD();
       } else if (e.code === 'KeyT') {
-        STATE.inspectTimer = 2.0;
-        if (STATE.activeWeapon === 2) { mp7HoloTarget.visible = true; showToast('MP7A2 電玩高手 S2 全息投影檢視', 'text-purple-300'); }
-        else if (STATE.activeWeapon === 0) showToast('M4A1 棱鏡攻勢結構檢視', 'text-cyan-300');
-        else if (STATE.activeWeapon === 1 && STATE.weaponHeat > 0.35) { playSynthSound('overheat_hiss'); showToast('AWM .338 發熱燙手甩手檢視！', 'text-orange-400'); }
-        else showToast('武器檢視中', 'text-slate-200');
+        // T 在戰鬥/載具模式已用於傳送到目標載具(vsel模組),不再同時檢視武器
+        if (STATE.mode !== 'combat' && STATE.mode !== 'vehicle') {
+          STATE.inspectTimer = 2.0;
+          if (STATE.activeWeapon === 2) { mp7HoloTarget.visible = true; showToast('MP7A2 電玩高手 S2 全息投影檢視', 'text-purple-300'); }
+          else if (STATE.activeWeapon === 0) showToast('M4A1 棱鏡攻勢結構檢視', 'text-cyan-300');
+          else if (STATE.activeWeapon === 1 && STATE.weaponHeat > 0.35) { playSynthSound('overheat_hiss'); showToast('AWM .338 發熱燙手甩手檢視！', 'text-orange-400'); }
+          else showToast('武器檢視中', 'text-slate-200');
+        }
       } else if (e.code === 'KeyG') {
         toggleBuildMode();
       } else if (e.code === 'KeyX' && STATE.buildMode) {
@@ -2231,21 +2248,26 @@
         e.preventDefault();
         toggleStatusModal();
       } else if (e.code === 'KeyF') {
-        if (STATE.activeVehicle) {
+        if (STATE.mode === 'vehicle' && !STATE.activeVehicle) {
+          // 模組載具(悍馬/ATV/MH-60/巡邏艇)由其模組處理下車,主系統不搶
+        } else if (STATE.activeVehicle) {
+          window.__vehExitAt = Date.now();
           STATE.activeVehicle = null;
           STATE.mode = 'combat';
           document.getElementById('hud-vehicle-panel').classList.add('hidden');
           showToast('已離開載具', 'text-slate-200');
         } else {
           const fwdV = new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw));
-          const near = vehicles.filter(v => v.position.distanceTo(camera.position) < 9)
+          const near = vehicles.filter(v => !(v.userData.isVehA || v.userData.isAtv1 || v.userData.isMh60 || v.userData.isPatrol3) && v.position.distanceTo(camera.position) < 9)
             .sort((a, b) => {
               const da = a.position.distanceTo(camera.position), db = b.position.distanceTo(camera.position);
               const fa = new THREE.Vector3().subVectors(a.position, camera.position).setY(0).normalize().dot(fwdV);
               const fb = new THREE.Vector3().subVectors(b.position, camera.position).setY(0).normalize().dot(fwdV);
               return (da - fa * 6) - (db - fb * 6);
             })[0];
-          if (near) {
+          const nearModule = vehicles.filter(v => (v.userData.isVehA || v.userData.isAtv1 || v.userData.isMh60 || v.userData.isPatrol3) && v.position.distanceTo(camera.position) < 9)
+            .sort((a, b) => a.position.distanceTo(camera.position) - b.position.distanceTo(camera.position))[0];
+          if (near && !(nearModule && nearModule.position.distanceTo(camera.position) <= near.position.distanceTo(camera.position))) {
             STATE.activeVehicle = near;
             STATE.mode = 'vehicle';
             document.getElementById('hud-vehicle-panel').classList.remove('hidden');
@@ -2255,7 +2277,7 @@
         }
         updateHUD();
       } else if (e.code === 'KeyV') {
-        STATE.vehicleView = 1 - STATE.vehicleView;
+        if (STATE.activeVehicle) STATE.vehicleView = 1 - STATE.vehicleView;
       } else if (e.code === 'KeyE') {
         const downedMate = squadMates.find(m => m.userData.downed && m.position.distanceTo(camera.position) < 6);
         if (downedMate) {
@@ -2487,9 +2509,11 @@
         document.getElementById('hud-alt').textContent = `海拔 ${Math.round(gy)}m`;
       } else if (STATE.mode === 'vehicle' && STATE.activeVehicle) {
         const v = STATE.activeVehicle;
-                const spd = v.userData.speed * dt;
+        const spd = (v.userData.speed || v.userData.maxSpeed || 18) * dt;
+        const __vehPrevX = v.position.x, __vehPrevZ = v.position.z;
         if (keys['KeyW']) v.position.add(new THREE.Vector3(-Math.sin(yaw), 0, -Math.cos(yaw)).multiplyScalar(spd));
         if (keys['KeyS']) v.position.add(new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)).multiplyScalar(spd));
+        if (vehicleHitsBuilding(v)) { v.position.x = __vehPrevX; v.position.z = __vehPrevZ; }
         if (v.userData.type === 'air') {
           if (keys['Space']) v.position.y += 10 * dt;
           if (keys['ShiftLeft']) v.position.y = Math.max(WATER_LEVEL + 4, v.position.y - 10 * dt);
@@ -2534,7 +2558,17 @@
 
       // 敵軍 AI 與目標卡
       enemies.forEach(e => {
-        if (!e.userData.alive) return;
+        if (!e.userData.alive) {
+          e.userData.respawnT = (e.userData.respawnT === undefined ? 25 : e.userData.respawnT - dt);
+          if (e.userData.respawnT <= 0 && (STATE.mode === 'combat' || STATE.mode === 'vehicle')) {
+            const __ra = Math.random() * Math.PI * 2, __rd = 55 + Math.random() * 20;
+            e.position.set(camera.position.x + Math.cos(__ra) * __rd, 0, camera.position.z + Math.sin(__ra) * __rd);
+            e.position.y = Math.max(WATER_LEVEL, getTerrainHeight(e.position.x, e.position.z));
+            e.userData.hp = e.userData.maxHp; e.userData.shield = e.userData.maxShield;
+            e.userData.alive = true; e.visible = true; e.userData.respawnT = undefined;
+          }
+          return;
+        }
         e.userData.hpBarBg.lookAt(camera.position);
         e.userData.hpBarFill.lookAt(camera.position);
         const d = e.position.distanceTo(camera.position);
@@ -3613,6 +3647,9 @@
           g.rotation.y = rotY;
           g.userData = {
             isVehA: true,
+            id: kind,
+            type: 'land',
+            speed: isHumvee ? 24 : 28,
             kind,
             name,
             maxSpeed: isHumvee ? 24 : 28,
@@ -3659,14 +3696,14 @@
                 if (typeof STATE !== 'undefined') STATE.mode = 'combat';
               } else {
                 const near = myVehicles.find(v => v.position.distanceTo(camera.position) < 9);
-                if (near) {
+                if (near && !(typeof STATE !== 'undefined' && STATE.activeVehicle) && !(window.__vehExitAt && Date.now() - window.__vehExitAt < 300)) {
                   activeVeh = near;
                   vel = 0;
                   nameEl.textContent = near.userData.name;
                   hudEl.style.display = 'block';
                   promptEl.style.display = 'none';
                   startEngineSound();
-                  if (typeof STATE !== 'undefined') STATE.mode = 'combat';
+                  if (typeof STATE !== 'undefined') { STATE.mode = 'vehicle'; STATE.activeVehicle = null; }
                 }
               }
             }
@@ -3709,8 +3746,10 @@
 
               const dirX = Math.sin(activeVeh.rotation.y);
               const dirZ = Math.cos(activeVeh.rotation.y);
+              const __px = activeVeh.position.x, __pz = activeVeh.position.z;
               activeVeh.position.x += dirX * vel * dt;
               activeVeh.position.z += dirZ * vel * dt;
+              if (typeof vehicleHitsBuilding === 'function' && vehicleHitsBuilding(activeVeh)) { activeVeh.position.x = __px; activeVeh.position.z = __pz; vel = 0; }
               activeVeh.position.y = getH(activeVeh.position.x, activeVeh.position.z);
 
               // 輪胎轉動
@@ -3948,6 +3987,9 @@
           g.rotation.y = rotY;
           g.userData = {
             isAtv1: true,
+            id: 'atv',
+            type: 'land',
+            speed: 30,
             name: '軍綠 ATV',
             maxSpeed: 30,
             fuel: 100,
@@ -3988,8 +4030,10 @@
                 vel = 0;
                 stopEngineSound();
                 hudEl.style.display = 'none';
-              } else if (isClosestVehicle(atv)) {
+                if (typeof STATE !== 'undefined') STATE.mode = 'combat';
+              } else if (isClosestVehicle(atv) && !(typeof STATE !== 'undefined' && STATE.activeVehicle) && !(window.__vehExitAt && Date.now() - window.__vehExitAt < 300)) {
                 driving = true;
+                if (typeof STATE !== 'undefined') { STATE.mode = 'vehicle'; STATE.activeVehicle = null; }
                 vel = 0;
                 hudEl.style.display = 'block';
                 promptEl.style.display = 'none';
@@ -4039,8 +4083,10 @@
                 atv.rotation.z += (steerAngle * -0.1 * Math.min(1, Math.abs(vel) / 12) - atv.rotation.z) * Math.min(1, dt * 9);
 
                 const dirX = Math.sin(atv.rotation.y), dirZ = Math.cos(atv.rotation.y);
+                const __px = atv.position.x, __pz = atv.position.z;
                 atv.position.x += dirX * vel * dt;
                 atv.position.z += dirZ * vel * dt;
+                if (typeof vehicleHitsBuilding === 'function' && vehicleHitsBuilding(atv)) { atv.position.x = __px; atv.position.z = __pz; vel = 0; }
                 suspPhase += Math.abs(vel) * dt * 1.8;
                 const bounce = Math.abs(vel) > 0.5 ? Math.sin(suspPhase) * 0.05 : 0;
                 atv.position.y = getH(atv.position.x, atv.position.z) + bounce;
@@ -4310,6 +4356,9 @@
           g.rotation.y = rotY;
           g.userData = {
             isMh60: true,
+            id: 'mh60',
+            type: 'air',
+            speed: 24,
             name: 'MH-60 黑鷹直升機',
             fuel: 100,
             hp: 100
@@ -4350,12 +4399,14 @@
                 }
                 camera.position.copy(heli.position.clone().add(new THREE.Vector3(3.6, 1.9, 0)));
                 flying = false;
+                if (typeof STATE !== 'undefined') STATE.mode = 'combat';
                 fwdVel = 0; sideVel = 0; vertVel = 0;
                 heli.rotation.x = 0; heli.rotation.z = 0;
                 stopRotorSound();
                 hudEl.style.display = 'none';
-              } else if (isClosestVehicle(heli)) {
+              } else if (isClosestVehicle(heli) && !(typeof STATE !== 'undefined' && STATE.activeVehicle) && !(window.__vehExitAt && Date.now() - window.__vehExitAt < 300)) {
                 flying = true;
+                if (typeof STATE !== 'undefined') { STATE.mode = 'vehicle'; STATE.activeVehicle = null; }
                 hudEl.style.display = 'block';
                 promptEl.style.display = 'none';
                 startRotorSound();
@@ -4407,8 +4458,10 @@
                 heli.rotation.z += (-sIn * 0.24 - heli.rotation.z) * Math.min(1, dt * 5);
 
                 const dirX = Math.sin(heli.rotation.y), dirZ = Math.cos(heli.rotation.y);
+                const __px = heli.position.x, __pz = heli.position.z;
                 heli.position.x += dirX * fwdVel * dt;
                 heli.position.z += dirZ * fwdVel * dt;
+                if (typeof vehicleHitsBuilding === 'function' && vehicleHitsBuilding(heli)) { heli.position.x = __px; heli.position.z = __pz; fwdVel = 0; }
 
                 if (engineOsc) {
                   try { engineOsc.frequency.value = 32 + Math.abs(fwdVel) * 0.9 + Math.abs(vertVel) * 1.2; } catch (e) {}
@@ -4689,6 +4742,9 @@
           g.rotation.y = rotY;
           g.userData = {
             isPatrol3: true,
+            id: 'patrol',
+            type: 'sea',
+            speed: 20,
             name: '快速巡邏艇',
             fuel: 100,
             hp: 100
@@ -4725,10 +4781,12 @@
                 camera.position.copy(boat.position.clone().add(new THREE.Vector3(3.4, 2.0, 0)));
                 driving = false;
                 vel = 0;
+                if (typeof STATE !== 'undefined') STATE.mode = 'combat';
                 stopBoatSound();
                 hudEl.style.display = 'none';
-              } else if (isClosestVehicle(boat)) {
+              } else if (isClosestVehicle(boat) && !(typeof STATE !== 'undefined' && STATE.activeVehicle) && !(window.__vehExitAt && Date.now() - window.__vehExitAt < 300)) {
                 driving = true;
+                if (typeof STATE !== 'undefined') { STATE.mode = 'vehicle'; STATE.activeVehicle = null; }
                 vel = 0;
                 hudEl.style.display = 'block';
                 promptEl.style.display = 'none';
@@ -4782,8 +4840,10 @@
                 boat.rotation.z += (steerAngle * -0.09 * Math.min(1, Math.abs(vel) / 10) - boat.rotation.z) * Math.min(1, dt * 6);
 
                 const dirX = Math.sin(boat.rotation.y), dirZ = Math.cos(boat.rotation.y);
+                const __px = boat.position.x, __pz = boat.position.z;
                 boat.position.x += dirX * vel * dt;
                 boat.position.z += dirZ * vel * dt;
+                if (typeof vehicleHitsBuilding === 'function' && vehicleHitsBuilding(boat)) { boat.position.x = __px; boat.position.z = __pz; vel = 0; }
 
                 if (engineOsc) {
                   try { engineOsc.frequency.value = 38 + Math.abs(vel) * 2.8; } catch (e) {}
@@ -5074,7 +5134,11 @@
             if (ev.code === 'KeyT') {
               const v = findVehicleByLabel(targetText);
               if (v) {
-                setTimeout(function () { forceBoardVehicle(v); }, 60);
+                setTimeout(function () {
+                  if (v.userData.isVehA || v.userData.isAtv1 || v.userData.isMh60 || v.userData.isPatrol3) {
+                    window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyF', key: 'f', bubbles: true }));
+                  } else forceBoardVehicle(v);
+                }, 60);
               }
             } else if (ev.code === 'KeyF') {
               // 若已在載具內則維持原本下車邏輯
@@ -5083,6 +5147,9 @@
                 return;
               }
               const v = findVehicleByLabel(targetText);
+              if (v && (v.userData.isVehA || v.userData.isAtv1 || v.userData.isMh60 || v.userData.isPatrol3)) {
+                return; // 模組載具交給其模組上車,避免雙系統同時駕駛/下車又上車
+              }
               if (v && v.position.distanceTo(camera.position) <= 30) {
                 ev.preventDefault();
                 ev.stopPropagation();
@@ -6061,7 +6128,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202612292145';
+  el.textContent='版本 v202612302055';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
