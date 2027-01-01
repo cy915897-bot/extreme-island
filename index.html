@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011635';
+  el.textContent='版本 v202701011640';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -8807,6 +8807,195 @@ setInterval(function(){try{
  balloon.position.y=86+Math.sin(now/5200)*6;
  balloon.rotation.y+=0.0007;
  if(balloon.position.x>430)balloon.position.x=-430;
+}catch(e){}},70);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度拉滿包21-30:衛星/海豚/烏龜/螃蟹/沙灘傘/釣魚人/燈塔小屋/風電/天文台/滑翔翼
+(function(){try{
+function H21(x,z){return getTerrainHeight(x,z);}
+function mat21(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r===undefined?0.9:r,flatShading:true});}
+// 21 衛星(夜空緩移閃爍)
+const satellite=new THREE.Group();
+const satBody=new THREE.Mesh(new THREE.BoxGeometry(2.4,1.2,1.2),mat21(0xd6d3d1,0.4));
+satellite.add(satBody);
+[-1,1].forEach(function(d){
+ const panel=new THREE.Mesh(new THREE.BoxGeometry(5.4,0.08,1.9),
+  new THREE.MeshStandardMaterial({color:0x1d4ed8,metalness:0.7,roughness:0.3}));
+ panel.position.x=d*4;satellite.add(panel);
+});
+const satLight=new THREE.Mesh(new THREE.SphereGeometry(0.32,7,6),
+ new THREE.MeshBasicMaterial({color:0xffffff}));
+satellite.add(satLight);
+satellite.position.set(-700,390,-520);scene.add(satellite);
+// 22 海豚躍出水面
+const dolphins=[];
+for(let i=0;i<4;i++){
+ const d=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.SphereGeometry(0.85,12,9),mat21(0x5b7d99,0.45));
+ body.scale.set(2.3,0.75,0.7);d.add(body);
+ const fin=new THREE.Mesh(new THREE.ConeGeometry(0.34,0.85,5),mat21(0x4a6a85,0.5));
+ fin.position.set(-0.2,0.72,0);d.add(fin);
+ const tail=new THREE.Mesh(new THREE.ConeGeometry(0.55,1.1,4),mat21(0x4a6a85,0.5));
+ tail.rotation.z=Math.PI/2;tail.scale.z=0.22;tail.position.x=-2.15;d.add(tail);
+ const beak=new THREE.Mesh(new THREE.ConeGeometry(0.3,1.1,7),mat21(0x6b8cae,0.45));
+ beak.rotation.z=-Math.PI/2;beak.position.x=2.25;d.add(beak);
+ scene.add(d);dolphins.push({g:d,phase:i*1.7,cx:66+i*16,cz:168+i*9});
+}
+// 23 海龜(沙灘緩爬)
+const turtle=new THREE.Group();
+const shell=new THREE.Mesh(new THREE.SphereGeometry(0.85,12,8,0,Math.PI*2,0,Math.PI*0.55),mat21(0x4d6b3a,0.85));
+shell.scale.set(1.25,0.75,1);turtle.add(shell);
+const tHead=new THREE.Mesh(new THREE.SphereGeometry(0.3,8,7),mat21(0x6b8f5a,0.85));
+tHead.position.set(1.15,0.18,0);turtle.add(tHead);
+[[-0.65,0.72],[0.65,0.72],[-0.65,-0.72],[0.65,-0.72]].forEach(function(pt){
+ const flip=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.12,0.4),mat21(0x6b8f5a,0.85));
+ flip.position.set(pt[0],0.05,pt[1]);turtle.add(flip);
+});
+turtle.position.set(-24,H21(-24,96)+0.28,96);scene.add(turtle);
+// 24 螃蟹(沙灘橫走)
+const crabs=[];
+for(let i=0;i<5;i++){
+ const c=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.SphereGeometry(0.3,9,7),mat21(0xd95f33,0.7));
+ body.scale.set(1.25,0.55,0.95);c.add(body);
+ [-1,1].forEach(function(d){
+  const claw=new THREE.Mesh(new THREE.SphereGeometry(0.17,7,6),mat21(0xe8734a,0.7));
+  claw.position.set(0.34,0.05,d*0.36);c.add(claw);
+  for(let l=0;l<3;l++){
+   const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,0.5,4),mat21(0xc24e28,0.8));
+   leg.rotation.x=d*1.1;leg.position.set(-0.14+l*0.16,-0.05,d*0.42);c.add(leg);
+  }
+ });
+ const x=-38+i*13,z=88+(i%3)*7;
+ c.position.set(x,H21(x,z)+0.2,z);scene.add(c);
+ crabs.push({g:c,baseX:x,phase:i*1.3});
+}
+// 25 沙灘傘+躺椅+冰桶
+[[16,92],[-16,104],[34,84]].forEach(function(pt,i){
+ const y=H21(pt[0],pt[1]);
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,2.7,6),mat21(0xe7e5e4,0.6));
+ pole.position.set(pt[0],y+1.35,pt[1]);pole.rotation.z=0.16;scene.add(pole);
+ const canopy=new THREE.Mesh(new THREE.ConeGeometry(2.1,0.75,10),
+  mat21([0xef4444,0x3b82f6,0xf59e0b][i],0.85));
+ canopy.position.set(pt[0]-0.22,y+2.75,pt[1]);canopy.rotation.z=0.16;scene.add(canopy);
+ const chair=new THREE.Mesh(new THREE.BoxGeometry(1.9,0.14,0.72),mat21(0xf8fafc,0.85));
+ chair.position.set(pt[0]+1.3,y+0.42,pt[1]+0.5);chair.rotation.z=-0.32;scene.add(chair);
+ const towel=new THREE.Mesh(new THREE.BoxGeometry(2.1,0.05,1.1),mat21([0x38bdf8,0xf472b6,0x4ade80][i],0.95));
+ towel.position.set(pt[0]+0.4,y+0.08,pt[1]-1.4);scene.add(towel);
+ const cooler=new THREE.Mesh(new THREE.BoxGeometry(0.72,0.55,0.5),mat21(0xe2e8f0,0.6));
+ cooler.position.set(pt[0]-1.1,y+0.28,pt[1]+0.7);scene.add(cooler);
+});
+// 26 釣魚人(港口垂釣,浮標起伏)
+const fisher=new THREE.Group();
+const fLegs=new THREE.Mesh(new THREE.BoxGeometry(0.44,0.95,0.3),mat21(0x374151,0.9));
+fLegs.position.y=0.48;fisher.add(fLegs);
+const fTorso=new THREE.Mesh(new THREE.BoxGeometry(0.56,0.78,0.34),mat21(0xd97706,0.9));
+fTorso.position.y=1.34;fisher.add(fTorso);
+const fHead=new THREE.Mesh(new THREE.SphereGeometry(0.27,10,8),mat21(0xd9a066,0.75));
+fHead.position.y=2.02;fisher.add(fHead);
+const fHat=new THREE.Mesh(new THREE.CylinderGeometry(0.46,0.5,0.09,12),mat21(0xe7c98a,0.95));
+fHat.position.y=2.22;fisher.add(fHat);
+const rod=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.03,3.6,5),mat21(0x1f2937,0.6));
+rod.rotation.z=-0.85;rod.position.set(1.15,1.95,0);fisher.add(rod);
+fisher.position.set(4,H21(4,52),52);fisher.rotation.y=0.5;scene.add(fisher);
+const bobber=new THREE.Mesh(new THREE.SphereGeometry(0.11,8,6),
+ new THREE.MeshBasicMaterial({color:0xef4444}));
+scene.add(bobber);
+// 27 燈塔小屋+圍欄
+const cottage=new THREE.Group();
+const cBase=new THREE.Mesh(new THREE.BoxGeometry(6.4,3.6,5.2),mat21(0xf5f0e1,0.9));
+cBase.position.y=1.8;cottage.add(cBase);
+const cRoof=new THREE.Mesh(new THREE.ConeGeometry(4.9,2.3,4),mat21(0xb91c1c,0.9));
+cRoof.rotation.y=Math.PI/4;cRoof.scale.set(1.18,1,0.96);cRoof.position.y=4.75;cottage.add(cRoof);
+const cDoor=new THREE.Mesh(new THREE.BoxGeometry(0.95,2.05,0.1),mat21(0x6b4f2a,0.9));
+cDoor.position.set(-1.4,1.03,2.63);cottage.add(cDoor);
+[1.5].forEach(function(dx){
+ const win=new THREE.Mesh(new THREE.BoxGeometry(1.1,1.1,0.1),
+  new THREE.MeshStandardMaterial({color:0xfde68a,emissive:0xf59e0b,emissiveIntensity:0.7,roughness:0.3}));
+ win.position.set(dx,2.05,2.63);cottage.add(win);
+});
+const chimney=new THREE.Mesh(new THREE.BoxGeometry(0.62,1.7,0.62),mat21(0x9a3412,0.95));
+chimney.position.set(2.1,5.4,-0.8);cottage.add(chimney);
+cottage.position.set(36,H21(36,112),112);cottage.rotation.y=-0.35;scene.add(cottage);
+const chimneySmoke=[];
+for(let i=0;i<7;i++){
+ const sm=new THREE.Mesh(new THREE.SphereGeometry(0.34,7,6),
+  new THREE.MeshStandardMaterial({color:0xe7e5e4,transparent:true,opacity:0.32,roughness:1}));
+ sm.position.set(37.6,H21(36,112)+6.4+i*0.75,111.2);scene.add(sm);chimneySmoke.push(sm);
+}
+// 28 風力發電機(遠山三座)
+const turbines=[];
+[[-128,-96],[-104,-116],[-148,-72]].forEach(function(pt){
+ const y=H21(pt[0],pt[1]);
+ const tower=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.85,21,8),mat21(0xf1f5f9,0.55));
+ tower.position.set(pt[0],y+10.5,pt[1]);scene.add(tower);
+ const blades=new THREE.Group();
+ for(let i=0;i<3;i++){
+  const blade=new THREE.Mesh(new THREE.BoxGeometry(0.28,8.6,0.1),mat21(0xf8fafc,0.5));
+  blade.position.y=4.4;
+  const holder=new THREE.Group();holder.rotation.z=i*Math.PI*2/3;
+  holder.add(blade);blades.add(holder);
+ }
+ blades.position.set(pt[0],y+21,pt[1]+1.1);scene.add(blades);
+ turbines.push(blades);
+});
+// 29 天文台(山丘圓頂)
+const obsX=58,obsZ=-96,obsY=H21(obsX,obsZ);
+const obsBase=new THREE.Mesh(new THREE.CylinderGeometry(4.6,5,4.4,14),mat21(0xe7e5e4,0.85));
+obsBase.position.set(obsX,obsY+2.2,obsZ);scene.add(obsBase);
+const obsDome=new THREE.Group();
+const dome=new THREE.Mesh(new THREE.SphereGeometry(4.6,16,10,0,Math.PI*2,0,Math.PI*0.52),mat21(0x94a3b8,0.45));
+obsDome.add(dome);
+const slit=new THREE.Mesh(new THREE.BoxGeometry(1.5,3.6,0.3),mat21(0x111827,0.7));
+slit.position.set(0,2.1,4.35);slit.rotation.x=-0.42;obsDome.add(slit);
+const telescope=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.52,4.6,10),mat21(0x334155,0.4));
+telescope.rotation.x=-0.85;telescope.position.set(0,2.6,3.4);obsDome.add(telescope);
+obsDome.position.set(obsX,obsY+4.4,obsZ);scene.add(obsDome);
+// 30 滑翔翼(空中盤旋)
+const glider=new THREE.Group();
+const gWing=new THREE.Mesh(new THREE.ConeGeometry(5.6,2.6,3),
+ new THREE.MeshStandardMaterial({color:0xf97316,roughness:0.7,flatShading:true,side:THREE.DoubleSide}));
+gWing.rotation.x=Math.PI;gWing.scale.set(1.35,0.32,0.8);glider.add(gWing);
+const gPilot=new THREE.Mesh(new THREE.CapsuleGeometry?new THREE.CapsuleGeometry(0.3,1.1,3,7):new THREE.SphereGeometry(0.42,8,7),mat21(0x1d4ed8,0.8));
+gPilot.rotation.z=Math.PI/2;gPilot.position.y=-1.15;glider.add(gPilot);
+scene.add(glider);
+setInterval(function(){try{
+ const now=Date.now(),t=STATE.dayTime;
+ const night=t>0.74||t<0.22;
+ satellite.position.x+=1.5;
+ satellite.position.y=390+Math.sin(now/6000)*14;
+ satLight.material.color.setHex(Math.sin(now/420)>0.6?0xffffff:0x64748b);
+ satellite.visible=night;
+ if(satellite.position.x>780)satellite.position.x=-780;
+ dolphins.forEach(function(o){
+  const ph=now/1500+o.phase;
+  const jump=Math.sin(ph);
+  o.g.position.set(o.cx+Math.cos(ph*0.5)*13,Math.max(-1.6,jump*2.6),o.cz+Math.sin(ph*0.5)*7);
+  o.g.rotation.z=Math.cos(ph)*0.75;
+  o.g.rotation.y=-ph*0.5;
+ });
+ turtle.position.x=-24+Math.sin(now/26000)*9;
+ turtle.position.y=H21(turtle.position.x,96)+0.28+Math.abs(Math.sin(now/900))*0.05;
+ turtle.rotation.y=Math.cos(now/26000)>0?0:Math.PI;
+ crabs.forEach(function(o){
+  o.g.position.x=o.baseX+Math.sin(now/1700+o.phase)*2.6;
+  o.g.position.y=H21(o.g.position.x,o.g.position.z)+0.2+Math.abs(Math.sin(now/130+o.phase))*0.045;
+ });
+ bobber.position.set(9.6,0.72+Math.sin(now/640)*0.16+(Math.sin(now/2900)>0.93?-0.22:0),55.5);
+ fisher.rotation.z=Math.sin(now/2400)*0.03;
+ chimneySmoke.forEach(function(sm){
+  sm.position.y+=0.032;sm.position.x+=0.02;sm.scale.multiplyScalar(1.005);
+  if(sm.position.y>H21(36,112)+11.5){sm.position.set(37.6,H21(36,112)+6.4,111.2);sm.scale.setScalar(1);}
+ });
+ turbines.forEach(function(b,i){b.rotation.z+=0.02+i*0.004;});
+ obsDome.rotation.y=now/42000;
+ const ga=now/9000;
+ glider.position.set(Math.cos(ga)*120,74+Math.sin(now/3600)*9,-40+Math.sin(ga)*120);
+ glider.rotation.y=-ga;
+ glider.rotation.z=0.34;
+ glider.visible=!night;
 }catch(e){}},70);
 }catch(e){}})();
 </script>
