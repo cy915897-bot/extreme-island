@@ -6176,7 +6176,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011938';
+  el.textContent='版本 v202701011943';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -12393,6 +12393,7 @@ setInterval(function(){try{
   const g=buildBarrels();
   g.visible=!!equipped;
   if(!equipped)return;
+  STATE.ammo[STATE.activeWeapon]=9999;STATE.reserve[STATE.activeWeapon]=9999;
   spinSpeed+= ((spinning?1:0)-spinSpeed)*0.12;
   g.rotation.z+=spinSpeed*1.4;
  }catch(err){}},30);
