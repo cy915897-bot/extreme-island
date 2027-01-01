@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011620';
+  el.textContent='版本 v202701011625';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -8458,6 +8458,146 @@ setInterval(function(){try{
  mistLayer.material.opacity+=(((dawn)?0.17:0)-mistLayer.material.opacity)*0.03;
  mistLayer.position.set(camera.position.x,getTerrainHeight(camera.position.x,camera.position.z)+1.5,camera.position.z);
 }catch(e){}},80);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度拉滿包12-14:太陽角度暖光/雨聲漣漪踩水/貨船飛機尾跡/敵槍口火光
+(function(){try{
+function H12(x,z){return getTerrainHeight(x,z);}
+// 遠海貨船
+const ship=new THREE.Group();
+const hull=new THREE.Mesh(new THREE.BoxGeometry(46,7,11),
+ new THREE.MeshStandardMaterial({color:0x334155,roughness:0.7,flatShading:true}));
+hull.position.y=3;ship.add(hull);
+[0xdc2626,0x2563eb,0x16a34a,0xf59e0b].forEach(function(c,i){
+ const box=new THREE.Mesh(new THREE.BoxGeometry(9,4.5,9),
+  new THREE.MeshStandardMaterial({color:c,roughness:0.8,flatShading:true}));
+ box.position.set(-15+i*9.6,8.6,0);ship.add(box);
+});
+const bridge=new THREE.Mesh(new THREE.BoxGeometry(7,11,9),
+ new THREE.MeshStandardMaterial({color:0xf1f5f9,roughness:0.7,flatShading:true}));
+bridge.position.set(18,11,0);ship.add(bridge);
+ship.position.set(-420,0,330);scene.add(ship);
+// 飛機+尾跡
+const plane=new THREE.Group();
+const fus=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,17,9),
+ new THREE.MeshStandardMaterial({color:0xe2e8f0,roughness:0.4,metalness:0.5}));
+fus.rotation.z=Math.PI/2;plane.add(fus);
+const wing=new THREE.Mesh(new THREE.BoxGeometry(3.4,0.22,19),
+ new THREE.MeshStandardMaterial({color:0xcbd5e1,roughness:0.5,metalness:0.5}));
+plane.add(wing);
+const tail=new THREE.Mesh(new THREE.BoxGeometry(2.6,3.4,0.22),
+ new THREE.MeshStandardMaterial({color:0x2563eb,roughness:0.6}));
+tail.position.set(-8,1.6,0);plane.add(tail);
+plane.position.set(-650,215,-320);scene.add(plane);
+const contrails=[];
+for(let i=0;i<26;i++){
+ const c=new THREE.Mesh(new THREE.SphereGeometry(1,7,6),
+  new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0,roughness:1}));
+ c.visible=false;scene.add(c);c.userData={life:0};contrails.push(c);
+}
+let contrailIdx=0,lastContrail=0;
+// 敵人槍口火光
+const enemyFlashes=[];
+for(let i=0;i<10;i++){
+ const f=new THREE.Mesh(new THREE.SphereGeometry(0.3,7,6),
+  new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:0}));
+ f.visible=false;scene.add(f);f.userData={life:0};enemyFlashes.push(f);
+}
+let flashIdx=0;
+// 雨聲
+let actx12=null,rainGain=null;
+window.addEventListener('pointerdown',function(){
+ if(actx12)return;
+ try{
+  actx12=new (window.AudioContext||window.webkitAudioContext)();
+  const len=actx12.sampleRate*2,buf=actx12.createBuffer(1,len,actx12.sampleRate);
+  const d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*0.55;
+  const src=actx12.createBufferSource();src.buffer=buf;src.loop=true;
+  const f=actx12.createBiquadFilter();f.type='highpass';f.frequency.value=1400;
+  rainGain=actx12.createGain();rainGain.gain.value=0;
+  src.connect(f);f.connect(rainGain);rainGain.connect(actx12.destination);src.start();
+ }catch(e){}
+});
+function splashStep(){
+ if(!actx12)return;
+ try{
+  const len=actx12.sampleRate*0.18,buf=actx12.createBuffer(1,len,actx12.sampleRate);
+  const d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.sin(i/len*Math.PI)*0.6;
+  const src=actx12.createBufferSource();src.buffer=buf;
+  const f=actx12.createBiquadFilter();f.type='bandpass';f.frequency.value=900;
+  const g=actx12.createGain();g.gain.value=0.14;
+  src.connect(f);f.connect(g);g.connect(actx12.destination);src.start();
+ }catch(e){}
+}
+function isStorm12(){
+ try{const w=WEATHERS[STATE.weatherIdx];return w&&/雨|雷|暴/.test(w.name||'');}catch(e){return false;}
+}
+let lastPos12=camera.position.clone(),stepAcc12=0;
+const warmSun=new THREE.Color(0xffb36b),noonSun=new THREE.Color(0xfff3e0),moonSun=new THREE.Color(0x93b8e8);
+setInterval(function(){try{
+ const now=Date.now(),t=STATE.dayTime;
+ const night=t>0.74||t<0.22;
+ const golden=(t>0.22&&t<0.34)||(t>0.62&&t<0.74);
+ // 太陽角度+光色(影子方向長度隨時間)
+ const ang=(t-0.25)*Math.PI*2;
+ const sunH=Math.max(14,Math.sin(ang)*135);
+ sunLight.position.set(camera.position.x+Math.cos(ang)*110,sunH,camera.position.z+55);
+ sunLight.color.copy(night?moonSun:(golden?warmSun:noonSun));
+ // 貨船航行
+ ship.position.x+=0.32;
+ ship.position.y=Math.sin(now/1300)*0.5;
+ ship.rotation.z=Math.sin(now/1700)*0.012;
+ if(ship.position.x>520)ship.position.x=-520;
+ // 飛機
+ plane.position.x+=2.6;
+ plane.position.y=215+Math.sin(now/2400)*5;
+ if(plane.position.x>720){plane.position.x=-720;plane.position.z=-420+Math.random()*300;}
+ if(now-lastContrail>210){
+  lastContrail=now;
+  const c=contrails[contrailIdx++%contrails.length];
+  c.position.set(plane.position.x-9,plane.position.y,plane.position.z);
+  c.scale.setScalar(0.8);c.material.opacity=0.5;c.visible=true;c.userData.life=1;
+ }
+ contrails.forEach(function(c){if(!c.visible)return;
+  c.userData.life-=0.016;c.scale.multiplyScalar(1.03);
+  c.material.opacity=Math.max(0,c.userData.life*0.5);
+  if(c.userData.life<=0)c.visible=false;});
+ // 敵人槍口火光(近距離隨機)
+ if(Math.random()<0.3){
+  let near=null,bd=95;
+  enemies.forEach(function(e){
+   const d=e.position.distanceTo(camera.position);
+   if(d<bd){bd=d;near=e;}
+  });
+  if(near){
+   const f=enemyFlashes[flashIdx++%enemyFlashes.length];
+   f.position.set(near.position.x,near.position.y+1.6,near.position.z);
+   f.scale.setScalar(0.8+Math.random()*0.9);
+   f.material.opacity=0.95;f.visible=true;f.userData.life=1;
+  }
+ }
+ enemyFlashes.forEach(function(f){if(!f.visible)return;
+  f.userData.life-=0.4;f.material.opacity=Math.max(0,f.userData.life*0.95);
+  if(f.userData.life<=0)f.visible=false;});
+ // 雨聲
+ if(rainGain){
+  const target=isStorm12()?0.055:0;
+  rainGain.gain.value+=(target-rainGain.gain.value)*0.08;
+ }
+ // 踩水聲
+ const sp=Math.hypot(camera.position.x-lastPos12.x,camera.position.z-lastPos12.z);
+ lastPos12.copy(camera.position);
+ stepAcc12+=sp;
+ const gy=H12(camera.position.x,camera.position.z);
+ if(stepAcc12>2.2){
+  stepAcc12=0;
+  if(gy<1.6)splashStep();
+ }
+}catch(e){}},90);
 }catch(e){}})();
 </script>
 </body>
