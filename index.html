@@ -323,11 +323,11 @@
     ];
 
     const WEATHERS = [
-      { name: '晴朗', fogDensity: 0.0042, tempMod: 2 },
-      { name: '陰天', fogDensity: 0.0065, tempMod: -1 },
-      { name: '降雨', fogDensity: 0.0095, tempMod: -3 },
-      { name: '暴風雨', fogDensity: 0.013, tempMod: -6 },
-      { name: '濃霧', fogDensity: 0.018, tempMod: -2 }
+      { name: '晴朗', fogDensity: 0.0012, tempMod: 2 },
+      { name: '陰天', fogDensity: 0.0018, tempMod: -1 },
+      { name: '降雨', fogDensity: 0.0028, tempMod: -3 },
+      { name: '暴風雨', fogDensity: 0.004, tempMod: -6 },
+      { name: '濃霧', fogDensity: 0.0055, tempMod: -2 }
     ];
 
     const WEAPON_SPECS = [
@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011651';
+  el.textContent='版本 v202701011701';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -6520,7 +6520,7 @@ setInterval(function(){try{
   g.position.y=getTerrainHeight(g.position.x,g.position.z);
   g.rotation.y=Math.atan2(dx,dz);
   g.position.y+=Math.abs(Math.sin(Date.now()/140+u.phase))*0.08;
-  if(d<2.4&&Date.now()>u.biteCd){u.biteCd=Date.now()+1600;
+  if(d<2.4&&Math.abs((camera.position.y-1.6)-(g.position.y+0.9))<2.0&&Date.now()>u.biteCd){u.biteCd=Date.now()+1600;
    if(STATE.player.shield>0)STATE.player.shield=Math.max(0,STATE.player.shield-8);else STATE.player.hp=Math.max(1,STATE.player.hp-6);
    if(typeof showToast==='function')showToast('🐺 被狼咬了！','text-rose-300');}
  });
@@ -7208,10 +7208,11 @@ setInterval(function(){try{
    puffDust(camera.position.x,getTerrainHeight(camera.position.x,camera.position.z),camera.position.z);
    footstepSound();}
  }
- const breathe=Math.sin(now/900)*0.006;
- weaponGroup.position.x=wgBase.x+(moving?Math.sin(bobPhase)*0.016:0);
- weaponGroup.position.y=wgBase.y+(moving?Math.abs(Math.cos(bobPhase))*0.02:0)+breathe-landDip;
- weaponGroup.rotation.z=moving?Math.sin(bobPhase)*0.012:0;
+ const adsBob=(typeof STATE!=='undefined'&&STATE.isADS)||(document.getElementById('thermal-scope')&&document.getElementById('thermal-scope').classList.contains('active'));
+ const breathe=adsBob?0:Math.sin(now/900)*0.006;
+ weaponGroup.position.x=wgBase.x+(!adsBob&&moving?Math.sin(bobPhase)*0.016:0);
+ weaponGroup.position.y=wgBase.y+(!adsBob&&moving?Math.abs(Math.cos(bobPhase))*0.02:0)+breathe-(adsBob?0:landDip);
+ weaponGroup.rotation.z=!adsBob&&moving?Math.sin(bobPhase)*0.012:0;
  dust.forEach(function(d){if(!d.visible)return;
   d.userData.life-=0.06;d.position.y+=0.012;d.scale.multiplyScalar(1.03);
   d.material.opacity=Math.max(0,d.userData.life*0.4);
@@ -7393,6 +7394,8 @@ let lastPos2=camera.position.clone(),baseFov=camera.fov;
 setInterval(function(){try{
  const sp=Math.hypot(camera.position.x-lastPos2.x,camera.position.z-lastPos2.z)/0.12;
  lastPos2.copy(camera.position);
+ const adsNow=(typeof STATE!=='undefined'&&STATE.isADS)||(document.getElementById('thermal-scope')&&document.getElementById('thermal-scope').classList.contains('active'));
+ if(adsNow)return; // 瞄準中不拉FOV,鏡頭不抽搐
  const target=(sp>9&&sp<45)?baseFov+9:baseFov;
  if(Math.abs(camera.fov-target)>0.15){camera.fov+=(target-camera.fov)*0.18;camera.updateProjectionMatrix();}
 }catch(e){}},120);
@@ -8694,7 +8697,7 @@ setInterval(function(){try{
    showToast(callouts[Math.floor(Math.random()*callouts.length)],'text-sky-200');
  }
  // 武器閒置檢視(20秒沒動作自動轉槍看)
- if(STATE.mode==='combat'&&now-lastFire15>20000){
+ if(STATE.mode==='combat'&&now-lastFire15>20000&&!STATE.isADS&&!(document.getElementById('thermal-scope')&&document.getElementById('thermal-scope').classList.contains('active')) ){
   inspecting=true;
   weaponGroup.rotation.y=Math.sin(now/1400)*0.55;
   weaponGroup.rotation.x=Math.sin(now/2100)*0.14;
@@ -9828,5 +9831,446 @@ setInterval(function(){try{
 }catch(e){}})();
 </script>
 
+
+<script>
+// 真實度拉滿包52-61:野鴨尾波/啄木鳥木屑/章魚潮池/潮池小魚跳/花粉金塵/野馬奔跑/水獺滑溪/日晷影轉/磷光浪岸/沉船氣泡
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof getTerrainHeight!=='function')return;
+function H(x,z){return getTerrainHeight(x,z);}
+function mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r===undefined?0.9:r,flatShading:true});}
+function nightF(t){
+ if(t>0.72&&t<0.82)return (t-0.72)/0.1;
+ if(t>=0.82||t<0.18)return 1;
+ if(t>=0.18&&t<0.28)return 1-(t-0.18)/0.1;
+ return 0;
+}
+// 52 野鴨(池塘繞游,身後 V 形尾波擴散)
+const ducks52=[];
+(function(){
+ const pond=new THREE.Mesh(new THREE.CylinderGeometry(7,7.6,0.3,16),
+  new THREE.MeshStandardMaterial({color:0x0ea5e9,roughness:0.15,metalness:0.15,transparent:true,opacity:0.8}));
+ pond.position.set(-52,H(-52,-38)+0.15,-38);scene.add(pond);
+ for(let i=0;i<4;i++){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.SphereGeometry(0.34,9,7),mat(i?0x92400e:0x78716c,0.9));
+  body.scale.set(1.5,0.85,0.9);body.position.y=0.22;g.add(body);
+  const head=new THREE.Mesh(new THREE.SphereGeometry(0.2,8,6),mat(i?0x166534:0xa16207,0.85));
+  head.position.set(0.48,0.52,0);g.add(head);
+  const bill=new THREE.Mesh(new THREE.ConeGeometry(0.1,0.34,6),mat(0xf59e0b,0.7));
+  bill.rotation.z=-Math.PI/2;bill.position.set(0.74,0.48,0);bill.scale.z=0.55;g.add(bill);
+  const wakeMat=new THREE.MeshBasicMaterial({color:0xe0f2fe,transparent:true,opacity:0.4,depthWrite:false});
+  [-1,1].forEach(function(sd){
+   const wake=new THREE.Mesh(new THREE.PlaneGeometry(2.4,0.16),wakeMat);
+   wake.rotation.x=-Math.PI/2;wake.rotation.z=sd*0.42;
+   wake.position.set(-1.25,0.03,sd*0.52);g.add(wake);
+  });
+  scene.add(g);
+  ducks52.push({g:g,ph:i*1.7,r:2.6+i*0.9,wakeMat:wakeMat});
+ }
+})();
+// 53 啄木鳥(攀樹幹快速點頭啄擊,木屑掉落)
+const pecker53=(function(){
+ const tx=24,tz=-24,ty=H(tx,tz);
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.6,7,8),mat(0x6b4a2f,1));
+ trunk.position.set(tx,ty+3.5,tz);scene.add(trunk);
+ const canopy=new THREE.Mesh(new THREE.SphereGeometry(2.4,9,7),mat(0x166534,1));
+ canopy.position.set(tx,ty+7.6,tz);canopy.scale.y=0.8;scene.add(canopy);
+ const g=new THREE.Group();g.position.set(tx+0.55,ty+4.4,tz);
+ const body=new THREE.Mesh(new THREE.SphereGeometry(0.24,8,6),mat(0x1c1917,0.9));
+ body.scale.set(0.8,1.5,0.8);g.add(body);
+ const belly=new THREE.Mesh(new THREE.SphereGeometry(0.18,8,6),mat(0xf5f5f4,0.9));
+ belly.scale.set(0.7,1.3,0.7);belly.position.set(0.1,-0.05,0);g.add(belly);
+ const head=new THREE.Group();head.position.set(0,0.42,0);
+ const skull=new THREE.Mesh(new THREE.SphereGeometry(0.17,8,6),mat(0x1c1917,0.9));head.add(skull);
+ const crest=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.3,5),mat(0xdc2626,0.85));
+ crest.position.set(-0.05,0.2,0);crest.rotation.z=0.5;head.add(crest);
+ const beak=new THREE.Mesh(new THREE.ConeGeometry(0.05,0.34,5),mat(0xd6d3d1,0.6));
+ beak.rotation.z=Math.PI/2+0.5;beak.position.set(-0.2,0.02,0);head.add(beak);
+ g.add(head);
+ const tail=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.55,0.16),mat(0x292524,0.95));
+ tail.position.set(0.12,-0.5,0);tail.rotation.z=0.35;g.add(tail);
+ scene.add(g);
+ const chipMat=new THREE.MeshBasicMaterial({color:0xd6a35c,transparent:true,opacity:0.9});
+ const chips=[];
+ for(let i=0;i<8;i++){
+  const c=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.03,0.05),chipMat);
+  scene.add(c);chips.push(c);
+ }
+ return {g:g,head:head,chips:chips,chipMat:chipMat,tx:tx,tz:tz,ty:ty};
+})();
+// 54 章魚(潮池石縫,觸手波浪擺動,頭部呼吸起伏)
+const octo54=(function(){
+ const cx=58,cz=74,cy=H(cx,cz);
+ const pool=new THREE.Mesh(new THREE.CylinderGeometry(3.4,3.9,0.3,13),
+  new THREE.MeshStandardMaterial({color:0x06b6d4,roughness:0.12,transparent:true,opacity:0.75}));
+ pool.position.set(cx,cy+0.15,cz);scene.add(pool);
+ for(let i=0;i<7;i++){
+  const a=i/7*Math.PI*2;
+  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(0.6,0),mat(0x57534e,1));
+  const rx=cx+Math.cos(a)*3.7,rz=cz+Math.sin(a)*3.7;
+  rock.position.set(rx,H(rx,rz)+0.35,rz);scene.add(rock);
+ }
+ const g=new THREE.Group();g.position.set(cx,cy+0.35,cz);
+ const skin=mat(0xc2410c,0.55);
+ const mantle=new THREE.Mesh(new THREE.SphereGeometry(0.62,11,9),skin);
+ mantle.scale.set(1,1.25,1);mantle.position.y=0.55;g.add(mantle);
+ [-1,1].forEach(function(sd){
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(0.09,7,5),
+   new THREE.MeshBasicMaterial({color:0x1c1917}));
+  eye.position.set(0.45,0.62,sd*0.34);g.add(eye);
+ });
+ const arms=[];
+ for(let i=0;i<8;i++){
+  const piv=new THREE.Group();
+  const a=i/8*Math.PI*2;
+  piv.position.set(Math.cos(a)*0.45,0.12,Math.sin(a)*0.45);
+  piv.rotation.y=-a;
+  const arm=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.13,1.5,6),skin);
+  arm.rotation.z=Math.PI/2-0.25;arm.position.x=0.72;piv.add(arm);
+  g.add(piv);arms.push({piv:piv,ph:i*0.8});
+ }
+ scene.add(g);
+ return {g:g,mantle:mantle,arms:arms};
+})();
+// 55 潮池小魚(躍出水面畫弧,落水濺起水花環)
+const fish55=[];
+(function(){
+ const cx=58,cz=74,cy=H(cx,cz);
+ const splashMat=new THREE.MeshBasicMaterial({color:0xe0f2fe,transparent:true,opacity:0.6,depthWrite:false});
+ for(let i=0;i<5;i++){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.SphereGeometry(0.2,8,6),mat(0x38bdf8,0.35));
+  body.scale.set(1.9,0.75,0.4);g.add(body);
+  const tailFin=new THREE.Mesh(new THREE.ConeGeometry(0.14,0.3,5),mat(0x0284c7,0.5));
+  tailFin.rotation.z=Math.PI/2;tailFin.scale.z=0.3;tailFin.position.x=-0.48;g.add(tailFin);
+  scene.add(g);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(0.4,0.045,6,14),splashMat);
+  ring.rotation.x=-Math.PI/2;scene.add(ring);
+  fish55.push({g:g,ring:ring,cx:cx+Math.sin(i*2.6)*1.9,cz:cz+Math.cos(i*2.1)*1.9,cy:cy,ph:i*1.31});
+ }
+ fish55.splashMat=splashMat;
+})();
+// 56 花粉金塵(陽光下花叢上方金色微粒緩升漂移)
+const pollen56=(function(){
+ const cx=-8,cz=44,cy=H(cx,cz);
+ for(let i=0;i<14;i++){
+  const fx=cx+Math.sin(i*3.7)*4.5,fz=cz+Math.cos(i*2.9)*4.5;
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.04,0.7,4),mat(0x166534,1));
+  stem.position.set(fx,H(fx,fz)+0.35,fz);scene.add(stem);
+  const bloom=new THREE.Mesh(new THREE.SphereGeometry(0.17,7,5),
+   mat([0xf472b6,0xfacc15,0xa78bfa,0xfb923c][i%4],0.8));
+  bloom.position.set(fx,H(fx,fz)+0.78,fz);scene.add(bloom);
+ }
+ const N=90,pos=new Float32Array(N*3),seed=[];
+ for(let i=0;i<N;i++){
+  seed.push({x:cx+(Math.random()-0.5)*11,z:cz+(Math.random()-0.5)*11,ph:Math.random()});
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const pMat=new THREE.PointsMaterial({color:0xfde68a,size:0.13,transparent:true,opacity:0,depthWrite:false});
+ const pts=new THREE.Points(geo,pMat);scene.add(pts);
+ return {pos:pos,geo:geo,seed:seed,pMat:pMat,cx:cx,cz:cz};
+})();
+// 57 野馬(草原奔跑繞圈,鬃毛尾巴飄揚,蹄下揚塵)
+const horse57=(function(){
+ const g=new THREE.Group();
+ const coat=mat(0x78350f,0.95),dark=mat(0x292524,1);
+ const body=new THREE.Mesh(new THREE.SphereGeometry(0.62,11,8),coat);
+ body.scale.set(1.7,1,0.85);body.position.y=1.35;g.add(body);
+ const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.24,0.38,1.0,7),coat);
+ neck.position.set(1.05,1.85,0);neck.rotation.z=-0.7;g.add(neck);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(0.3,9,7),coat);
+ head.scale.set(1.7,0.85,0.75);head.position.set(1.62,2.28,0);g.add(head);
+ const mane=new THREE.Mesh(new THREE.BoxGeometry(1.05,0.55,0.12),dark);
+ mane.position.set(0.82,2.12,0);mane.rotation.z=-0.7;g.add(mane);
+ const legs=[];
+ [[-0.72,-0.3],[-0.72,0.3],[0.72,-0.3],[0.72,0.3]].forEach(function(l,i){
+  const piv=new THREE.Group();piv.position.set(l[0],1.15,l[1]);
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.06,1.15,6),coat);
+  leg.position.y=-0.57;piv.add(leg);g.add(piv);
+  legs.push({piv:piv,ph:(i===0||i===3)?0:Math.PI});
+ });
+ const tail=new THREE.Group();tail.position.set(-1.05,1.6,0);
+ const tailMesh=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.16,1.15,6),dark);
+ tailMesh.position.set(-0.3,-0.45,0);tailMesh.rotation.z=0.55;tail.add(tailMesh);g.add(tail);
+ scene.add(g);
+ const dustMat=new THREE.MeshBasicMaterial({color:0xd6c7a8,transparent:true,opacity:0.35,depthWrite:false});
+ const dust=[];
+ for(let i=0;i<7;i++){
+  const d=new THREE.Mesh(new THREE.SphereGeometry(0.3,7,5),dustMat);
+  scene.add(d);dust.push(d);
+ }
+ return {g:g,legs:legs,tail:tail,mane:mane,dust:dust,dustMat:dustMat};
+})();
+// 58 水獺(溪邊滑入水中翻滾,抱貝殼仰漂)
+const otter58=(function(){
+ const g=new THREE.Group();
+ const fur=mat(0x5c4033,0.7),cream=mat(0xe7d8c3,0.8);
+ const body=new THREE.Mesh(new THREE.SphereGeometry(0.36,10,8),fur);
+ body.scale.set(1.9,0.8,0.85);g.add(body);
+ const belly=new THREE.Mesh(new THREE.SphereGeometry(0.3,9,7),cream);
+ belly.scale.set(1.6,0.6,0.7);belly.position.set(0.05,-0.14,0);g.add(belly);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(0.24,9,7),fur);
+ head.position.set(0.72,0.12,0);g.add(head);
+ const muzzle=new THREE.Mesh(new THREE.SphereGeometry(0.14,7,5),cream);
+ muzzle.position.set(0.9,0.02,0);g.add(muzzle);
+ const tail=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.13,0.95,6),fur);
+ tail.rotation.z=Math.PI/2+0.25;tail.position.set(-0.95,-0.08,0);g.add(tail);
+ [-1,1].forEach(function(sd){
+  const paw=new THREE.Mesh(new THREE.SphereGeometry(0.11,7,5),fur);
+  paw.position.set(0.35,-0.3,sd*0.22);g.add(paw);
+ });
+ const shell=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,6),mat(0xf9a8d4,0.5));
+ shell.scale.set(1,0.55,1);shell.position.set(0.15,-0.42,0);g.add(shell);
+ scene.add(g);
+ const rippleMat=new THREE.MeshBasicMaterial({color:0xbae6fd,transparent:true,opacity:0.5,depthWrite:false});
+ const ripples=[];
+ for(let i=0;i<3;i++){
+  const r=new THREE.Mesh(new THREE.TorusGeometry(0.7,0.04,6,16),rippleMat);
+  r.rotation.x=-Math.PI/2;scene.add(r);ripples.push(r);
+ }
+ return {g:g,ripples:ripples,rippleMat:rippleMat};
+})();
+// 59 日晷(石盤刻度,晷針影子隨太陽時間轉動)
+const sundial59=(function(){
+ const cx=6,cz=-30,cy=H(cx,cz);
+ const pedestal=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.75,1.0,9),mat(0xa8a29e,1));
+ pedestal.position.set(cx,cy+0.5,cz);scene.add(pedestal);
+ const dial=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,0.12,18),mat(0xe7e5e4,0.7));
+ dial.position.set(cx,cy+1.06,cz);scene.add(dial);
+ for(let i=0;i<12;i++){
+  const a=i/12*Math.PI*2;
+  const tick=new THREE.Mesh(new THREE.BoxGeometry(0.06,0.05,0.3),mat(0x44403c,0.8));
+  tick.position.set(cx+Math.cos(a)*0.88,cy+1.14,cz+Math.sin(a)*0.88);
+  tick.rotation.y=-a;scene.add(tick);
+ }
+ const gnomon=new THREE.Mesh(new THREE.ConeGeometry(0.3,0.85,4),mat(0xb45309,0.45));
+ gnomon.position.set(cx,cy+1.5,cz);gnomon.rotation.y=Math.PI/4;scene.add(gnomon);
+ const shadowMat=new THREE.MeshBasicMaterial({color:0x1c1917,transparent:true,opacity:0.45,depthWrite:false});
+ const shadow=new THREE.Mesh(new THREE.PlaneGeometry(0.95,0.2),shadowMat);
+ shadow.rotation.x=-Math.PI/2;scene.add(shadow);
+ return {shadow:shadow,shadowMat:shadowMat,cx:cx,cz:cz,cy:cy};
+})();
+// 60 磷光浪岸(夜間浪花帶藍色磷光閃爍,隨浪推進退)
+const plankton60=(function(){
+ const glowMat=new THREE.MeshBasicMaterial({color:0x22d3ee,transparent:true,opacity:0,depthWrite:false});
+ const bands=[];
+ for(let i=0;i<4;i++){
+  const band=new THREE.Mesh(new THREE.PlaneGeometry(90,2.2+i*0.9),glowMat);
+  band.rotation.x=-Math.PI/2;
+  band.position.set(-10+i*6,0.3,132+i*7);
+  scene.add(band);bands.push({m:band,ph:i*1.4,z0:132+i*7});
+ }
+ const N=110,pos=new Float32Array(N*3);
+ for(let i=0;i<N;i++){
+  pos[i*3]=-55+Math.random()*110;
+  pos[i*3+1]=0.42;
+  pos[i*3+2]=128+Math.random()*34;
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+ const sparkMat=new THREE.PointsMaterial({color:0x67e8f9,size:0.34,transparent:true,opacity:0,depthWrite:false});
+ const sparks=new THREE.Points(geo,sparkMat);scene.add(sparks);
+ return {bands:bands,glowMat:glowMat,sparkMat:sparkMat};
+})();
+// 61 沉船(半沉船體傾斜,桅杆海藻擺動,氣泡串上升)
+const wreck61=(function(){
+ const cx=-72,cz=96;
+ const g=new THREE.Group();g.position.set(cx,-0.7,cz);g.rotation.set(0.12,0.7,0.28);
+ const hullMat=mat(0x5c4033,1);
+ const hull=new THREE.Mesh(new THREE.CylinderGeometry(2.2,1.1,11,9,1,false,0,Math.PI),hullMat);
+ hull.rotation.z=Math.PI/2;hull.rotation.y=Math.PI;g.add(hull);
+ const deck=new THREE.Mesh(new THREE.BoxGeometry(10.4,0.25,3.6),mat(0x8a6a4a,1));
+ deck.position.y=0.4;g.add(deck);
+ const mast=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.18,8.5,7),hullMat);
+ mast.position.set(0.6,4.4,0);mast.rotation.z=0.16;g.add(mast);
+ const yard=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,4.6,6),hullMat);
+ yard.rotation.x=Math.PI/2;yard.position.set(-0.05,7.4,0);g.add(yard);
+ const sailMat=new THREE.MeshStandardMaterial({color:0xe7e5e4,roughness:1,side:THREE.DoubleSide,transparent:true,opacity:0.85});
+ const sail=new THREE.Mesh(new THREE.PlaneGeometry(3.9,3.2,6,4),sailMat);
+ sail.position.set(-0.05,5.7,0);sail.rotation.y=Math.PI/2;g.add(sail);
+ scene.add(g);
+ const weedMat=mat(0x15803d,0.8);
+ const weeds=[];
+ for(let i=0;i<6;i++){
+  const piv=new THREE.Group();
+  piv.position.set(cx-4+i*1.7,0.15,cz+2.1);
+  const weed=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.1,1.6,5),weedMat);
+  weed.position.y=-0.8;piv.add(weed);scene.add(piv);
+  weeds.push({piv:piv,ph:i*1.1});
+ }
+ const bubbleMat=new THREE.MeshBasicMaterial({color:0xe0f2fe,transparent:true,opacity:0.65,depthWrite:false});
+ const bubbles=[];
+ for(let i=0;i<12;i++){
+  const b=new THREE.Mesh(new THREE.SphereGeometry(0.09+(i%3)*0.05,7,5),bubbleMat);
+  scene.add(b);
+  bubbles.push({m:b,ph:i/12,ox:Math.sin(i*4.3)*2.6,oz:Math.cos(i*3.7)*1.6});
+ }
+ return {g:g,sail:sail,weeds:weeds,bubbles:bubbles,cx:cx,cz:cz};
+})();
+
+setInterval(function(){try{
+ const now=Date.now();
+ const t=(typeof STATE!=='undefined'&&STATE)?STATE.dayTime:0.5;
+ const nf=nightF(t),day=1-nf;
+ // 52 野鴨繞池游,尾波隨速度明暗
+ ducks52.forEach(function(o){
+  const a=now/9000+o.ph;
+  const x=-52+Math.cos(a)*o.r,z=-38+Math.sin(a)*o.r;
+  o.g.position.set(x,H(-52,-38)+0.34+Math.sin(now/700+o.ph)*0.05,z);
+  o.g.rotation.y=-a;
+  o.g.rotation.z=Math.sin(now/600+o.ph)*0.08;
+  o.wakeMat.opacity=day*(0.3+0.18*Math.sin(now/500+o.ph));
+ });
+ // 53 啄木鳥一陣一陣啄,木屑在啄擊時掉落
+ (function(){
+  const burst=(now%4200)<1500;
+  const peck=burst?Math.max(0,Math.sin(now/55)):0;
+  pecker53.head.rotation.z=-peck*0.55;
+  pecker53.g.position.y=pecker53.ty+4.4+Math.sin(now/900)*0.04;
+  pecker53.chips.forEach(function(c,i){
+   const f=((now/800)+i/8)%1;
+   c.visible=burst;
+   c.position.set(pecker53.tx+0.35+Math.sin(i*5.1)*0.25*f,
+    pecker53.ty+4.75-f*2.6,
+    pecker53.tz+Math.cos(i*4.3)*0.3*f);
+   c.rotation.set(now/300+i,now/240+i*2,0);
+  });
+  pecker53.chipMat.opacity=burst?0.9:0;
+ })();
+ // 54 章魚觸手波浪,外套膜呼吸
+ (function(){
+  const breath=1+Math.sin(now/1100)*0.07;
+  octo54.mantle.scale.set(breath,1.25*breath,breath);
+  octo54.g.rotation.y=Math.sin(now/7000)*0.5;
+  octo54.arms.forEach(function(o){
+   o.piv.rotation.z=Math.sin(now/650+o.ph)*0.32;
+   o.piv.rotation.y=Math.sin(now/900+o.ph*1.7)*0.14;
+  });
+ })();
+ // 55 小魚躍弧,落水環擴散
+ fish55.forEach(function(o){
+  const f=((now/2600)+o.ph)%1;
+  const jump=f<0.32?Math.sin(f/0.32*Math.PI):0;
+  o.g.visible=f<0.36;
+  o.g.position.set(o.cx+ (f<0.32?(f/0.32-0.5)*1.6:0.8),o.cy+0.4+jump*1.15,o.cz);
+  o.g.rotation.z=f<0.32?Math.cos(f/0.32*Math.PI)*0.9:0;
+  const rf=f>=0.32&&f<0.62?(f-0.32)/0.3:0;
+  o.ring.visible=rf>0;
+  o.ring.position.set(o.cx+0.8,o.cy+0.42,o.cz);
+  const sc=0.5+rf*2.4;o.ring.scale.set(sc,sc,sc);
+ });
+ fish55.splashMat.opacity=0.55*day+0.2;
+ // 56 花粉僅白天飄
+ (function(){
+  pollen56.pMat.opacity=day*0.85;
+  if(day<0.05)return;
+  const pos=pollen56.pos;
+  pollen56.seed.forEach(function(sd,i){
+   const f=((now/7000)+sd.ph)%1;
+   pos[i*3]=sd.x+Math.sin(now/1600+sd.ph*20)*0.7+f*2.2;
+   pos[i*3+1]=H(sd.x,sd.z)+0.9+f*2.6;
+   pos[i*3+2]=sd.z+Math.cos(now/1900+sd.ph*17)*0.7;
+  });
+  pollen56.geo.attributes.position.needsUpdate=true;
+ })();
+ // 57 野馬繞草原奔跑
+ (function(){
+  const a=now/11000;
+  const x=44+Math.cos(a)*30,z=6+Math.sin(a)*22;
+  const px=44+Math.cos(a-0.02)*30,pz=6+Math.sin(a-0.02)*22;
+  horse57.g.position.set(x,H(x,z)+Math.abs(Math.sin(now/190))*0.22,z);
+  horse57.g.rotation.y=Math.atan2(-(z-pz),x-px);
+  horse57.legs.forEach(function(o){
+   o.piv.rotation.z=Math.sin(now/190+o.ph)*0.75;
+  });
+  horse57.tail.rotation.y=Math.sin(now/420)*0.4;
+  horse57.mane.rotation.x=Math.sin(now/300)*0.14;
+  horse57.dust.forEach(function(d,i){
+   const f=((now/750)+i/7)%1;
+   const bx=x-Math.cos(-horse57.g.rotation.y)*(1+f*3.2);
+   const bz=z-Math.sin(-horse57.g.rotation.y)*(1+f*3.2);
+   d.position.set(bx,H(bx,bz)+0.35+f*0.9,bz);
+   const sc=0.7+f*1.8;d.scale.set(sc,sc*0.7,sc);
+  });
+  horse57.dustMat.opacity=day*0.32;
+ })();
+ // 58 水獺仰漂打轉,漣漪擴散
+ (function(){
+  const a=now/14000;
+  const x=52+Math.cos(a)*3.4,z=-44+Math.sin(a)*3.4;
+  otter58.g.position.set(x,H(52,-44)+0.55+Math.sin(now/800)*0.09,z);
+  otter58.g.rotation.set(Math.PI+Math.sin(now/1100)*0.16,-a,Math.sin(now/950)*0.14);
+  otter58.ripples.forEach(function(r,i){
+   const f=((now/2400)+i/3)%1;
+   r.position.set(x,H(52,-44)+0.42,z);
+   const sc=0.6+f*2.6;r.scale.set(sc,sc,sc);
+  });
+  otter58.rippleMat.opacity=day*0.45;
+ })();
+ // 59 日晷影隨時間掃過盤面,夜間消失
+ (function(){
+  const sunA=(t-0.25)*Math.PI*2;
+  sundial59.shadowMat.opacity=day*0.5;
+  sundial59.shadow.visible=day>0.05;
+  sundial59.shadow.position.set(
+   sundial59.cx+Math.cos(sunA)*0.48,
+   sundial59.cy+1.16,
+   sundial59.cz+Math.sin(sunA)*0.48);
+  sundial59.shadow.rotation.z=-sunA;
+ })();
+ // 60 磷光僅夜間,浪帶推進退
+ plankton60.glowMat.opacity=nf*(0.16+0.07*Math.sin(now/1100));
+ plankton60.sparkMat.opacity=nf*(0.55+0.4*Math.sin(now/460));
+ plankton60.bands.forEach(function(o){
+  o.m.position.z=o.z0+Math.sin(now/2600+o.ph)*3.4;
+ });
+ // 61 沉船隨浪微晃,海藻擺,氣泡上升
+ (function(){
+  wreck61.g.rotation.z=0.28+Math.sin(now/2100)*0.02;
+  wreck61.g.position.y=-0.7+Math.sin(now/1700)*0.12;
+  wreck61.sail.rotation.x=Math.sin(now/900)*0.07;
+  wreck61.weeds.forEach(function(o){
+   o.piv.rotation.x=Math.sin(now/1000+o.ph)*0.3;
+   o.piv.rotation.z=Math.cos(now/1250+o.ph)*0.2;
+  });
+  wreck61.bubbles.forEach(function(o){
+   const f=((now/3400)+o.ph)%1;
+   o.m.position.set(wreck61.cx+o.ox+Math.sin(now/500+o.ph*20)*0.15,
+    -0.9+f*1.7,wreck61.cz+o.oz);
+   o.m.visible=f<0.92;
+  });
+ })();
+}catch(e){}},110);
+}catch(e){}})();
+</script>
+
+
+<script>
+// 修復:狼不穿牆(建築碰撞推擠,門開可進/門關擋住)
+(function(){try{
+ setInterval(function(){try{
+  if(typeof wolves==='undefined'||typeof placedBuildings==='undefined')return;
+  wolves.forEach(function(g){
+   if(!g.visible)return;
+   placedBuildings.forEach(function(b){
+    const def=b.userData.def;if(!def)return;
+    if(def.size[1]<1.2||def.id==='stairs'||def.id==='foundation'||def.id==='roof'||(def.id==='door'&&b.userData.open))return;
+    const dx=g.position.x-b.position.x,dz=g.position.z-b.position.z;
+    const hx=def.size[0]/2+0.45,hz=def.size[2]/2+0.45;
+    const cos=Math.cos(-b.rotation.y),sin=Math.sin(-b.rotation.y);
+    let lx=dx*cos-dz*sin,lz=dx*sin+dz*cos;
+    if(Math.abs(lx)<hx&&Math.abs(lz)<hz&&g.position.y<b.position.y+def.size[1]/2&&g.position.y>b.position.y-def.size[1]/2-1){
+     if(hx-Math.abs(lx)<hz-Math.abs(lz))lx=Math.sign(lx||1)*hx;
+     else lz=Math.sign(lz||1)*hz;
+     const cos2=Math.cos(b.rotation.y),sin2=Math.sin(b.rotation.y);
+     g.position.x=b.position.x+lx*cos2-lz*sin2;
+     g.position.z=b.position.z+lx*sin2+lz*cos2;
+    }
+   });
+  });
+ }catch(e){}},90);
+}catch(e){}})();
+</script>
 </body>
 </html>
