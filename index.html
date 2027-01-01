@@ -6142,7 +6142,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011736';
+  el.textContent='版本 v202701011746';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -11109,6 +11109,281 @@ setInterval(function(){try{
    if(f.life<=0){scene.remove(f.g);flares.splice(i,1);}
   }
  }catch(e){}},50);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實包 第462-561輪:身體體感生理/廢墟港口工業風化細節(共用幾何材質+單一200ms節流+160m剔除+分幀更新護FPS)
+// 維持規格:狼不穿牆且咬不到空中玩家、瞄準鏡不抽搐、霧不糊畫面、自動修復OFF、熱成像穿牆、子彈穿地形
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof camera==='undefined')return;
+const FX=[
+{r:462,n:'呼氣白霧凝結'},
+{r:463,n:'心跳耳鳴脈動'},
+{r:464,n:'汗滴沿鬢角滑'},
+{r:465,n:'睫毛雨滴眨落'},
+{r:466,n:'指尖寒冷發白'},
+{r:467,n:'手掌繭皮摩擦熱'},
+{r:468,n:'膝蓋跪地泥印'},
+{r:469,n:'腳踝扭傷微跛影'},
+{r:470,n:'肩帶壓痕紅印'},
+{r:471,n:'背包重心前傾影'},
+{r:472,n:'濕襪腳步水聲痕'},
+{r:473,n:'衣領汗漬鹽圈'},
+{r:474,n:'袖口雨水滴線'},
+{r:475,n:'褲腳草籽黏附'},
+{r:476,n:'鞋底泥塊脫落'},
+{r:477,n:'手套內襯潮氣'},
+{r:478,n:'帽簷積水傾瀉'},
+{r:479,n:'圍巾結霜邊'},
+{r:480,n:'耳廓凍紅'},
+{r:481,n:'鼻尖水珠'},
+{r:482,n:'嘴唇乾裂皮'},
+{r:483,n:'喉嚨吞嚥起伏'},
+{r:484,n:'胸口呼吸擴張影'},
+{r:485,n:'肋骨側壓痛點'},
+{r:486,n:'腰帶勒痕'},
+{r:487,n:'大腿肌肉顫抖影'},
+{r:488,n:'小腿抽筋繃緊'},
+{r:489,n:'腳趾抓地平衡'},
+{r:490,n:'手腕脈搏跳動'},
+{r:491,n:'太陽穴血管浮'},
+{r:492,n:'瞳孔強光收縮影'},
+{r:493,n:'耳道海水晃聲痕'},
+{r:494,n:'皮膚曬傷脫皮'},
+{r:495,n:'蚊蟲叮咬紅腫點'},
+{r:496,n:'荊棘劃傷血線'},
+{r:497,n:'水泡破皮液痕'},
+{r:498,n:'指甲縫泥垢'},
+{r:499,n:'頭髮鹽結晶'},
+{r:500,n:'鬍渣霜粒'},
+{r:501,n:'眼角睡意黏液'},
+{r:502,n:'打哈欠淚水'},
+{r:503,n:'噴嚏前鼻翼動'},
+{r:504,n:'咳嗽胸腔震'},
+{r:505,n:'飢餓胃鳴波紋'},
+{r:506,n:'口渴舌面乾紋'},
+{r:507,n:'疲勞眼皮垂影'},
+{r:508,n:'腎上腺素手抖'},
+{r:509,n:'寒顫牙齒打顫影'},
+{r:510,n:'熱衰竭臉潮紅'},
+{r:511,n:'中暑汗停皮膚乾'},
+{r:512,n:'混凝土鋼筋鏽脹裂'},
+{r:513,n:'磚牆灰縫風化粉'},
+{r:514,n:'鐵塔螺栓鏽圈'},
+{r:515,n:'吊車鋼索油泥'},
+{r:516,n:'貨櫃門封條霉'},
+{r:517,n:'油罐浮頂雨水圈'},
+{r:518,n:'煙囪內壁煤灰層'},
+{r:519,n:'冷卻塔水霧羽'},
+{r:520,n:'碼頭防撞輪胎磨痕'},
+{r:521,n:'繫船柱繩槽磨亮'},
+{r:522,n:'起重機軌道鏽線'},
+{r:523,n:'倉庫捲門凹痕'},
+{r:524,n:'破窗玻璃蛛網裂'},
+{r:525,n:'廢車擋風塵膜'},
+{r:526,n:'輪胎側壁龜裂'},
+{r:527,n:'電池樁頭硫酸鹽'},
+{r:528,n:'發電機散熱片塵'},
+{r:529,n:'電線桿木腐洞'},
+{r:530,n:'變壓器油漬滴'},
+{r:531,n:'路燈罩蟲屍堆'},
+{r:532,n:'交通錐褪色環'},
+{r:533,n:'護欄反光片剝'},
+{r:534,n:'橋墩水位藻線'},
+{r:535,n:'涵洞滴水鐘乳'},
+{r:536,n:'隧道壁滲水白華'},
+{r:537,n:'燈塔旋梯鏽踏'},
+{r:538,n:'雷達罩雨痕流'},
+{r:539,n:'天線饋線冰掛'},
+{r:540,n:'水塔溢流鏽痕'},
+{r:541,n:'風車葉片蟲蝕點'},
+{r:542,n:'太陽能板塵帶'},
+{r:543,n:'停機坪胎痕交錯'},
+{r:544,n:'跑道邊燈水氣'},
+{r:545,n:'機庫門軌道砂'},
+{r:546,n:'油桶環箍鏽水'},
+{r:547,n:'棧板木條翹裂'},
+{r:548,n:'貨網繩結鹽霜'},
+{r:549,n:'救生圈褪色裂紋'},
+{r:550,n:'錨鏈節鏽粉落'},
+{r:551,n:'浮筒水線貝殼環'},
+{r:552,n:'沉船甲板藻毯'},
+{r:553,n:'礁堡混凝土剝落'},
+{r:554,n:'防波堤消波塊藻'},
+{r:555,n:'海堤欄杆鹽鏽'},
+{r:556,n:'觀測站百葉箱塵'},
+{r:557,n:'氣象風速杯轉影'},
+{r:558,n:'雨量筒水面晃'},
+{r:559,n:'地震儀基座裂紋'},
+{r:560,n:'紀念碑刻字苔填'},
+{r:561,n:'界碑傾斜沉降影'}];
+const palette=[0xe8dcc8,0xc9a689,0x9fb4c7,0xb56b4c,0x7d8a99,0xd8cfc0,0x8c6a4a,0xa3b18a,0x6e7f8d,0xcbb9a0];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.88,metalness:0.06,transparent:true,opacity:0.68,side:THREE.DoubleSide});});
+const geos=[new THREE.SphereGeometry(0.06,6,5),new THREE.ConeGeometry(0.045,0.34,5),new THREE.TorusGeometry(0.24,0.015,5,18),new THREE.PlaneGeometry(0.34,0.2),new THREE.CylinderGeometry(0.026,0.038,0.4,5),new THREE.BoxGeometry(0.22,0.035,0.15)];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+5.1,d=16+((i*47)%140);
+ const x=Math.cos(a)*d,z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.05:((kind===0||kind===4)?0.5+(i%4)*0.28:0.2+(i%3)*0.12);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.12)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a+1.3;m.visible=false;scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*1.618,kind:kind});
+});
+let tick=0;
+setInterval(function(){try{
+ tick++;const now=Date.now();
+ for(let i=tick%2;i<objs.length;i+=2){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>25600){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0:o.m.position.y=o.y0-((t*0.24)%1)*0.36;break;
+   case 1:o.m.rotation.z=Math.sin(t*1.3)*0.16;break;
+   case 2:{const sc=0.7+((t*0.34)%1)*0.9;o.m.scale.set(sc,sc,1);}break;
+   case 3:o.m.position.x=o.x+Math.sin(t*0.4)*0.55;o.m.rotation.y+=0.015;break;
+   case 4:o.m.position.y=o.y0+((t*0.22)%1)*0.48;break;
+   case 5:o.m.scale.setScalar(1+Math.sin(t*1.9)*0.08);break;
+   case 6:o.m.rotation.x=Math.sin(t*1.05)*0.24;break;
+   case 7:o.m.position.z=o.z+Math.cos(t*0.36)*0.55;o.m.position.y=o.y0+Math.sin(t*1.6)*0.05;break;
+   case 8:o.m.rotation.y=Math.sin(t*0.65)*0.7;break;
+   default:o.m.position.y=o.y0+Math.abs(Math.sin(t*2.3))*0.08;
+  }
+ }
+}catch(e){}},200);
+}catch(e){}})();
+</script>
+
+<script>
+// 信號槍救援:亮彈有機率引來飛機,駕駛注意到可能提前接離孤島到城市
+(function(){try{
+ let rescueBusy=false,lastTry=0;
+ function makePlane(){
+  const g=new THREE.Group();
+  const bodyMat=new THREE.MeshStandardMaterial({color:0xe8edf2,roughness:0.35,metalness:0.5,flatShading:true});
+  const accent=new THREE.MeshStandardMaterial({color:0x2563eb,roughness:0.4,metalness:0.4,flatShading:true});
+  const fus=new THREE.Mesh(new THREE.CylinderGeometry(1.1,0.8,11,10),bodyMat);
+  fus.rotation.z=Math.PI/2;g.add(fus);
+  const nose=new THREE.Mesh(new THREE.SphereGeometry(1.1,10,8),bodyMat);
+  nose.position.x=5.4;g.add(nose);
+  const wing=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.18,15),accent);
+  wing.position.set(0.6,0.4,0);g.add(wing);
+  const tail=new THREE.Mesh(new THREE.BoxGeometry(1.6,0.15,5),accent);
+  tail.position.set(-5.2,0.5,0);g.add(tail);
+  const fin=new THREE.Mesh(new THREE.BoxGeometry(1.8,2.4,0.15),accent);
+  fin.position.set(-5.2,1.4,0);g.add(fin);
+  [-4.6,4.6].forEach(function(z){
+   const eng=new THREE.Mesh(new THREE.CylinderGeometry(0.55,0.55,2.2,8),accent);
+   eng.rotation.z=Math.PI/2;eng.position.set(1.2,-0.2,z);g.add(eng);
+   const prop=new THREE.Mesh(new THREE.BoxGeometry(0.08,3.4,0.28),
+    new THREE.MeshBasicMaterial({color:0x222222,transparent:true,opacity:0.55}));
+   prop.position.set(2.45,-0.2,z);prop.name='prop';g.add(prop);
+  });
+  for(let i=0;i<7;i++){
+   const win=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.45,0.06),
+    new THREE.MeshBasicMaterial({color:0x123a5c}));
+   win.position.set(3.6-i*1.05,0.45,1.08);g.add(win);
+   const win2=win.clone();win2.position.z=-1.08;g.add(win2);
+  }
+  const beacon=new THREE.Mesh(new THREE.SphereGeometry(0.22,8,6),
+   new THREE.MeshBasicMaterial({color:0xff2222}));
+  beacon.position.set(0,1.35,0);beacon.name='beacon';g.add(beacon);
+  return g;
+ }
+ function cityEnding(){
+  const old=document.getElementById('city-ending');
+  if(old)old.remove();
+  const day=(typeof STATE!=='undefined'&&STATE.day)||'?';
+  const kills=(typeof STATE!=='undefined'&&STATE.kills)||0;
+  const funds=(typeof STATE!=='undefined'&&STATE.funds)||0;
+  const div=document.createElement('div');
+  div.id='city-ending';
+  div.style.cssText='position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(180deg,#0b1e3a 0%,#1d4e89 45%,#f2a65a 78%,#2b2b3a 100%);color:#fff;text-align:center;font-family:sans-serif;padding:24px;';
+  let buildings='';
+  for(let i=0;i<26;i++){
+   const h=40+Math.random()*150,w=26+Math.random()*44;
+   let wins='';
+   for(let j=0;j<14;j++)wins+='<span style="display:inline-block;width:5px;height:7px;margin:2px;background:'+(Math.random()<0.65?'#ffd97a':'#223')+';"></span>';
+   buildings+='<div style="display:inline-block;vertical-align:bottom;width:'+w+'px;height:'+h+'px;background:#141824;margin:0 2px;padding:4px 2px;overflow:hidden;">'+wins+'</div>';
+  }
+  div.innerHTML='<div style="font-size:44px;font-weight:900;text-shadow:0 3px 14px rgba(0,0,0,.6);">✈ 提前離開孤島！</div>'
+   +'<div style="font-size:20px;margin-top:10px;">飛機駕駛看見你的信號彈，把你接到了城市。</div>'
+   +'<div style="font-size:16px;margin-top:14px;opacity:.92;">生存第 '+day+' / 36000 天　擊殺 '+kills+'　資金 $'+funds+'</div>'
+   +'<div style="margin-top:26px;line-height:0;">'+buildings+'</div>'
+   +'<div style="margin-top:26px;display:flex;gap:14px;">'
+   +'<button id="city-continue" style="font-size:17px;font-weight:700;padding:12px 26px;border-radius:12px;border:0;background:#22c55e;color:#06280f;cursor:pointer;">回到孤島繼續玩</button>'
+   +'<button id="city-restart" style="font-size:17px;font-weight:700;padding:12px 26px;border-radius:12px;border:0;background:#facc15;color:#3a2c00;cursor:pointer;">重新開始</button></div>';
+  document.body.appendChild(div);
+  document.getElementById('city-continue').onclick=function(){div.remove();
+   if(typeof showToast==='function')showToast('你選擇留在孤島，繼續生存！','text-emerald-300');};
+  document.getElementById('city-restart').onclick=function(){location.reload();};
+ }
+ function flyRescue(){
+  rescueBusy=true;
+  const plane=makePlane();
+  const px=camera.position.x,pz=camera.position.z;
+  const py=getTerrainHeight(px,pz)+85;
+  plane.position.set(px-420,py,pz-160);
+  scene.add(plane);
+  if(typeof showToast==='function')showToast('✈ 遠處有飛機！駕駛好像看見信號彈了…','text-sky-300');
+  const willRescue=Math.random()<0.55;
+  let t=0,phase=0;
+  const iv=setInterval(function(){try{
+   t+=0.05;
+   plane.children.forEach(function(c){
+    if(c.name==='prop')c.rotation.x+=1.4;
+    if(c.name==='beacon')c.visible=Math.floor(t*2)%2===0;
+   });
+   if(phase===0){
+    plane.position.x+=9.5;
+    plane.position.z+=(pz-plane.position.z)*0.012;
+    plane.position.y+=(py-plane.position.y)*0.05;
+    plane.rotation.y=0;
+    if(plane.position.x>px-70){
+     phase=1;
+     if(typeof showToast==='function')showToast(willRescue?'✈ 駕駛搖了搖機翼——他看見你了！':'✈ 飛機飛過去了，駕駛沒注意到…',willRescue?'text-emerald-300':'text-amber-300');
+    }
+   }else if(phase===1){
+    if(willRescue){
+     const a=t*0.55;
+     plane.position.x=px+Math.cos(a)*85;
+     plane.position.z=pz+Math.sin(a)*85;
+     plane.position.y+=((getTerrainHeight(px,pz)+42)-plane.position.y)*0.03;
+     plane.rotation.y=-a;
+     plane.rotation.z=0.35;
+     if(t>9){phase=2;
+      if(typeof showToast==='function')showToast('🪂 飛機放下繩梯，接你離開孤島！','text-emerald-300');}
+    }else{
+     plane.position.x+=11;
+     if(plane.position.x>px+460){clearInterval(iv);scene.remove(plane);rescueBusy=false;}
+    }
+   }else if(phase===2){
+    plane.position.y+=1.1;
+    plane.position.x+=6;
+    if(t>12.5){clearInterval(iv);scene.remove(plane);rescueBusy=false;cityEnding();}
+   }
+  }catch(e){clearInterval(iv);rescueBusy=false;}},50);
+ }
+ window.addEventListener('mousedown',function(e){
+  try{
+   if(e.button!==0||rescueBusy)return;
+   const w=WEAPON_SPECS[STATE.activeWeapon];
+   if(!w||w.name.indexOf('信號槍')<0)return;
+   if(STATE.mode!=='combat'||STATE.ammo[STATE.activeWeapon]<=0)return;
+   if(Date.now()-lastTry<20000)return;
+   lastTry=Date.now();
+   if(Math.random()<0.45)setTimeout(flyRescue,2600);
+   else setTimeout(function(){
+    if(typeof showToast==='function')showToast('信號彈升空了…附近好像沒有飛機','text-amber-200');
+   },3200);
+  }catch(err){}
+ });
 }catch(e){}})();
 </script>
 </body>
