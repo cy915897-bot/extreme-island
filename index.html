@@ -6176,7 +6176,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011847';
+  el.textContent='版本 v202701011852';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -12100,6 +12100,76 @@ setInterval(function(){try{
    }
   }catch(err){}
  },true);
+}catch(e){}})();
+</script>
+
+<script>
+// 自由度大禮包:飛行/雙段跳/潛水/傳送/無限資源/天氣時間控制
+(function(){try{
+ let fly=false,flyY=0,jumps=0,infRes=false;
+ const keys={};
+ window.addEventListener('keydown',function(e){keys[e.code]=true;});
+ window.addEventListener('keyup',function(e){keys[e.code]=false;});
+ function toast(m){if(typeof showToast==='function')showToast(m,'text-cyan-300');}
+ window.addEventListener('keydown',function(e){
+  try{
+   if(e.code==='AltLeft'||e.code==='AltRight'){
+    e.preventDefault();
+    fly=!fly;flyY=camera.position.y;
+    toast(fly?'🕊 飛行開啟：Space上升 Shift下降 WASD移動':'🕊 飛行關閉');
+   }
+   if(e.code==='Space'&&!fly){
+    jumps++;
+    if(jumps===2){
+     camera.position.y+=3.2;
+     toast('🦘 雙段跳！');
+    }
+    setTimeout(function(){jumps=0;},900);
+   }
+   if(e.code==='Digit6'){camera.position.set(0,getTerrainHeight(0,32)+2,32);toast('📍 傳送：營地');}
+   if(e.code==='Digit7'){camera.position.set(26,getTerrainHeight(26,118)+2,118);toast('📍 傳送：港口燈塔');}
+   if(e.code==='Digit8'){if(typeof window.__goCity==='function')window.__goCity();toast('📍 傳送：城市');}
+   if(e.code==='Digit9'){camera.position.set(0,getTerrainHeight(0,-205)+3,-205);toast('📍 傳送：雪山');}
+   if(e.code==='Digit0'){
+    infRes=!infRes;
+    toast(infRes?'♾ 無限資源開啟':'♾ 無限資源關閉');
+   }
+   if(e.code==='KeyI'){
+    try{STATE.dayTime=((STATE.dayTime||0)+0.25)%1;}catch(err){}
+    toast('🕐 時間快轉');
+   }
+   if(e.code==='KeyO'){
+    try{
+     if(typeof WEATHERS!=='undefined'&&WEATHERS.length){
+      STATE.weatherIndex=((STATE.weatherIndex||0)+1)%WEATHERS.length;
+      toast('🌦 天氣切換：'+(WEATHERS[STATE.weatherIndex].name||''));
+     }
+    }catch(err){}
+   }
+  }catch(err){}
+ },true);
+ setInterval(function(){try{
+  if(STATE.mode!=='combat')return;
+  if(fly){
+   if(keys['Space'])flyY+=0.9;
+   if(keys['ShiftLeft']||keys['ShiftRight'])flyY-=0.9;
+   const gy=getTerrainHeight(camera.position.x,camera.position.z)+1.7;
+   if(flyY<gy)flyY=gy;
+   camera.position.y=flyY;
+  }
+  if(infRes&&STATE.resources){
+   STATE.resources.wood=9999;STATE.resources.stone=9999;
+   STATE.resources.metal=9999;STATE.resources.elec=9999;
+   try{updateResourceHUD();}catch(err){}
+  }
+  // 潛水:在水裡 Ctrl 下沉 Space 上浮
+  const gy2=getTerrainHeight(camera.position.x,camera.position.z);
+  if(gy2<0.5&&camera.position.y<3){
+   if(keys['ControlLeft'])camera.position.y=Math.max(gy2+0.6,camera.position.y-0.25);
+   if(keys['Space'])camera.position.y=Math.min(2.6,camera.position.y+0.25);
+  }
+ }catch(err){}},60);
+ setTimeout(function(){toast('🕊 自由度：Alt飛行 雙段跳 6營地7港口8城市9雪山 0無限資源 I時間 O天氣');},6000);
 }catch(e){}})();
 </script>
 </body>
