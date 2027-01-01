@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011500';
+  el.textContent='版本 v202701011505';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -6550,6 +6550,89 @@ window.addEventListener('keydown',function(e){try{
   else{STATE.reserve=STATE.reserve.map(function(x){return x+20;});showToast('🎣 釣到彈藥箱！備彈+20','text-yellow-300');}
  },2800);
 }catch(err){}});
+}catch(e){}})();
+</script>
+
+<script>
+// 採礦 + 十字鎬:K鍵揮鎬,挖礦石得建造資源
+(function(){try{
+const ORE=[
+ {name:'石礦',color:0x9ca3af,give:function(){STATE.resources.stone+=3;return '石頭+3';}},
+ {name:'鐵礦',color:0xd97706,give:function(){STATE.resources.stone+=1;STATE.resources.metal+=2;return '石頭+1 金屬+2';}},
+ {name:'金礦',color:0xfacc15,give:function(){STATE.resources.metal+=3;STATE.resources.elec=(STATE.resources.elec||0)+1;return '金屬+3 電子+1';}},
+ {name:'水晶礦',color:0x67e8f9,give:function(){STATE.resources.elec=(STATE.resources.elec||0)+3;STATE.resources.stone+=1;return '電子+3 石頭+1';}}
+];
+const rocks=[];
+const rockMat=new THREE.MeshStandardMaterial({color:0x6b7280,roughness:0.95,flatShading:true});
+for(let i=0;i<22;i++){
+ const ore=ORE[i%4];
+ const g=new THREE.Group();
+ const base=new THREE.Mesh(new THREE.DodecahedronGeometry(1.15,0),rockMat);
+ base.position.y=0.7;base.scale.y=0.85;g.add(base);
+ const cm=new THREE.MeshStandardMaterial({color:ore.color,roughness:0.3,metalness:0.4,emissive:ore.color,emissiveIntensity:0.25,flatShading:true});
+ for(let j=0;j<5;j++){
+  const c=new THREE.Mesh(new THREE.OctahedronGeometry(0.22+Math.random()*0.15,0),cm);
+  const a=Math.random()*6.28;c.position.set(Math.cos(a)*0.75,0.7+Math.random()*0.7,Math.sin(a)*0.75);
+  c.rotation.set(Math.random(),Math.random(),Math.random());g.add(c);
+ }
+ const a=Math.random()*6.28,r=28+Math.random()*190;
+ const x=Math.cos(a)*r,z=Math.sin(a)*r;
+ g.position.set(x,getTerrainHeight(x,z),z);
+ g.rotation.y=Math.random()*6.28;
+ g.userData={ore:ore,hp:3,respawn:0};
+ scene.add(g);rocks.push(g);
+}
+// 十字鎬(第一人稱)
+const pick=new THREE.Group();
+const wood=new THREE.MeshStandardMaterial({color:0x92400e,roughness:0.85});
+const steel=new THREE.MeshStandardMaterial({color:0x9ca3af,roughness:0.35,metalness:0.85});
+const handle=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.03,0.62,8),wood);
+handle.position.y=-0.18;pick.add(handle);
+[-1,1].forEach(function(d){
+ const arm=new THREE.Mesh(new THREE.ConeGeometry(0.045,0.34,6),steel);
+ arm.position.set(d*0.16,0.16,0);arm.rotation.z=d*1.85;pick.add(arm);
+});
+const headBar=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.06,0.06),steel);
+headBar.position.y=0.13;pick.add(headBar);
+pick.position.set(0.34,-0.34,-0.62);
+pick.rotation.set(0.5,0,-0.35);
+pick.visible=false;camera.add(pick);
+let swingUntil=0,pickUntil=0,lastHint=0;
+window.addEventListener('keydown',function(e){try{
+ if(e.code!=='KeyK')return;
+ pick.visible=true;pickUntil=Date.now()+2600;swingUntil=Date.now()+380;
+ let best=null,bd=5;
+ rocks.forEach(function(g){
+  if(!g.visible)return;
+  const d=Math.hypot(camera.position.x-g.position.x,camera.position.z-g.position.z);
+  if(d<bd){bd=d;best=g;}
+ });
+ if(!best){if(typeof showToast==='function')showToast('⛏ 附近沒有礦石，走近發光的礦石再按 K','text-amber-300');return;}
+ const u=best.userData;u.hp--;
+ best.position.y+=0.05;setTimeout(function(){best.position.y-=0.05;},90);
+ if(u.hp>0){showToast('⛏ 敲'+u.ore.name+'…還剩 '+u.hp+' 下','text-amber-200');return;}
+ const got=u.ore.give();
+ if(typeof updateResourceHUD==='function')updateResourceHUD();
+ showToast('⛏ 挖到'+u.ore.name+'！'+got+'（拿去按 G 建造）','text-emerald-300');
+ best.visible=false;u.respawn=Date.now()+60000;u.hp=3;
+}catch(err){}});
+setInterval(function(){try{
+ const now=Date.now();
+ if(pick.visible){
+  if(now>pickUntil)pick.visible=false;
+  else if(now<swingUntil){const t=1-(swingUntil-now)/380;pick.rotation.x=0.5-Math.sin(t*Math.PI)*1.15;}
+  else pick.rotation.x=0.5;
+ }
+ rocks.forEach(function(g){
+  if(!g.visible&&now>g.userData.respawn)g.visible=true;
+ });
+ if(now-lastHint>9000){
+  for(let i=0;i<rocks.length;i++){const g=rocks[i];if(!g.visible)continue;
+   if(Math.hypot(camera.position.x-g.position.x,camera.position.z-g.position.z)<5){
+    lastHint=now;if(typeof showToast==='function')showToast('⛏ '+g.userData.ore.name+'：按 K 用十字鎬挖','text-amber-200');break;}
+  }
+ }
+}catch(e){}},120);
 }catch(e){}})();
 </script>
 </body>
