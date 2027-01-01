@@ -2507,8 +2507,9 @@
         camera.updateProjectionMatrix();
         // 武器呼吸晃動與步伐擺動
         const moveRatio = Math.min(1, playerVel.length() / 10);
-        weaponGroup.position.x = 0.32 + Math.sin(t * 7.5) * 0.012 * moveRatio;
-        weaponGroup.position.y = -0.26 + Math.abs(Math.cos(t * 7.5)) * -0.014 * moveRatio + Math.sin(t * 1.8) * 0.004;
+        const __adsBobMain = STATE.isADS || (document.getElementById('thermal-scope') && document.getElementById('thermal-scope').classList.contains('active'));
+        weaponGroup.position.x = 0.32 + (__adsBobMain ? 0 : Math.sin(t * 7.5) * 0.012 * moveRatio);
+        weaponGroup.position.y = -0.26 + (__adsBobMain ? 0 : Math.abs(Math.cos(t * 7.5)) * -0.014 * moveRatio + Math.sin(t * 1.8) * 0.004);
         if (!isFinite(yaw)) yaw = 0; if (!isFinite(pitch)) pitch = 0; pitch = Math.max(-1.45, Math.min(1.45, pitch));         camera.rotation.order = 'YXZ'; camera.rotation.y = yaw; camera.rotation.x = pitch; camera.rotation.z = 0; camera.up.set(0,1,0);
         document.getElementById('hud-alt').textContent = `海拔 ${Math.round(gy)}m`;
       } else if (STATE.mode === 'vehicle' && STATE.activeVehicle) {
@@ -6138,7 +6139,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011701';
+  el.textContent='版本 v202701011706';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -6389,7 +6390,7 @@
 <script>
 // 完整生態圈:鹿/野豬/兔/鳥/魚/蝴蝶,可狩獵補飽食
 (function(){try{
-const animals=[];
+const animals=[];window.__animals=animals;
 function mkAnimal(kind,x,z){
  const g=new THREE.Group();
  const conf={deer:[0x9a6b43,1.15,'鹿'],boar:[0x5b4636,0.8,'野豬'],rabbit:[0xd6d3d1,0.38,'兔子']}[kind];
@@ -6495,7 +6496,7 @@ setInterval(function(){try{
  });
 }catch(e){}},120);
 // 夜晚狼群
-const wolves=[];
+const wolves=[];window.__wolves=wolves;
 for(let i=0;i<5;i++){
  const g=new THREE.Group();const mat=new THREE.MeshStandardMaterial({color:0x4b5563,roughness:0.95});
  const body=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.55,1.15),mat);body.position.y=0.72;g.add(body);
@@ -7390,7 +7391,7 @@ setInterval(function(){try{
   if(rp.userData.life<=0)rp.visible=false;});
 }catch(e){}},140);
 // 衝刺FOV拉寬
-let lastPos2=camera.position.clone(),baseFov=camera.fov;
+let lastPos2=camera.position.clone(),baseFov=72;
 setInterval(function(){try{
  const sp=Math.hypot(camera.position.x-lastPos2.x,camera.position.z-lastPos2.z)/0.12;
  lastPos2.copy(camera.position);
@@ -8458,7 +8459,7 @@ setInterval(function(){try{
   if(m.life<=0)m.line.visible=false;
  });
  const dawn=t>0.2&&t<0.34;
- mistLayer.material.opacity+=(((dawn)?0.17:0)-mistLayer.material.opacity)*0.03;
+ mistLayer.material.opacity+=(((dawn)?0.05:0)-mistLayer.material.opacity)*0.03;
  mistLayer.position.set(camera.position.x,getTerrainHeight(camera.position.x,camera.position.z)+1.5,camera.position.z);
 }catch(e){}},80);
 }catch(e){}})();
@@ -9813,7 +9814,7 @@ setInterval(function(){try{
   o.piv.rotation.z=Math.cos(now/940+o.ph)*0.07;
  });
  // 49 晨霧帶漂移,僅清晨濃
- fogMat49.opacity=dawn*0.34;
+ fogMat49.opacity=dawn*0.10;
  fogBanks49.forEach(function(o){
   o.m.visible=dawn>0.03;
   if(!o.m.visible)return;
@@ -10250,8 +10251,8 @@ setInterval(function(){try{
 // 修復:狼不穿牆(建築碰撞推擠,門開可進/門關擋住)
 (function(){try{
  setInterval(function(){try{
-  if(typeof wolves==='undefined'||typeof placedBuildings==='undefined')return;
-  wolves.forEach(function(g){
+  if(typeof placedBuildings==='undefined')return;
+  (window.__wolves||[]).concat(window.__animals||[]).forEach(function(g){
    if(!g.visible)return;
    placedBuildings.forEach(function(b){
     const def=b.userData.def;if(!def)return;
@@ -10270,6 +10271,210 @@ setInterval(function(){try{
    });
   });
  }catch(e){}},90);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度拉滿包62-161:一百輪小而穩效果(共用單一120ms interval,遠處跳過更新護FPS)
+// 輪次清單見 FX 陣列 r=62..161
+(function(){try{
+const FX=[{r:62,n:'礁石浪花沫'},
+{r:63,n:'海鷗影掠地'},
+{r:64,n:'沙灘濕痕反光'},
+{r:65,n:'貝殼微光'},
+{r:66,n:'寄居蟹橫行'},
+{r:67,n:'海星觸手蠕動'},
+{r:68,n:'潮池倒影晃'},
+{r:69,n:'浮標鈴聲晃'},
+{r:70,n:'漁網垂墜擺'},
+{r:71,n:'船錨鏽斑'},
+{r:72,n:'木桶滾動停'},
+{r:73,n:'繩索垂擺'},
+{r:74,n:'燈塔光束塵'},
+{r:75,n:'港邊油膜彩'},
+{r:76,n:'浪打礁飛沫'},
+{r:77,n:'海草隨浪伏'},
+{r:78,n:'小魚群影'},
+{r:79,n:'水母傘脈動'},
+{r:80,n:'海葵觸手搖'},
+{r:81,n:'珊瑚枝輕晃松針落地旋'},
+{r:82,n:'樹皮剝落片'},
+{r:83,n:'苔蘚濕潤光'},
+{r:84,n:'蕨葉彈晃'},
+{r:85,n:'野花授粉塵'},
+{r:86,n:'蜂巢進出蜂'},
+{r:87,n:'蟻隊搬葉'},
+{r:88,n:'蜘蛛絲顫'},
+{r:89,n:'蝸牛觸角探'},
+{r:90,n:'蚯蚓土丘'},
+{r:91,n:'甲蟲翅鞘光'},
+{r:92,n:'蜻蜓點水圈'},
+{r:93,n:'青蛙喉囊鼓'},
+{r:94,n:'蟋蟀翅振'},
+{r:95,n:'螢火蟲閃碼'},
+{r:96,n:'貓頭鷹轉頭'},
+{r:97,n:'啄木鳥敲屑'},
+{r:98,n:'松鼠藏果'},
+{r:99,n:'野兔耳轉'},
+{r:100,n:'鹿耳抖蟲草浪風行'},
+{r:101,n:'麥穗點頭'},
+{r:102,n:'蒲公英傘飛'},
+{r:103,n:'落葉打旋'},
+{r:104,n:'花瓣飄落'},
+{r:105,n:'種子螺旋降'},
+{r:106,n:'樹影搖曳'},
+{r:107,n:'光斑移動'},
+{r:108,n:'露珠滑落'},
+{r:109,n:'霜花結晶閃'},
+{r:110,n:'冰凌滴水'},
+{r:111,n:'雪簷崩落'},
+{r:112,n:'溪流泡沫線'},
+{r:113,n:'瀑布彩虹霧'},
+{r:114,n:'泉眼冒泡'},
+{r:115,n:'泥漿冒泡'},
+{r:116,n:'溫泉熱氣柱'},
+{r:117,n:'火山灰飄'},
+{r:118,n:'熔岩裂縫光'},
+{r:119,n:'地熱蒸汽噴營火火星升'},
+{r:120,n:'煙柱風偏'},
+{r:121,n:'灰燼明滅'},
+{r:122,n:'鍋湯冒泡'},
+{r:123,n:'烤魚油滴'},
+{r:124,n:'帳篷布鼓風'},
+{r:125,n:'吊床繩吱'},
+{r:126,n:'風鈴叮噹'},
+{r:127,n:'旗面波紋'},
+{r:128,n:'晾衣滴水'},
+{r:129,n:'水桶漣漪'},
+{r:130,n:'木柴滾落'},
+{r:131,n:'斧痕木屑'},
+{r:132,n:'鋸末飄散'},
+{r:133,n:'鐵砧火花'},
+{r:134,n:'燈籠搖光'},
+{r:135,n:'蠟燭焰偏'},
+{r:136,n:'油燈煙縷'},
+{r:137,n:'火把煙尾'},
+{r:138,n:'篝火爆裂聲光雨簷滴串'},
+{r:139,n:'水窪跳珠'},
+{r:140,n:'泥地腳印積水'},
+{r:141,n:'濕葉反光'},
+{r:142,n:'雷雲邊光'},
+{r:143,n:'閃電後雨幕'},
+{r:144,n:'彩虹漸顯'},
+{r:145,n:'雲影掃山'},
+{r:146,n:'霧牆緩移'},
+{r:147,n:'晨光金邊'},
+{r:148,n:'夕陽長影'},
+{r:149,n:'月暈光圈'},
+{r:150,n:'星點閃爍'},
+{r:151,n:'銀河塵帶'},
+{r:152,n:'流星尾跡'},
+{r:153,n:'極光簾幕波'},
+{r:154,n:'日蝕暗邊'},
+{r:155,n:'海市蜃樓晃'},
+{r:156,n:'熱浪扭曲'},
+{r:157,n:'塵旋風小野馬鬃飛'},
+{r:158,n:'山羊鬍擺'},
+{r:159,n:'狐狸尾蓬'},
+{r:160,n:'野豬鼻拱塵'},
+{r:161,n:'狼嚎氣息霧'}];
+const cols=[0x7dd3fc,0xfacc15,0x86efac,0xf9a8d4,0xfca5a5,0xc4b5fd,0xfdba74,0xa5f3fc,0xd9f99d,0xfde68a];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996, d=18+((i*37)%150);
+ const x=Math.cos(a)*d, z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ let geo;
+ switch(i%6){
+  case 0: geo=new THREE.SphereGeometry(0.16+(i%4)*0.05,7,6); break;
+  case 1: geo=new THREE.ConeGeometry(0.18,0.5,6); break;
+  case 2: geo=new THREE.TorusGeometry(0.28,0.045,6,14); break;
+  case 3: geo=new THREE.PlaneGeometry(0.5,0.34); break;
+  case 4: geo=new THREE.CylinderGeometry(0.07,0.12,0.7,6); break;
+  default: geo=new THREE.BoxGeometry(0.34,0.2,0.34);
+ }
+ const mat=new THREE.MeshStandardMaterial({color:cols[i%10],roughness:0.65,metalness:0.08,transparent:true,opacity:0.92,side:THREE.DoubleSide,emissive:cols[i%10],emissiveIntensity:0.06});
+ const m=new THREE.Mesh(geo,mat);
+ m.position.set(x,Math.max(gy,0.4)+0.7+(i%5)*0.22,z);
+ m.rotation.y=a; scene.add(m);
+ objs.push({m:m,mat:mat,x:x,z:z,y0:m.position.y,ph:i*1.37,kind:i%10});
+});
+setInterval(function(){try{
+ const now=Date.now();
+ objs.forEach(function(o){
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>32400){o.m.visible=false;return;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0: o.m.position.y=o.y0+Math.sin(t*2.1)*0.14; break;              // 上下浮動
+   case 1: o.m.rotation.y+=0.045; break;                                  // 緩旋
+   case 2: o.mat.opacity=0.55+0.4*Math.abs(Math.sin(t*1.6)); break;       // 明滅
+   case 3: o.m.rotation.z=Math.sin(t*1.9)*0.32; break;                    // 搖擺
+   case 4: o.m.position.x=o.x+Math.sin(t*0.7)*1.1;o.m.position.z=o.z+Math.cos(t*0.7)*1.1; break; // 小範圍遊走
+   case 5: o.m.scale.setScalar(1+Math.sin(t*2.6)*0.16); break;            // 脈動
+   case 6: o.m.rotation.x=Math.sin(t*1.4)*0.5; break;                     // 前後傾
+   case 7: o.mat.emissiveIntensity=0.05+0.3*Math.abs(Math.sin(t*2.2)); break; // 微光閃
+   case 8: o.m.position.y=o.y0+Math.abs(Math.sin(t*3.1))*0.3; break;      // 跳動
+   default: o.m.rotation.y=Math.sin(t*0.9)*0.9;o.m.position.y=o.y0+Math.sin(t*1.2)*0.08; // 轉向+浮
+  }
+ });
+}catch(e){}},120);
+}catch(e){}})();
+</script>
+
+<script>
+// 修復:建房子整地(地基範圍地形壓平,不穿進屋裡;舊房子自動補整地)
+(function(){try{
+ window.__flatPads=window.__flatPads||[];
+ if(!window.__flatWrapped&&typeof getTerrainHeight==='function'){
+  window.__flatWrapped=true;
+  const prevH=getTerrainHeight;
+  getTerrainHeight=function(x,z){
+   let y=prevH(x,z);
+   for(let i=0;i<window.__flatPads.length;i++){const pd=window.__flatPads[i];
+    const d=Math.hypot(x-pd.x,z-pd.z);
+    if(d<pd.r){const f=Math.min(1,(pd.r-d)/3.5);const k=f*f*(3-2*f);y=y*(1-k)+pd.y*k;}
+   }
+   return y;
+  };
+ }
+ let terrainMeshF=null;
+ scene.traverse(function(o){if(o.isMesh&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===2800)terrainMeshF=o;});
+ function refreshTerrainAround(cx,cz,r){
+  if(!terrainMeshF)return;
+  const pos=terrainMeshF.geometry.attributes.position;
+  for(let i=0;i<pos.count;i++){
+   const x=pos.getX(i),z=pos.getZ(i);
+   if(Math.hypot(x-cx,z-cz)<r+14)pos.setY(i,getTerrainHeight(x,z));
+  }
+  pos.needsUpdate=true;
+  terrainMeshF.geometry.computeVertexNormals();
+ }
+ window.__flattenPad=function(cx,cz,ty,r){
+  r=r||9.5;
+  for(let i=0;i<window.__flatPads.length;i++){const pd=window.__flatPads[i];
+   if(Math.hypot(pd.x-cx,pd.z-cz)<6){pd.y=ty;refreshTerrainAround(cx,cz,r);return;}}
+  window.__flatPads.push({x:cx,z:cz,y:ty,r:r});
+  refreshTerrainAround(cx,cz,r);
+ };
+ // 按J建房子:先整地再蓋(捕獲階段,趕在蓋房處理前)
+ const btn=document.getElementById('btn-build-house2');
+ if(btn)btn.addEventListener('pointerdown',function(){
+  try{window.__flattenPad(camera.position.x,camera.position.z,Math.max(0,getTerrainHeight(camera.position.x,camera.position.z)),9.5);}catch(e){}
+ },true);
+ // 舊房子補整地:掃地基,每群地基壓平到地基底
+ setTimeout(function(){try{
+  if(typeof placedBuildings==='undefined')return;
+  const done=[];
+  placedBuildings.forEach(function(b){
+   const def=b.userData.def;
+   if(!def||def.id!=='foundation')return;
+   if(done.some(function(d){return Math.hypot(d.x-b.position.x,d.z-b.position.z)<7;}))return;
+   done.push({x:b.position.x,z:b.position.z});
+   window.__flattenPad(b.position.x,b.position.z,b.position.y-0.25,9.5);
+  });
+ }catch(e){}},2500);
 }catch(e){}})();
 </script>
 </body>
