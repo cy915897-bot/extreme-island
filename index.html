@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011641';
+  el.textContent='版本 v202701011646';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -9190,6 +9190,316 @@ setInterval(function(){try{
  hammock31.rotation.x=Math.sin(now/1500)*0.09;
  hammock31.rotation.z=Math.sin(now/1900)*0.035;
 }catch(e){}},90);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度拉滿包32-41:蝴蝶/蝙蝠/鹿群吃草/山羊跳岩/水母/椰子掉落/晾衣隨風/營地燈串/風鈴聲/銀河
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof getTerrainHeight!=='function')return;
+function H(x,z){return getTerrainHeight(x,z);}
+function mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r===undefined?0.9:r,flatShading:true});}
+function nightF(t){
+ if(t>0.72&&t<0.82)return (t-0.72)/0.1;
+ if(t>=0.82||t<0.18)return 1;
+ if(t>=0.18&&t<0.28)return 1-(t-0.18)/0.1;
+ return 0;
+}
+// 32 蝴蝶群(白天繞花圃,雙翼拍動)
+const bfCols=[0xf59e0b,0x38bdf8,0xf472b6,0xa78bfa,0xfacc15,0xffffff,0xfb7185];
+const butterflies32=[];
+for(let i=0;i<7;i++){
+ const b=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.34,5),mat(0x292524,1));
+ body.rotation.x=Math.PI/2;b.add(body);
+ const wings=[];
+ [-1,1].forEach(function(sd){
+  const piv=new THREE.Group();
+  const w=new THREE.Mesh(new THREE.BoxGeometry(0.34,0.02,0.26),mat(bfCols[i%7],0.7));
+  w.position.x=sd*0.19;piv.add(w);b.add(piv);wings.push(piv);
+ });
+ scene.add(b);
+ butterflies32.push({g:b,wings:wings,cx:-8+(i%3)*4,cz:34+Math.floor(i/3)*4,ph:i*1.7,r:2.2+(i%3)});
+}
+// 33 蝙蝠(黃昏入夜盤旋,軌跡忽上忽下)
+const bats33=[];
+for(let i=0;i<6;i++){
+ const b=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,6),mat(0x3f3f46,1));
+ body.scale.set(1,0.85,1.35);b.add(body);
+ const wings=[];
+ [-1,1].forEach(function(sd){
+  const piv=new THREE.Group();
+  const w=new THREE.Mesh(new THREE.BoxGeometry(0.62,0.02,0.3),mat(0x27272a,1));
+  w.position.x=sd*0.36;piv.add(w);b.add(piv);wings.push(piv);
+ });
+ scene.add(b);
+ bats33.push({g:b,wings:wings,ph:i*2.3,r:11+i*2.5,h:15+i*1.6});
+}
+// 34 鹿群(低頭吃草、抬頭警戒、耳朵抖動)
+const deer34=[];
+[[-48,-30,0.6],[-43,-36,2.4],[-52,-38,4.1]].forEach(function(cfg,i){
+ const d=new THREE.Group();
+ const coat=mat(0x9a6a42,0.95);
+ const body=new THREE.Mesh(new THREE.SphereGeometry(0.62,10,8),coat);
+ body.scale.set(1.55,0.95,0.8);body.position.y=1.25;d.add(body);
+ [[-0.62,-0.3],[-0.62,0.3],[0.62,-0.3],[0.62,0.3]].forEach(function(l){
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.07,1.15,6),coat);
+  leg.position.set(l[0],0.58,l[1]);d.add(leg);
+ });
+ const neck=new THREE.Group();neck.position.set(0.85,1.5,0);
+ const neckMesh=new THREE.Mesh(new THREE.CylinderGeometry(0.17,0.24,0.85,7),coat);
+ neckMesh.position.y=0.35;neck.add(neckMesh);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(0.27,9,7),coat);
+ head.scale.set(1.35,0.85,0.75);head.position.set(0.22,0.82,0);neck.add(head);
+ const ears=[];
+ [-1,1].forEach(function(sd){
+  const ear=new THREE.Mesh(new THREE.SphereGeometry(0.13,7,5),coat);
+  ear.scale.set(0.5,1.4,0.35);ear.position.set(0.05,1.0,sd*0.24);neck.add(ear);ears.push(ear);
+  if(i===0){
+   const ant=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.045,0.85,5),mat(0xd6c7a8,1));
+   ant.position.set(-0.05,1.35,sd*0.16);ant.rotation.z=0.45;ant.rotation.x=sd*0.35;neck.add(ant);
+  }
+ });
+ d.add(neck);
+ d.position.set(cfg[0],H(cfg[0],cfg[1]),cfg[1]);
+ d.rotation.y=cfg[2];
+ scene.add(d);
+ deer34.push({g:d,neck:neck,ears:ears,ph:i*2.9});
+});
+// 35 山羊(岩石間跳躍,落地低頭)
+const goats35=[];
+[[55,-45],[60,-40],[50,-39]].forEach(function(cfg,i){
+ const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(1.5,0),mat(0x78716c,1));
+ rock.scale.y=0.75;rock.position.set(cfg[0],H(cfg[0],cfg[1])+0.7,cfg[1]);scene.add(rock);
+ const g=new THREE.Group();
+ const coat=mat(i%2?0xe7e5e4:0xb8a88f,1);
+ const body=new THREE.Mesh(new THREE.SphereGeometry(0.42,9,7),coat);
+ body.scale.set(1.5,0.95,0.8);body.position.y=0.72;g.add(body);
+ [[-0.42,-0.2],[-0.42,0.2],[0.42,-0.2],[0.42,0.2]].forEach(function(l){
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.05,0.65,5),coat);
+  leg.position.set(l[0],0.33,l[1]);g.add(leg);
+ });
+ const head=new THREE.Mesh(new THREE.SphereGeometry(0.21,8,6),coat);
+ head.scale.set(1.3,0.9,0.75);head.position.set(0.72,1.02,0);g.add(head);
+ [-1,1].forEach(function(sd){
+  const horn=new THREE.Mesh(new THREE.ConeGeometry(0.05,0.42,5),mat(0x57534e,1));
+  horn.position.set(0.58,1.3,sd*0.12);horn.rotation.z=0.9;g.add(horn);
+ });
+ scene.add(g);
+ goats35.push({g:g,x:cfg[0],z:cfg[1],y:H(cfg[0],cfg[1])+1.75,ph:i*3.7,head:head});
+});
+// 36 水母(海面下漂移脈動,夜間泛光)
+const jellyMat36=new THREE.MeshBasicMaterial({color:0xf9a8d4,transparent:true,opacity:0.45,depthWrite:false});
+const jellies36=[];
+for(let i=0;i<8;i++){
+ const j=new THREE.Group();
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(0.55,10,7,0,Math.PI*2,0,Math.PI*0.55),jellyMat36);
+ j.add(dome);
+ const tent=new THREE.Mesh(new THREE.ConeGeometry(0.34,1.1,7),jellyMat36);
+ tent.rotation.x=Math.PI;tent.position.y=-0.55;j.add(tent);
+ scene.add(j);
+ jellies36.push({g:j,cx:-40+i*11,cz:128+(i%3)*14,ph:i*1.9});
+}
+// 37 椰子樹(椰子成熟掉落、彈跳滾動、再長回來)
+const palmX=20,palmZ=86,palmY=H(palmX,palmZ);
+for(let i=0;i<5;i++){
+ const seg=new THREE.Mesh(new THREE.CylinderGeometry(0.22-i*0.02,0.3-i*0.02,1.5,7),mat(0x8a6a4a,1));
+ seg.position.set(palmX+i*0.34,palmY+0.75+i*1.42,palmZ);seg.rotation.z=-0.24;scene.add(seg);
+}
+const crownX=palmX+1.75,crownY=palmY+7.3;
+for(let i=0;i<7;i++){
+ const frond=new THREE.Mesh(new THREE.ConeGeometry(0.5,3.6,5),mat(0x3f9142,1));
+ const a=i/7*Math.PI*2;
+ frond.scale.set(1,1,0.16);
+ frond.position.set(crownX+Math.cos(a)*1.5,crownY+0.35,palmZ+Math.sin(a)*1.5);
+ frond.rotation.z=Math.PI/2.5;frond.rotation.y=-a;
+ scene.add(frond);
+}
+const coconut37=new THREE.Mesh(new THREE.SphereGeometry(0.27,9,7),mat(0x6b4a2f,0.85));
+scene.add(coconut37);
+[[-0.35,0.3],[0.3,-0.35]].forEach(function(o){
+ const c=new THREE.Mesh(new THREE.SphereGeometry(0.25,9,7),mat(0x7a5a38,0.85));
+ c.position.set(crownX+o[0],crownY-0.35,palmZ+o[1]);scene.add(c);
+});
+// 38 晾衣繩(衣物隨風拍打)
+const laundry38=[];
+(function(){
+ const x1=8,z1=-8,x2=14.5,z2=-8;
+ [x1,x2].forEach(function(x){
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.08,2.6,6),mat(0x6b4a2f,1));
+  pole.position.set(x,H(x,z1)+1.3,z1);scene.add(pole);
+ });
+ const lineY=Math.max(H(x1,z1),H(x2,z2))+2.45;
+ const line=new THREE.Mesh(new THREE.CylinderGeometry(0.015,0.015,x2-x1,4),mat(0xd6d3d1,0.6));
+ line.rotation.z=Math.PI/2;line.position.set((x1+x2)/2,lineY,z1);scene.add(line);
+ const clothCols=[0xf8fafc,0x38bdf8,0xf87171,0xfacc15];
+ for(let i=0;i<4;i++){
+  const piv=new THREE.Group();
+  piv.position.set(x1+0.9+i*1.45,lineY,z1);
+  const cloth=new THREE.Mesh(new THREE.BoxGeometry(1.05,1.25,0.04),mat(clothCols[i],0.95));
+  cloth.position.y=-0.65;piv.add(cloth);scene.add(piv);
+  laundry38.push({piv:piv,ph:i*1.4});
+ }
+})();
+// 39 營地燈串(垂弧燈泡,入夜亮起)
+const bulbMat39=new THREE.MeshBasicMaterial({color:0x8a7a5a});
+(function(){
+ const x1=-6,z1=-14,x2=1,z2=-14;
+ [x1,x2].forEach(function(x){
+  const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.08,3.1,6),mat(0x5c4033,1));
+  pole.position.set(x,H(x,z1)+1.55,z1);scene.add(pole);
+ });
+ const topY=Math.max(H(x1,z1),H(x2,z2))+3.0;
+ const pts=[];
+ for(let i=0;i<=20;i++){
+  const f=i/20;
+  pts.push(new THREE.Vector3(x1+(x2-x1)*f,topY-Math.sin(f*Math.PI)*0.85,z1));
+ }
+ const wire=new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints(pts),
+  new THREE.LineBasicMaterial({color:0x292524}));
+ scene.add(wire);
+ for(let i=1;i<10;i++){
+  const f=i/10;
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.11,8,6),bulbMat39);
+  bulb.position.set(x1+(x2-x1)*f,topY-Math.sin(f*Math.PI)*0.85-0.14,z1);
+  scene.add(bulb);
+ }
+})();
+// 40 風鈴(管身輕晃,陣風時清脆三音;首次操作後才出聲)
+const chime40=new THREE.Group();
+(function(){
+ const stand=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.07,2.9,6),mat(0x6b4a2f,1));
+ stand.position.set(10.5,H(10.5,-5.5)+1.45,-5.5);scene.add(stand);
+ const disc=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.34,0.06,10),mat(0x8a6a4a,0.9));
+ chime40.add(disc);
+ for(let i=0;i<5;i++){
+  const a=i/5*Math.PI*2,len=0.5+(i%3)*0.16;
+  const tube=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.035,len,6),
+   new THREE.MeshStandardMaterial({color:0xc0c8d0,metalness:0.8,roughness:0.35}));
+  tube.position.set(Math.cos(a)*0.2,-len/2-0.05,Math.sin(a)*0.2);
+  chime40.add(tube);
+ }
+ chime40.position.set(10.5,H(10.5,-5.5)+2.75,-5.5);
+ scene.add(chime40);
+})();
+let audioCtx40=null,lastChime40=0;
+function armAudio40(){
+ if(audioCtx40)return;
+ try{audioCtx40=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+}
+window.addEventListener('pointerdown',armAudio40);
+window.addEventListener('keydown',armAudio40);
+function chimeSound40(){
+ if(!audioCtx40||audioCtx40.state!=='running')return;
+ const notes=[1568,1760,2093,2349];
+ for(let i=0;i<3;i++){
+  const t0=audioCtx40.currentTime+i*0.16;
+  const osc=audioCtx40.createOscillator(),gain=audioCtx40.createGain();
+  osc.type='sine';osc.frequency.value=notes[Math.floor(Math.random()*notes.length)];
+  gain.gain.setValueAtTime(0.045,t0);
+  gain.gain.exponentialRampToValueAtTime(0.0001,t0+1.1);
+  osc.connect(gain);gain.connect(audioCtx40.destination);
+  osc.start(t0);osc.stop(t0+1.15);
+ }
+}
+// 41 銀河(夜空星帶緩轉,白天隱沒)
+const milkyMat41=new THREE.PointsMaterial({color:0xdbeafe,size:1.7,sizeAttenuation:false,
+ transparent:true,opacity:0,depthWrite:false});
+const milky41=(function(){
+ const pos=[];
+ for(let i=0;i<520;i++){
+  const a=Math.random()*Math.PI*2;
+  const spread=(Math.random()+Math.random()-1)*95;
+  const r=760;
+  pos.push(Math.cos(a)*r,Math.sin(a)*r*0.42+spread+190,Math.sin(a)*r*0.9);
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+ const pts=new THREE.Points(geo,milkyMat41);
+ scene.add(pts);
+ return pts;
+})();
+
+setInterval(function(){try{
+ const now=Date.now();
+ const t=(typeof STATE!=='undefined'&&STATE)?STATE.dayTime:0.5;
+ const nf=nightF(t),day=1-nf;
+ butterflies32.forEach(function(o){
+  o.g.visible=day>0.25;
+  const a=now/2600+o.ph;
+  const bx=o.cx+Math.cos(a)*o.r,bz=o.cz+Math.sin(a*1.3)*o.r;
+  o.g.position.set(bx,H(bx,bz)+1.1+Math.sin(now/480+o.ph)*0.35,bz);
+  o.g.rotation.y=-a;
+  const flap=Math.sin(now/55+o.ph)*0.95;
+  o.wings[0].rotation.z=flap;o.wings[1].rotation.z=-flap;
+ });
+ bats33.forEach(function(o){
+  o.g.visible=nf>0.15;
+  const a=now/1900+o.ph;
+  o.g.position.set(34+Math.cos(a)*o.r,o.h+Math.sin(now/620+o.ph)*2.4,-18+Math.sin(a)*o.r);
+  o.g.rotation.y=-a-Math.PI/2;
+  const flap=Math.sin(now/70+o.ph)*0.8;
+  o.wings[0].rotation.z=flap;o.wings[1].rotation.z=-flap;
+ });
+ deer34.forEach(function(o){
+  const cycle=(now/9000+o.ph)%1;
+  const graze=cycle<0.62?1:0;
+  const target=graze?-0.95:0.12;
+  o.neck.rotation.z+=(target-o.neck.rotation.z)*0.04;
+  if(graze)o.neck.rotation.z+=Math.sin(now/300+o.ph)*0.03;
+  o.ears.forEach(function(e,i){e.rotation.x=Math.sin(now/900+o.ph+i*2)*0.25;});
+  o.g.position.y=H(o.g.position.x,o.g.position.z)+Math.sin(now/1400+o.ph)*0.02;
+ });
+ goats35.forEach(function(o){
+  const cycle=((now/7000+o.ph)%1);
+  if(cycle<0.22){
+   const f=cycle/0.22,arc=Math.sin(f*Math.PI);
+   o.g.position.set(o.x+(f-0.5)*3.4,o.y+arc*1.15,o.z);
+   o.g.rotation.y=f<0.5?0:Math.PI;
+   o.g.rotation.z=(0.5-f)*0.55;
+  }else{
+   const side=cycle<0.61?1:-1;
+   o.g.position.set(o.x+side*1.7,o.y,o.z);
+   o.g.rotation.y=side>0?0:Math.PI;
+   o.g.rotation.z=0;
+  }
+  o.head.position.y=1.02-Math.max(0,Math.sin(now/1600+o.ph))*0.28;
+ });
+ jellyMat36.opacity=0.3+nf*0.45;
+ jellies36.forEach(function(o){
+  const pulse=1+Math.sin(now/700+o.ph)*0.16;
+  o.g.scale.set(pulse,2-pulse,pulse);
+  o.g.position.set(o.cx+Math.sin(now/9000+o.ph)*4,
+   -0.25+Math.sin(now/1300+o.ph)*0.3,o.cz+Math.cos(now/11000+o.ph)*3);
+ });
+ const cyc=(now/16000)%1;
+ if(cyc<0.6){
+  coconut37.position.set(crownX+0.15+Math.sin(now/900)*0.05,crownY-0.4,palmZ+0.15);
+  coconut37.rotation.set(0,0,0);
+ }else if(cyc<0.65){
+  const f=(cyc-0.6)/0.05;
+  coconut37.position.set(crownX+0.15+f*0.8,crownY-0.4-f*f*(crownY-palmY-0.55),palmZ+0.15);
+  coconut37.rotation.z=f*2.5;
+ }else{
+  const f=Math.min(1,(cyc-0.65)/0.2);
+  const bounce=Math.abs(Math.sin(f*Math.PI*3))*(1-f)*0.5;
+  coconut37.position.set(crownX+0.95+f*2.2,palmY+0.27+bounce,palmZ+0.15+f*0.7);
+  coconut37.rotation.z=2.5+f*7;
+ }
+ const gust=0.55+Math.max(0,Math.sin(now/5200))*0.75;
+ laundry38.forEach(function(o){
+  o.piv.rotation.x=Math.sin(now/640+o.ph)*0.34*gust;
+  o.piv.rotation.z=Math.sin(now/880+o.ph)*0.1*gust;
+ });
+ bulbMat39.color.setRGB(0.54+nf*0.46,0.48+nf*0.34,0.35+nf*0.05);
+ chime40.rotation.x=Math.sin(now/760)*0.13*gust;
+ chime40.rotation.z=Math.cos(now/920)*0.11*gust;
+ if(gust>1.22&&now-lastChime40>9000){lastChime40=now;chimeSound40();}
+ milkyMat41.opacity=nf*0.85;
+ milky41.rotation.y=now/900000;
+}catch(e){}},100);
 }catch(e){}})();
 </script>
 </body>
