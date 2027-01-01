@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011510';
+  el.textContent='版本 v202701011515';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -6637,6 +6637,7 @@ for(let i=0;i<22;i++){
  g.userData={ore:ore,hp:3,respawn:0};
  scene.add(g);rocks.push(g);
 }
+window.__digTerrain=digTerrain;
 // 十字鎬(第一人稱)
 const pick=new THREE.Group();
 const wood=new THREE.MeshStandardMaterial({color:0x92400e,roughness:0.85});
@@ -6654,7 +6655,7 @@ pick.rotation.set(0.5,0,-0.35);
 pick.visible=false;camera.add(pick);
 let swingUntil=0,pickUntil=0,lastHint=0;
 window.addEventListener('keydown',function(e){try{
- if(e.code!=='KeyK')return;
+ if(e.code!=='KeyK'||window.__nearTree)return;
  pick.visible=true;pickUntil=Date.now()+2600;swingUntil=Date.now()+380;
  let best=null,bd=5;
  rocks.forEach(function(g){
@@ -6692,6 +6693,144 @@ setInterval(function(){try{
   }
  }
 }catch(e){}},120);
+}catch(e){}})();
+</script>
+
+<script>
+// 採集同理:砍樹倒下留樹樁/E採集清草花/補給點採完冷卻
+(function(){try{
+function findInst(pred){let found=null;scene.traverse(function(o){
+ if(o.isInstancedMesh&&pred(o))found=o;});return found;}
+const pineTrunk=findInst(function(o){return o.count===150&&o.geometry.parameters&&o.geometry.parameters.height===4.2;});
+const pineLeaf=findInst(function(o){return o.count===150&&o.geometry.parameters&&o.geometry.parameters.radius===2.0;});
+const pineTop=findInst(function(o){return o.count===150&&o.geometry.parameters&&o.geometry.parameters.radius===1.35;});
+const broadTrunk=findInst(function(o){return o.count===80&&o.geometry.parameters&&o.geometry.parameters.height===3.0;});
+const broadCrown=findInst(function(o){return o.count===80&&o.geometry.parameters&&o.geometry.parameters.radius===1.55;});
+const grass=findInst(function(o){return o.count===1800;});
+const flowers=findInst(function(o){return o.count===700;});
+const trees=[];
+function collect(meshes,count){
+ if(!meshes[0])return;
+ const m=new THREE.Matrix4(),pos=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();
+ for(let i=0;i<count;i++){
+  meshes[0].getMatrixAt(i,m);m.decompose(pos,q,sc);
+  if(pos.y<-30)continue;
+  const mats=meshes.map(function(mm){const mm4=new THREE.Matrix4();if(mm)mm.getMatrixAt(i,mm4);return mm4;});
+  trees.push({meshes:meshes,index:i,x:pos.x,z:pos.z,mats:mats,hp:3,down:false,respawn:0,stump:null});
+ }
+}
+collect([pineTrunk,pineLeaf,pineTop],150);
+collect([broadTrunk,broadCrown],80);
+const zeroM=new THREE.Matrix4().makeScale(0.001,0.001,0.001).setPosition(0,-60,0);
+function setTree(t,down){
+ t.meshes.forEach(function(mm,j){if(!mm)return;
+  mm.setMatrixAt(t.index,down?zeroM:t.mats[j]);mm.instanceMatrix.needsUpdate=true;});
+}
+// 斧頭(第一人稱)
+const axe=new THREE.Group();
+const aWood=new THREE.MeshStandardMaterial({color:0x92400e,roughness:0.85});
+const aSteel=new THREE.MeshStandardMaterial({color:0x9ca3af,roughness:0.35,metalness:0.85});
+const aHandle=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.03,0.6,8),aWood);
+aHandle.position.y=-0.16;axe.add(aHandle);
+const aHead=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.2,0.045),aSteel);
+aHead.position.set(0.13,0.12,0);axe.add(aHead);
+const aEdge=new THREE.Mesh(new THREE.ConeGeometry(0.11,0.22,4),aSteel);
+aEdge.position.set(0.32,0.12,0);aEdge.rotation.z=-Math.PI/2;aEdge.scale.z=0.25;axe.add(aEdge);
+axe.position.set(0.34,-0.34,-0.62);axe.rotation.set(0.5,0,-0.35);
+axe.visible=false;camera.add(axe);
+let axeUntil=0,swingUntil=0,lastHint=0;
+function nearestTree(){
+ let best=null,bd=5;
+ trees.forEach(function(t){if(t.down)return;
+  const d=Math.hypot(camera.position.x-t.x,camera.position.z-t.z);
+  if(d<bd){bd=d;best=t;}});
+ return best;
+}
+window.addEventListener('keydown',function(e){try{
+ if(e.code!=='KeyK')return;
+ const t=nearestTree();if(!t)return;
+ axe.visible=true;axeUntil=Date.now()+2600;swingUntil=Date.now()+380;
+ t.hp--;
+ // 樹身搖晃:短暫傾斜樹幹
+ if(t.hp>0){
+  showToast('🪓 砍樹…還剩 '+t.hp+' 下','text-amber-200');
+  const m=new THREE.Matrix4().copy(t.mats[0]);
+  const tilt=new THREE.Matrix4().makeRotationZ(0.06);
+  m.multiply(tilt);t.meshes[0].setMatrixAt(t.index,m);t.meshes[0].instanceMatrix.needsUpdate=true;
+  setTimeout(function(){if(!t.down){t.meshes[0].setMatrixAt(t.index,t.mats[0]);t.meshes[0].instanceMatrix.needsUpdate=true;}},160);
+  return;
+ }
+ t.down=true;t.respawn=Date.now()+120000;setTree(t,true);
+ const gy=getTerrainHeight(t.x,t.z);
+ const stump=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.42,0.55,8),
+  new THREE.MeshStandardMaterial({color:0x8a6a45,roughness:0.95}));
+ stump.position.set(t.x,gy+0.27,t.z);scene.add(stump);t.stump=stump;
+ for(let j=0;j<3;j++){
+  const log=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,1.1,7),
+   new THREE.MeshStandardMaterial({color:0x6b4423,roughness:0.9}));
+  log.rotation.z=Math.PI/2;log.rotation.y=Math.random()*3;
+  log.position.set(t.x+(Math.random()-0.5)*1.6,gy+0.16,t.z+(Math.random()-0.5)*1.6);
+  scene.add(log);
+  setTimeout(function(){scene.remove(log);},8000);
+ }
+ STATE.resources.wood+=6;
+ if(typeof updateResourceHUD==='function')updateResourceHUD();
+ showToast('🪓 樹倒了！木材+6（樹樁留下，2 分鐘後長回來）','text-emerald-300');
+}catch(err){}});
+// E 採集:清掉周圍草花(採光),60秒長回
+const cleared=[];
+function clearVeg(inst,radius){
+ if(!inst)return;
+ const m=new THREE.Matrix4(),pos=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();
+ for(let i=0;i<inst.count;i++){
+  inst.getMatrixAt(i,m);m.decompose(pos,q,sc);
+  if(pos.y<-30)continue;
+  if(Math.hypot(camera.position.x-pos.x,camera.position.z-pos.z)<radius){
+   cleared.push({inst:inst,index:i,mat:m.clone(),back:Date.now()+60000});
+   inst.setMatrixAt(i,zeroM);
+  }
+ }
+ inst.instanceMatrix.needsUpdate=true;
+}
+// 補給點:採完縮小冷卻45秒,不能無限刷
+const nodes=[];
+scene.traverse(function(o){if(o.isMesh&&o.userData&&o.userData.type&&o.userData.label)nodes.push(o);});
+window.addEventListener('keydown',function(e){try{
+ if(e.code!=='KeyE')return;
+ let near=null;
+ nodes.forEach(function(n){if(n.position.distanceTo(camera.position)<7)near=n;});
+ if(near){
+  if(near.userData.__cool&&Date.now()<near.userData.__cool){
+   e.stopImmediatePropagation();
+   showToast('📦 '+near.userData.label+' 已採完，補給中…還要 '+Math.ceil((near.userData.__cool-Date.now())/1000)+' 秒','text-amber-300');
+   return;
+  }
+  near.userData.__cool=Date.now()+45000;
+  near.scale.setScalar(0.35);
+  setTimeout(function(){near.scale.setScalar(1);},45000);
+ }else{
+  clearVeg(grass,4);clearVeg(flowers,4);
+ }
+}catch(err){}},true);
+setInterval(function(){try{
+ const now=Date.now();
+ window.__nearTree=!!nearestTree();
+ if(axe.visible){
+  if(now>axeUntil)axe.visible=false;
+  else if(now<swingUntil){const t=1-(swingUntil-now)/380;axe.rotation.x=0.5-Math.sin(t*Math.PI)*1.15;}
+  else axe.rotation.x=0.5;
+ }
+ trees.forEach(function(t){
+  if(t.down&&now>t.respawn){t.down=false;t.hp=3;setTree(t,false);
+   if(t.stump){scene.remove(t.stump);t.stump=null;}}
+ });
+ for(let i=cleared.length-1;i>=0;i--){
+  if(now>cleared[i].back){cleared[i].inst.setMatrixAt(cleared[i].index,cleared[i].mat);
+   cleared[i].inst.instanceMatrix.needsUpdate=true;cleared.splice(i,1);}
+ }
+ if(window.__nearTree&&now-lastHint>9000){lastHint=now;
+  if(typeof showToast==='function')showToast('🪓 按 K 砍樹採木材','text-amber-200');}
+}catch(e){}},150);
 }catch(e){}})();
 </script>
 </body>
