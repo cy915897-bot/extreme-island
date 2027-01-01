@@ -6165,7 +6165,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011776';
+  el.textContent='版本 v202701011781';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -11372,15 +11372,15 @@ setInterval(function(){try{
    if(typeof showToast==='function')showToast('你選擇留在孤島，繼續生存！','text-emerald-300');};
   document.getElementById('city-restart').onclick=function(){location.reload();};
  }
- function flyRescue(){
+ function flyRescue(forceRescue,isSecond){
   rescueBusy=true;
   const plane=makePlane();
   const px=camera.position.x,pz=camera.position.z;
   const py=getTerrainHeight(px,pz)+85;
   plane.position.set(px-420,py,pz-160);
   scene.add(plane);
-  if(typeof showToast==='function')showToast('✈ 遠處有飛機！駕駛好像看見信號彈了…','text-sky-300');
-  const willRescue=Math.random()<0.55; // 駕駛55%看見你
+  if(typeof showToast==='function')showToast(isSecond?'✈ 第二架飛機來了！':'✈ 遠處有飛機！駕駛好像看見信號彈了…','text-sky-300');
+  const willRescue=forceRescue?true:(Math.random()<0.55); // 駕駛55%看見你;第二架一定看見
   let t=0,phase=0;
   const iv=setInterval(function(){try{
    t+=0.05;
@@ -11409,7 +11409,8 @@ setInterval(function(){try{
       if(typeof showToast==='function')showToast('🪂 飛機放下繩梯，接你離開孤島！','text-emerald-300');}
     }else{
      plane.position.x+=11;
-     if(plane.position.x>px+460){clearInterval(iv);scene.remove(plane);rescueBusy=false;}
+     if(plane.position.x>px+460){clearInterval(iv);scene.remove(plane);rescueBusy=false;
+      if(!isSecond&&Math.random()<0.31)setTimeout(function(){flyRescue(true,true);},2400);}
     }
    }else if(phase===2){
     plane.position.y+=1.1;
@@ -11426,7 +11427,8 @@ setInterval(function(){try{
    if(STATE.mode!=='combat'||STATE.ammo[STATE.activeWeapon]<=0)return;
    if(Date.now()-lastTry<20000)return;
    lastTry=Date.now();
-   if(Math.random()<0.50)setTimeout(flyRescue,2600);
+   if(Math.random()<0.50)setTimeout(function(){flyRescue(false,false);},2600);
+   else if(Math.random()<0.31)setTimeout(function(){flyRescue(true,true);},4200);
    else setTimeout(function(){
     if(typeof showToast==='function')showToast('信號彈升空了…附近好像沒有飛機','text-amber-200');
    },3200);
