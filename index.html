@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011530';
+  el.textContent='版本 v202701011535';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -7240,6 +7240,162 @@ setInterval(function(){try{
   vig.style.background='radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,0.42) 100%)';
  }
 }catch(e){}},50);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度拉滿包2:海浪/陰影跟隨/槍口煙彈殼後座/腳印/鳥群/水紋/衝刺FOV
+(function(){try{
+// 人物與建築投影
+setInterval(function(){try{
+ scene.traverse(function(o){
+  if(o.isMesh&&o.geometry&&o.geometry.type==='BoxGeometry'&&!o.userData.__sh){
+   o.userData.__sh=true;o.castShadow=true;
+  }
+ });
+}catch(e){}},4000);
+// 海浪起伏
+let ocean=null;
+scene.traverse(function(o){if(o.isMesh&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===5200)ocean=o;});
+let oceanBase=null;
+if(ocean){
+ const pos=ocean.geometry.attributes.position;
+ oceanBase=new Float32Array(pos.count*2);
+ for(let i=0;i<pos.count;i++){oceanBase[i*2]=pos.getX(i);oceanBase[i*2+1]=pos.getZ(i);}
+}
+setInterval(function(){try{
+ if(!ocean||!oceanBase)return;
+ const pos=ocean.geometry.attributes.position,t=Date.now()/900;
+ for(let i=0;i<pos.count;i++){
+  const x=oceanBase[i*2],z=oceanBase[i*2+1];
+  pos.setY(i,Math.sin(x*0.02+t)*0.35+Math.cos(z*0.017+t*0.8)*0.3);
+ }
+ pos.needsUpdate=true;
+}catch(e){}},110);
+// 陰影跟隨玩家(近處陰影保持清晰)
+setInterval(function(){try{
+ sunLight.position.set(camera.position.x+80,120,camera.position.z+60);
+ sunLight.target.position.set(camera.position.x,0,camera.position.z);
+ sunLight.target.updateMatrixWorld();
+}catch(e){}},200);
+// 槍口煙+彈殼+後座力
+const smokes=[],shells=[];
+for(let i=0;i<16;i++){
+ const sm=new THREE.Mesh(new THREE.SphereGeometry(0.09,6,5),
+  new THREE.MeshStandardMaterial({color:0xd6d3d1,transparent:true,opacity:0,roughness:1}));
+ sm.visible=false;scene.add(sm);sm.userData={life:0,vx:0,vy:0,vz:0};smokes.push(sm);
+ const sh=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.045,6),
+  new THREE.MeshStandardMaterial({color:0xd4af37,metalness:0.9,roughness:0.3}));
+ sh.visible=false;scene.add(sh);sh.userData={life:0,vx:0,vy:0,vz:0};shells.push(sh);
+}
+let smokeIdx=0,shellIdx=0,recoil=0;
+window.addEventListener('mousedown',function(e){try{
+ if(e.button!==0||STATE.mode!=='combat')return;
+ const wname=(typeof WEAPON_SPECS!=='undefined'&&WEAPON_SPECS[STATE.activeWeapon])?WEAPON_SPECS[STATE.activeWeapon].name:'';
+ if(/弓|弩/.test(wname))return;
+ const dir=new THREE.Vector3();camera.getWorldDirection(dir);
+ const sm=smokes[smokeIdx++%smokes.length];
+ sm.position.copy(camera.position).addScaledVector(dir,1.1);sm.position.y-=0.12;
+ sm.scale.setScalar(0.8);sm.material.opacity=0.34;sm.visible=true;
+ sm.userData={life:1,vx:dir.x*1.6,vy:0.55,vz:dir.z*1.6};
+ const sh=shells[shellIdx++%shells.length];
+ const right=new THREE.Vector3().crossVectors(dir,new THREE.Vector3(0,1,0)).normalize();
+ sh.position.copy(camera.position).addScaledVector(dir,0.5).addScaledVector(right,0.22);
+ sh.position.y-=0.14;sh.visible=true;
+ sh.userData={life:1,vx:right.x*1.5,vy:1.7,vz:right.z*1.5};
+ recoil=Math.min(0.05,recoil+0.016);
+}catch(err){}});
+setInterval(function(){try{
+ smokes.forEach(function(sm){if(!sm.visible)return;
+  sm.userData.life-=0.07;sm.position.x+=sm.userData.vx*0.05;
+  sm.position.y+=sm.userData.vy*0.05;sm.position.z+=sm.userData.vz*0.05;
+  sm.scale.multiplyScalar(1.06);sm.material.opacity=Math.max(0,sm.userData.life*0.34);
+  if(sm.userData.life<=0)sm.visible=false;});
+ shells.forEach(function(sh){if(!sh.visible)return;
+  sh.userData.life-=0.05;sh.userData.vy-=0.42;
+  sh.position.x+=sh.userData.vx*0.05;sh.position.y+=sh.userData.vy*0.05;
+  sh.position.z+=sh.userData.vz*0.05;sh.rotation.x+=0.7;sh.rotation.z+=0.5;
+  if(sh.userData.life<=0||sh.position.y<getTerrainHeight(sh.position.x,sh.position.z))sh.visible=false;});
+ if(recoil>0.0005){camera.rotation.x+=recoil*0.35;recoil*=0.72;}
+}catch(e){}},50);
+// 腳印(沙灘/雪地/泥地,慢慢消失)
+const prints=[];
+for(let i=0;i<40;i++){
+ const pr=new THREE.Mesh(new THREE.CircleGeometry(0.14,8),
+  new THREE.MeshBasicMaterial({color:0x3f3428,transparent:true,opacity:0,depthWrite:false}));
+ pr.rotation.x=-Math.PI/2;pr.scale.set(0.75,1.5,1);pr.visible=false;scene.add(pr);
+ pr.userData={life:0};prints.push(pr);
+}
+let printIdx=0,lastPrintPos=camera.position.clone(),printSide=1;
+setInterval(function(){try{
+ const d=Math.hypot(camera.position.x-lastPrintPos.x,camera.position.z-lastPrintPos.z);
+ if(d>0.85){
+  lastPrintPos.copy(camera.position);printSide*=-1;
+  const gy=getTerrainHeight(camera.position.x,camera.position.z);
+  if(gy<2.4||gy>13){
+   const pr=prints[printIdx++%prints.length];
+   const dir=new THREE.Vector3();camera.getWorldDirection(dir);
+   const right=new THREE.Vector3().crossVectors(dir,new THREE.Vector3(0,1,0)).normalize();
+   pr.position.set(camera.position.x+right.x*0.17*printSide,gy+0.04,camera.position.z+right.z*0.17*printSide);
+   pr.rotation.z=Math.atan2(dir.x,dir.z);
+   pr.material.opacity=0.4;pr.visible=true;pr.userData.life=1;
+  }
+ }
+ prints.forEach(function(pr){if(!pr.visible)return;
+  pr.userData.life-=0.008;pr.material.opacity=Math.max(0,pr.userData.life*0.4);
+  if(pr.userData.life<=0)pr.visible=false;});
+}catch(e){}},90);
+// 鳥群V字飛過
+const flock=new THREE.Group();
+for(let i=0;i<9;i++){
+ const bird=new THREE.Group();
+ const bm=new THREE.MeshBasicMaterial({color:0x1f2937,side:THREE.DoubleSide});
+ [-1,1].forEach(function(d){
+  const wing=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.32),bm);
+  wing.position.x=d*0.55;wing.rotation.z=d*0.35;bird.add(wing);
+ });
+ const row=Math.ceil(i/2),side=i%2?1:-1;
+ bird.position.set(side*row*2.2,-row*0.3,row*2.6);
+ if(i===0)bird.position.set(0,0,0);
+ flock.add(bird);
+}
+flock.position.set(-320,64,-140);scene.add(flock);
+setInterval(function(){try{
+ flock.position.x+=1.15;flock.position.z+=0.32;
+ flock.position.y=64+Math.sin(Date.now()/900)*2.5;
+ flock.children.forEach(function(b,i){b.rotation.z=Math.sin(Date.now()/160+i)*0.18;});
+ if(flock.position.x>340){flock.position.set(-340,58+Math.random()*22,-200+Math.random()*260);}
+ const day=STATE.dayTime>0.25&&STATE.dayTime<0.75;
+ flock.visible=day;
+}catch(e){}},60);
+// 岸邊水紋
+const ripples=[];
+for(let i=0;i<10;i++){
+ const rp=new THREE.Mesh(new THREE.RingGeometry(0.5,0.62,20),
+  new THREE.MeshBasicMaterial({color:0xe0f2fe,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
+ rp.rotation.x=-Math.PI/2;rp.visible=false;scene.add(rp);rp.userData={life:0};ripples.push(rp);
+}
+let rippleIdx=0;
+setInterval(function(){try{
+ const h=getTerrainHeight(camera.position.x,camera.position.z);
+ if(h<2.6){
+  const rp=ripples[rippleIdx++%ripples.length];
+  rp.position.set(camera.position.x+(Math.random()-0.5)*7,0.62,camera.position.z+(Math.random()-0.5)*7);
+  rp.scale.setScalar(0.6);rp.material.opacity=0.55;rp.visible=true;rp.userData.life=1;
+ }
+ ripples.forEach(function(rp){if(!rp.visible)return;
+  rp.userData.life-=0.045;rp.scale.multiplyScalar(1.09);
+  rp.material.opacity=Math.max(0,rp.userData.life*0.55);
+  if(rp.userData.life<=0)rp.visible=false;});
+}catch(e){}},140);
+// 衝刺FOV拉寬
+let lastPos2=camera.position.clone(),baseFov=camera.fov;
+setInterval(function(){try{
+ const sp=Math.hypot(camera.position.x-lastPos2.x,camera.position.z-lastPos2.z)/0.12;
+ lastPos2.copy(camera.position);
+ const target=(sp>9&&sp<45)?baseFov+9:baseFov;
+ if(Math.abs(camera.fov-target)>0.15){camera.fov+=(target-camera.fov)*0.18;camera.updateProjectionMatrix();}
+}catch(e){}},120);
 }catch(e){}})();
 </script>
 </body>
