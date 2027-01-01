@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011555';
+  el.textContent='版本 v202701011600';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -7892,6 +7892,145 @@ setInterval(function(){try{
   if(ocean6.material.map){ocean6.material.map.offset.x+=0.0006;ocean6.material.map.offset.y+=0.0004;}
  }
 }catch(e){}},120);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度拉滿包7:摔落/喘氣/敵腳步/雨滴鏡頭/飄雪風沙/水下/高空風
+(function(){try{
+// 雨滴鏡頭+水下濾鏡 overlay
+const lens=document.createElement('div');
+lens.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:62;opacity:0;transition:opacity 0.6s;';
+document.body.appendChild(lens);
+let drops='';
+for(let i=0;i<26;i++){
+ drops+='radial-gradient(circle '+(3+Math.random()*7)+'px at '+(Math.random()*100)+'% '+(Math.random()*100)+'%,rgba(210,230,255,0.5),rgba(210,230,255,0.05) 70%),';
+}
+lens.style.background=drops.slice(0,-1);
+// 飄雪/風沙粒子
+function makeParticles(n,color,size){
+ const posArr=new Float32Array(n*3);
+ for(let i=0;i<n;i++){
+  posArr[i*3]=camera.position.x+(Math.random()-0.5)*46;
+  posArr[i*3+1]=camera.position.y+Math.random()*16;
+  posArr[i*3+2]=camera.position.z+(Math.random()-0.5)*46;
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.BufferAttribute(posArr,3));
+ const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:color,size:size,transparent:true,opacity:0}));
+ scene.add(pts);return pts;
+}
+const snowPts=makeParticles(420,0xffffff,0.16);
+const sandPts=makeParticles(420,0xe7c98a,0.13);
+// 音效
+let actx7=null,windGain7=null;
+window.addEventListener('pointerdown',function(){
+ if(actx7)return;
+ try{
+  actx7=new (window.AudioContext||window.webkitAudioContext)();
+  const len=actx7.sampleRate*2,buf=actx7.createBuffer(1,len,actx7.sampleRate);
+  const d=buf.getChannelData(0);let last=0;
+  for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+0.02*w)/1.02;d[i]=last*3.4;}
+  const src=actx7.createBufferSource();src.buffer=buf;src.loop=true;
+  const f=actx7.createBiquadFilter();f.type='bandpass';f.frequency.value=900;f.Q.value=0.5;
+  windGain7=actx7.createGain();windGain7.gain.value=0;
+  src.connect(f);f.connect(windGain7);windGain7.connect(actx7.destination);src.start();
+ }catch(e){}
+});
+function thud(vol,freq){
+ if(!actx7)return;
+ try{
+  const o=actx7.createOscillator(),g=actx7.createGain();
+  o.type='sine';o.frequency.setValueAtTime(freq,actx7.currentTime);
+  o.frequency.exponentialRampToValueAtTime(freq*0.5,actx7.currentTime+0.14);
+  g.gain.setValueAtTime(vol,actx7.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001,actx7.currentTime+0.18);
+  o.connect(g);g.connect(actx7.destination);o.start();o.stop(actx7.currentTime+0.2);
+ }catch(e){}
+}
+function pant(){
+ if(!actx7)return;
+ try{
+  const len=actx7.sampleRate*0.32,buf=actx7.createBuffer(1,len,actx7.sampleRate);
+  const d=buf.getChannelData(0);
+  for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.sin(i/len*Math.PI)*0.5;
+  const src=actx7.createBufferSource();src.buffer=buf;
+  const f=actx7.createBiquadFilter();f.type='bandpass';f.frequency.value=1100;
+  const g=actx7.createGain();g.gain.value=0.16;
+  src.connect(f);f.connect(g);g.connect(actx7.destination);src.start();
+ }catch(e){}
+}
+function isStorm7(){
+ try{const w=WEATHERS[STATE.weatherIdx];return w&&/雨|雷|暴/.test(w.name||'');}catch(e){return false;}
+}
+let lastY7=camera.position.y,vy7=0,lastPant=0,lastEnemyStep=0,airTime=0;
+setInterval(function(){try{
+ const now=Date.now();
+ const gy=getTerrainHeight(camera.position.x,camera.position.z);
+ const newVy=(camera.position.y-lastY7)/0.08;lastY7=camera.position.y;
+ const grounded=camera.position.y<gy+2.6;
+ if(!grounded)airTime+=0.08;
+ if(vy7<-11&&grounded&&STATE.mode==='combat'&&airTime>0.7){
+  const dmg=Math.min(42,Math.round((-vy7-11)*2.4));
+  if(dmg>2){
+   if(STATE.player.shield>0)STATE.player.shield=Math.max(0,STATE.player.shield-dmg);
+   else STATE.player.hp=Math.max(1,STATE.player.hp-dmg);
+   thud(0.4,64);
+   if(typeof showToast==='function')showToast('🦵 摔落受傷 -'+dmg,'text-rose-300');
+  }
+ }
+ if(grounded)airTime=0;
+ vy7=newVy;
+ // 喘氣
+ const stam=STATE.player.stamina;
+ if(stam!==undefined&&stam<26&&now-lastPant>1500){lastPant=now;pant();}
+ // 敵人腳步聲
+ let nearest=1e9;
+ enemies.forEach(function(e){
+  const d=e.position.distanceTo(camera.position);
+  if(d<nearest)nearest=d;
+ });
+ if(nearest<17&&now-lastEnemyStep>620){
+  lastEnemyStep=now;thud(0.05+(17-nearest)*0.008,72);
+ }
+ // 鏡頭雨滴/水下
+ const underwater=camera.position.y<0.55;
+ if(underwater){
+  lens.style.background='rgba(8,80,120,0.45)';
+  lens.style.opacity=1;
+ }else{
+  lens.style.background=drops.slice(0,-1);
+  lens.style.opacity=isStorm7()?0.85:0;
+ }
+ // 飄雪(雪山/高處) 風沙(沙漠)
+ const nearSnow=Math.hypot(camera.position.x,camera.position.z+195)<85||gy>14;
+ const nearDesert=Math.hypot(camera.position.x-128,camera.position.z-66)<52;
+ snowPts.material.opacity+=((nearSnow?0.9:0)-snowPts.material.opacity)*0.06;
+ sandPts.material.opacity+=((nearDesert?0.75:0)-sandPts.material.opacity)*0.06;
+ [snowPts,sandPts].forEach(function(pts,pi){
+  if(pts.material.opacity<0.02)return;
+  const pos=pts.geometry.attributes.position;
+  for(let i=0;i<pos.count;i++){
+   let x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+   y-=pi===0?0.09:0.02;
+   x+=pi===0?Math.sin(now/700+i)*0.03:0.34;
+   z+=pi===0?0.02:0.1;
+   if(y<camera.position.y-3||Math.hypot(x-camera.position.x,z-camera.position.z)>52){
+    x=camera.position.x+(Math.random()-0.5)*46;
+    y=camera.position.y+6+Math.random()*12;
+    z=camera.position.z+(Math.random()-0.5)*46;
+   }
+   pos.setXYZ(i,x,y,z);
+  }
+  pos.needsUpdate=true;
+ });
+ // 高空風聲
+ if(windGain7){
+  const alt=Math.max(0,camera.position.y-gy);
+  const target=Math.min(0.16,alt*0.0035)+(nearDesert?0.05:0);
+  windGain7.gain.value+=(target-windGain7.gain.value)*0.1;
+ }
+}catch(e){}},80);
 }catch(e){}})();
 </script>
 </body>
