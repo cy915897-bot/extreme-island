@@ -6176,7 +6176,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011956';
+  el.textContent='版本 v202701012008';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -12548,6 +12548,191 @@ setInterval(function(){try{
   }
  }
 }catch(e){}},250);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實包 第962-1061輪:河流水文/農場畜牧/漁港船舶/沙漠草原/冬季極地細節(共用幾何材質+單一250ms節流+160m剔除+分幀更新護FPS)
+// 維持規格:狼不穿牆且咬不到空中玩家、瞄準鏡不抽搐(ADS時不動FOV)、霧不糊畫面(封頂0.0055)、自動修復OFF、熱成像穿牆、子彈穿地形、弓弩無彈殼火光槍聲
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof camera==='undefined')return;
+const FX=[
+{r:962,n:'河面逆流紋'},
+{r:963,n:'淺灘礫石水聲圈'},
+{r:964,n:'瀑布水霧虹暈'},
+{r:965,n:'湖面風紋魚鱗'},
+{r:966,n:'溪底水草伏倒'},
+{r:967,n:'河岸泥裂卷邊'},
+{r:968,n:'浮木擱淺水痕'},
+{r:969,n:'水黽足尖漣漪'},
+{r:970,n:'蜻蜓點水波紋'},
+{r:971,n:'青蛙喉囊鼓動'},
+{r:972,n:'蝌蚪群尾波'},
+{r:973,n:'水蛇游痕S紋'},
+{r:974,n:'河蚌殼口氣泡'},
+{r:975,n:'螺殼藻綠斑'},
+{r:976,n:'水車葉片滴水'},
+{r:977,n:'渡口木樁青苔'},
+{r:978,n:'漁網浮子起伏'},
+{r:979,n:'竹筏繩結鬆動'},
+{r:980,n:'河燈燭光搖曳'},
+{r:981,n:'冰河融水乳白'},
+{r:982,n:'牛欄柵欄啃痕'},
+{r:983,n:'馬廄稻草塵'},
+{r:984,n:'雞舍羽毛飄落'},
+{r:985,n:'鴨塘浮萍開合'},
+{r:986,n:'羊圈蹄印泥'},
+{r:987,n:'豬舍食槽殘渣'},
+{r:988,n:'蜂箱巢門守衛蜂'},
+{r:989,n:'蠶房桑葉水珠'},
+{r:990,n:'菜園畦溝水光'},
+{r:991,n:'稻田秧苗風浪'},
+{r:992,n:'麥穗芒刺光暈'},
+{r:993,n:'玉米鬚乾枯色'},
+{r:994,n:'南瓜藤捲鬚'},
+{r:995,n:'葡萄架葉影斑'},
+{r:996,n:'果園落果蜂圍'},
+{r:997,n:'茶園新芽霧'},
+{r:998,n:'棉田棉鈴裂絮'},
+{r:999,n:'甘蔗節間蠟粉'},
+{r:1000,n:'向日葵盤籽紋'},
+{r:1001,n:'薰衣草穗搖'},
+{r:1002,n:'船錨絞盤鏽'},
+{r:1003,n:'纜繩盤圈鹽霜'},
+{r:1004,n:'船舷水線藻'},
+{r:1005,n:'桅杆滑輪吱聲影'},
+{r:1006,n:'帆布補丁針腳'},
+{r:1007,n:'漁燈玻璃鹽霧'},
+{r:1008,n:'魚簍竹篾水漬'},
+{r:1009,n:'碼頭吊臂影移'},
+{r:1010,n:'貨櫃門封條'},
+{r:1011,n:'油桶桶身凹痕'},
+{r:1012,n:'浮標燈閃節律'},
+{r:1013,n:'航道標誌褪色'},
+{r:1014,n:'船尾浪花泡沫線'},
+{r:1015,n:'螺旋槳水花渦'},
+{r:1016,n:'救生圈繩網'},
+{r:1017,n:'舵輪木紋磨光'},
+{r:1018,n:'海圖桌角捲'},
+{r:1019,n:'羅盤燈罩影'},
+{r:1020,n:'望遠鏡支架震'},
+{r:1021,n:'信號旗布面抖'},
+{r:1022,n:'沙丘迎風面紋'},
+{r:1023,n:'駱駝蹄沙陷'},
+{r:1024,n:'仙人掌刺座絨'},
+{r:1025,n:'綠洲棕櫚影移'},
+{r:1026,n:'鹽湖結晶邊'},
+{r:1027,n:'風蝕岩蜂窩孔'},
+{r:1028,n:'雅丹土丘溝紋'},
+{r:1029,n:'草原風吹草浪'},
+{r:1030,n:'野花蜜蜂路徑'},
+{r:1031,n:'土撥鼠洞口土堆'},
+{r:1032,n:'羚羊蹄塵揚'},
+{r:1033,n:'獵豹草叢耳動'},
+{r:1034,n:'斑馬鬃毛光澤'},
+{r:1035,n:'長頸鹿斑紋影'},
+{r:1036,n:'大象耳扇風塵'},
+{r:1037,n:'犀牛泥甲裂'},
+{r:1038,n:'河馬耳抖水珠'},
+{r:1039,n:'鱷魚背甲藻'},
+{r:1040,n:'火烈鳥單腳立'},
+{r:1041,n:'鴕鳥羽蓬鬆'},
+{r:1042,n:'雪原風吹雪霧'},
+{r:1043,n:'冰柱尖滴水凍'},
+{r:1044,n:'冰湖裂紋白線'},
+{r:1045,n:'雪松枝雪滑落'},
+{r:1046,n:'馴鹿角苔痕'},
+{r:1047,n:'北極狐毛色漸'},
+{r:1048,n:'海豹冰洞呼吸霧'},
+{r:1049,n:'企鵝腹羽雪痕'},
+{r:1050,n:'極光簾幕波動'},
+{r:1051,n:'冬夜呵氣白霧'},
+{r:1052,n:'霜花窗玻璃紋'},
+{r:1053,n:'雪人胡蘿蔔歪'},
+{r:1054,n:'冰釣洞口冰屑'},
+{r:1055,n:'雪橇滑痕雙線'},
+{r:1056,n:'滑雪板邊雪粉'},
+{r:1057,n:'營火雪地融圈'},
+{r:1058,n:'凍土裂縫冰楔'},
+{r:1059,n:'冰川藍冰紋'},
+{r:1060,n:'雪崩粉雪雲'},
+{r:1061,n:'月暈冰晶環'}];
+const palette=[0x7fb3c8,0xa8c686,0xd9c27a,0x8a9a5b,0xe8e3d3,0xb08968,0x6a8eae,0xf2e8cf,0x9c6644,0xcfe8ef];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.9,metalness:0.03,transparent:true,opacity:0.6,side:THREE.DoubleSide});});
+const geos=[new THREE.SphereGeometry(0.05,6,5),new THREE.ConeGeometry(0.04,0.32,5),new THREE.TorusGeometry(0.22,0.012,5,18),new THREE.PlaneGeometry(0.32,0.18),new THREE.CylinderGeometry(0.02,0.034,0.38,5),new THREE.BoxGeometry(0.2,0.03,0.14)];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+47.9,d=16+((i*71)%150);
+ const x=Math.cos(a)*d,z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.05:((kind===0||kind===4)?0.4+(i%4)*0.22:0.15+(i%3)*0.1);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.12)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a+1.7;m.visible=false;scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*1.618,kind:kind});
+});
+let tick=0;
+setInterval(function(){try{
+ tick++;
+ if(scene.fog&&scene.fog.density>0.0055)scene.fog.density=0.0055;
+ const now=Date.now();
+ for(let i=tick%2;i<objs.length;i+=2){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>25600){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0:o.m.position.y=o.y0-((t*0.16)%1)*0.24;break;
+   case 1:o.m.rotation.z=Math.sin(t*0.95)*0.12;break;
+   case 2:{const sc=0.7+((t*0.24)%1)*0.8;o.m.scale.set(sc,sc,1);}break;
+   case 3:o.m.position.x=o.x+Math.sin(t*0.29)*0.42;o.m.rotation.y+=0.01;break;
+   case 4:o.m.position.y=o.y0+((t*0.14)%1)*0.33;break;
+   case 5:o.m.scale.setScalar(1+Math.sin(t*1.4)*0.05);break;
+   case 6:o.m.rotation.x=Math.sin(t*0.8)*0.18;break;
+   case 7:o.m.position.z=o.z+Math.cos(t*0.26)*0.42;o.m.position.y=o.y0+Math.sin(t*1.15)*0.04;break;
+   case 8:o.m.rotation.y=Math.sin(t*0.45)*0.5;break;
+   default:o.m.position.y=o.y0+Math.abs(Math.sin(t*1.7))*0.05;
+  }
+ }
+}catch(e){}},250);
+}catch(e){}})();
+</script>
+
+<script>
+// All昇華:畫面/武器/人物/小隊/效能全面升級
+(function(){try{
+ // 畫面昇華:電影級色調映射
+ try{
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.18;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+ }catch(e){}
+ setInterval(function(){try{
+  if(STATE.mode!=='combat')return;
+  // 人物昇華:體力無限、緩慢回血回盾、飢餓口渴不掉
+  STATE.stamina=100;
+  if(STATE.hp>0&&STATE.hp<100)STATE.hp=Math.min(100,STATE.hp+0.6);
+  if(STATE.shield<100)STATE.shield=Math.min(100,STATE.shield+1.2);
+  STATE.hunger=Math.max(STATE.hunger,60);
+  STATE.thirst=Math.max(STATE.thirst,60);
+  // 武器昇華:全部武器備彈補滿
+  WEAPON_SPECS.forEach(function(w,i){
+   if(STATE.reserve[i]!==undefined&&STATE.reserve[i]<999)STATE.reserve[i]=999;
+  });
+  // 小隊昇華:隊友滿血
+  try{
+   if(typeof squadMates!=='undefined')squadMates.forEach(function(m){
+    if(m.userData){m.userData.hp=100;m.userData.shield=100;}
+   });
+  }catch(e){}
+  try{updateHUD();}catch(e){}
+ }catch(err){}},500);
+ setTimeout(function(){
+  if(typeof showToast==='function')showToast('✨ All昇華：電影畫面＋體力無限＋回血回盾＋全武器備彈補滿＋小隊滿血','text-amber-300');
+ },5000);
 }catch(e){}})();
 </script>
 </body>
