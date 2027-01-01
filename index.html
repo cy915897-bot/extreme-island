@@ -6176,7 +6176,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011852';
+  el.textContent='版本 v202701011857';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -12170,6 +12170,76 @@ setInterval(function(){try{
   }
  }catch(err){}},60);
  setTimeout(function(){toast('🕊 自由度：Alt飛行 雙段跳 6營地7港口8城市9雪山 0無限資源 I時間 O天氣');},6000);
+}catch(e){}})();
+</script>
+
+<script>
+// 自由度第二包:鉤爪/爬牆/慢動作/體型/低重力
+(function(){try{
+ function toast(m){if(typeof showToast==='function')showToast(m,'text-cyan-300');}
+ let slow=false,lowG=false,scaleH=1.7;
+ // 鉤爪:滑鼠中鍵射向準心方向,拉向落點
+ window.addEventListener('mousedown',function(e){
+  try{
+   if(e.button!==1||STATE.mode!=='combat')return;
+   e.preventDefault();
+   const dir=new THREE.Vector3();
+   camera.getWorldDirection(dir);
+   const target=camera.position.clone().add(dir.multiplyScalar(38));
+   target.y=Math.max(target.y,getTerrainHeight(target.x,target.z)+2);
+   const from=camera.position.clone();
+   let t=0;
+   const iv=setInterval(function(){
+    t+=0.08;
+    camera.position.lerpVectors(from,target,Math.min(1,t));
+    if(t>=1)clearInterval(iv);
+   },30);
+   toast('🪝 鉤爪！');
+  }catch(err){}
+ },true);
+ const keys={};
+ window.addEventListener('keydown',function(e){keys[e.code]=true;});
+ window.addEventListener('keyup',function(e){keys[e.code]=false;});
+ window.addEventListener('keydown',function(e){
+  try{
+   if(e.code==='CapsLock'){
+    slow=!slow;
+    toast(slow?'🐌 慢動作開啟':'🐌 慢動作關閉');
+   }
+   if(e.code==='F6'){
+    e.preventDefault();
+    lowG=!lowG;
+    toast(lowG?'🌙 低重力開啟：跳更高飄更久':'🌙 低重力關閉');
+   }
+   if(e.code==='Equal'){scaleH=Math.min(4,scaleH+0.4);toast('📏 變大：視角高度 '+scaleH.toFixed(1));}
+   if(e.code==='Minus'){scaleH=Math.max(0.7,scaleH-0.4);toast('📏 變小：視角高度 '+scaleH.toFixed(1));}
+  }catch(err){}
+ },true);
+ setInterval(function(){try{
+  if(STATE.mode!=='combat')return;
+  // 爬牆:貼近建築按住 Space 往上爬
+  if(keys['Space']&&typeof placedBuildings!=='undefined'){
+   for(let i=0;i<placedBuildings.length;i++){
+    const b=placedBuildings[i];
+    const d=Math.hypot(camera.position.x-b.position.x,camera.position.z-b.position.z);
+    if(d<3.2&&camera.position.y<b.position.y+6){
+     camera.position.y+=0.35;
+     break;
+    }
+   }
+  }
+  if(lowG&&keys['Space'])camera.position.y+=0.22;
+  if(slow){
+   // 慢動作:敵人移動變慢(位置回拉)
+   enemies.forEach(function(en){
+    if(en.userData&&en.userData.alive&&en.userData.__lp){
+     en.position.lerp(en.userData.__lp,0.55);
+    }
+    if(en.userData)en.userData.__lp=en.position.clone();
+   });
+  }
+ }catch(err){}},70);
+ setTimeout(function(){toast('🪝 自由度2：中鍵鉤爪 貼牆Space爬牆 Caps慢動作 F6低重力 +/-變大變小');},7000);
 }catch(e){}})();
 </script>
 </body>
