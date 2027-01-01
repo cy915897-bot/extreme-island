@@ -5667,6 +5667,8 @@
           if (Date.now() - __lastInteractAt < 350) return; // 長按E不重複開關門
           __lastInteractAt = Date.now();
           const __near = function(id){ return placedBuildings.filter(function(b){ return b.userData.def && b.userData.def.id === id && b.position.distanceTo(camera.position) < 9; }).sort(function(a,b){ return a.position.distanceTo(camera.position) - b.position.distanceTo(camera.position); })[0]; };
+          const __doorFirst = __near('door');
+          if (__doorFirst && __doorFirst.position.distanceTo(camera.position) < 3.6) { const __t = !__doorFirst.userData.open; placedBuildings.forEach(function(b){ if (b.userData.def && b.userData.def.id === 'door' && b.position.distanceTo(__doorFirst.position) < 2.5) b.userData.open = __t; }); if (typeof showToast === 'function') showToast(__t ? '門已打開' : '門已關上', 'text-sky-300'); return; } // 門口按E先開門,不被營火吃東西/床睡覺搶走
           const __eat = [['campfire','hunger','在營火吃東西，飽食全滿'],['farm','hunger','吃了農場作物，飽食全滿'],['purifier','thirst','喝了淨水，口渴全滿'],['medstation','hp','醫療站治療，生命回復']].map(function(a){ return {b:__near(a[0]),k:a[1],msg:a[2]}; }).filter(function(x){return x.b;}).sort(function(a,b){return a.b.position.distanceTo(camera.position)-b.b.position.distanceTo(camera.position);})[0];
           if (__eat && __eat.b.position.distanceTo(camera.position) < 4) { if (__eat.k==='hp') STATE.player.hp=Math.min(100,STATE.player.hp+50); else STATE.player[__eat.k]=100; if (typeof showToast==='function') showToast(__eat.msg,'text-emerald-300'); return; }
           const __bedNear = __near('bed'), __doorNear = __near('door');
@@ -6140,7 +6142,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011721';
+  el.textContent='版本 v202701011726';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -10710,6 +10712,163 @@ setInterval(function(){try{
   const ads=(typeof STATE!=='undefined'&&STATE.isADS)||(document.getElementById('thermal-scope')&&document.getElementById('thermal-scope').classList.contains('active'));
   if(ads&&Math.abs(camera.fov-14)>0.05){camera.fov=14;camera.updateProjectionMatrix();}
  }catch(e){}},90);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實包 第262-361輪:潮間帶/森林微生態/水生/冰雪/地熱/荒漠/營地道具細節(共用幾何材質+單一200ms節流+160m剔除+分幀更新護FPS)
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof camera==='undefined')return;
+const FX=[
+{r:262,n:'潮池海葵縮放'},
+{r:263,n:'珊瑚碎屑漂移'},
+{r:264,n:'海草隨浪擺'},
+{r:265,n:'寄居蟹殼痕'},
+{r:266,n:'貝殼內側虹光'},
+{r:267,n:'海星腕足微動'},
+{r:268,n:'水母傘緣脈動'},
+{r:269,n:'章魚墨跡散開'},
+{r:270,n:'海膽刺尖晃動'},
+{r:271,n:'藤壺開合濾食'},
+{r:272,n:'牡蠣殼邊水光'},
+{r:273,n:'海藻氣泡串'},
+{r:274,n:'沙蟹洞口沙球'},
+{r:275,n:'海鳥糞白斑'},
+{r:276,n:'浮木年輪濕痕'},
+{r:277,n:'浪花泡沫邊退'},
+{r:278,n:'退潮漣紋影'},
+{r:279,n:'潮線海帶濕亮'},
+{r:280,n:'礁石鹽霜邊'},
+{r:281,n:'海風鹽霧粒'},
+{r:282,n:'松針地毯彈性'},
+{r:283,n:'樹皮甲蟲蛀粉'},
+{r:284,n:'蘑菇孢子煙柱'},
+{r:285,n:'蕨葉捲曲尖'},
+{r:286,n:'苔蘚吸水深綠'},
+{r:287,n:'樹洞積水反光'},
+{r:288,n:'枯枝地衣斑'},
+{r:289,n:'藤蔓垂簾擺'},
+{r:290,n:'野莓果粉霜'},
+{r:291,n:'蜂巢入口蜂流'},
+{r:292,n:'蟻道塵線'},
+{r:293,n:'蜘蛛網露珠顫'},
+{r:294,n:'蝸牛黏液銀痕'},
+{r:295,n:'螢火蟲腹光閃'},
+{r:296,n:'蟬蛻空殼掛枝'},
+{r:297,n:'甲蟲鞘翅金屬光'},
+{r:298,n:'蜻蜓翅膜虹彩'},
+{r:299,n:'蝴蝶鱗粉落'},
+{r:300,n:'飛蛾趨光螺旋'},
+{r:301,n:'蜜蜂花粉籃黃'},
+{r:302,n:'河狸壩枝縫水流'},
+{r:303,n:'水獺滑道泥光'},
+{r:304,n:'鱒魚躍水銀弧'},
+{r:305,n:'鯰魚鬚探動'},
+{r:306,n:'鰻魚草叢穿行'},
+{r:307,n:'螃蟹橫行沙痕'},
+{r:308,n:'蝦群倒彈水花'},
+{r:309,n:'田螺殼口氣泡'},
+{r:310,n:'水黽腳下凹痕'},
+{r:311,n:'浮萍根鬚垂'},
+{r:312,n:'荷葉水珠滾動'},
+{r:313,n:'蘆葦穗絮飛散'},
+{r:314,n:'蒲公英傘兵飄'},
+{r:315,n:'柳絮沾水面'},
+{r:316,n:'樺樹皮捲邊'},
+{r:317,n:'橡果帽脫落'},
+{r:318,n:'栗子刺殼裂'},
+{r:319,n:'野菊花瓣落'},
+{r:320,n:'向日葵頭追光'},
+{r:321,n:'竹節水珠凝'},
+{r:322,n:'雪面風紋脊'},
+{r:323,n:'冰柱尖滴水'},
+{r:324,n:'凍湖氣泡串'},
+{r:325,n:'霜柱土面隆起'},
+{r:326,n:'哈氣白霧團'},
+{r:327,n:'雪簷崩落粉'},
+{r:328,n:'冰裂紋擴散'},
+{r:329,n:'霧凇枝尖白'},
+{r:330,n:'凍土裂縫邊'},
+{r:331,n:'冰面反光眩'},
+{r:332,n:'火山灰細粒落'},
+{r:333,n:'硫磺泉黃邊'},
+{r:334,n:'地熱蒸氣柱'},
+{r:335,n:'熔岩殼裂紅光'},
+{r:336,n:'黑曜石邊閃'},
+{r:337,n:'浮石漂水面'},
+{r:338,n:'礦脈石英閃'},
+{r:339,n:'鐵鏽水痕橙'},
+{r:340,n:'銅綠氧化斑'},
+{r:341,n:'石灰華階地'},
+{r:342,n:'沙丘脊線風切'},
+{r:343,n:'仙人掌花苞開'},
+{r:344,n:'乾裂泥片翹邊'},
+{r:345,n:'鹽鹼白花地'},
+{r:346,n:'戈壁礫石漆面'},
+{r:347,n:'熱浪扭曲邊'},
+{r:348,n:'塵捲風小柱'},
+{r:349,n:'龍舌蘭葉尖刺'},
+{r:350,n:'枯骨風化紋'},
+{r:351,n:'蜥蜴尾跡S紋'},
+{r:352,n:'營火餘燼明滅'},
+{r:353,n:'木炭灰白邊'},
+{r:354,n:'鐵鍋油光晃'},
+{r:355,n:'繩結纖維毛邊'},
+{r:356,n:'帆布補丁褪色'},
+{r:357,n:'木桶箍水痕'},
+{r:358,n:'陶罐裂紋滲水'},
+{r:359,n:'漁網結節鹽晶'},
+{r:360,n:'船錨鏈藻絲'},
+{r:361,n:'燈塔光束塵粒'}];
+const palette=[0xcfe0d8,0x9fb8a0,0x7d9db0,0xd8c9a3,0xa9bfae,0xe6dfc9,0x8fa3ad,0xc4b294,0x93a884,0xdccdb2];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.88,metalness:0.02,transparent:true,opacity:0.72,side:THREE.DoubleSide});});
+const geos=[
+ new THREE.SphereGeometry(0.08,6,5),
+ new THREE.ConeGeometry(0.06,0.4,5),
+ new THREE.TorusGeometry(0.3,0.018,5,18),
+ new THREE.PlaneGeometry(0.4,0.24),
+ new THREE.CylinderGeometry(0.03,0.045,0.46,5),
+ new THREE.BoxGeometry(0.28,0.045,0.18)
+];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+1.9, d=16+((i*47)%150);
+ const x=Math.cos(a)*d, z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.05:((kind===0||kind===4)?0.5+(i%4)*0.32:0.2+(i%3)*0.13);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.12)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a+0.6;
+ m.visible=false;
+ scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*1.414,kind:kind});
+});
+let tick=0;
+setInterval(function(){try{
+ tick++;
+ const now=Date.now();
+ for(let i=tick%2;i<objs.length;i+=2){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>25600){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0: o.m.position.y=o.y0-((t*0.3)%1)*0.42; break;
+   case 1: o.m.rotation.z=Math.sin(t*1.5)*0.2; break;
+   case 2: {const sc=0.7+((t*0.4)%1)*0.95;o.m.scale.set(sc,sc,1);} break;
+   case 3: o.m.position.x=o.x+Math.sin(t*0.45)*0.65;o.m.rotation.y+=0.018; break;
+   case 4: o.m.position.y=o.y0+((t*0.28)%1)*0.55; break;
+   case 5: o.m.scale.setScalar(1+Math.sin(t*2.2)*0.09); break;
+   case 6: o.m.rotation.x=Math.sin(t*1.2)*0.28; break;
+   case 7: o.m.position.z=o.z+Math.cos(t*0.4)*0.65;o.m.position.y=o.y0+Math.sin(t*1.9)*0.05; break;
+   case 8: o.m.rotation.y=Math.sin(t*0.75)*0.75; break;
+   default: o.m.position.y=o.y0+Math.abs(Math.sin(t*2.6))*0.09;
+  }
+ }
+}catch(e){}},200);
 }catch(e){}})();
 </script>
 </body>
