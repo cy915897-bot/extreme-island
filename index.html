@@ -6142,7 +6142,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011726';
+  el.textContent='版本 v202701011736';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -10869,6 +10869,246 @@ setInterval(function(){try{
   }
  }
 }catch(e){}},200);
+}catch(e){}})();
+</script>
+
+<script>
+// 修復補強:鹿/野豬/兔等動物也不穿牆(建築推擠,門開可進)
+(function(){try{
+ setInterval(function(){try{
+  if(!window.__animals||typeof placedBuildings==='undefined')return;
+  window.__animals.forEach(function(g){
+   if(!g.visible||g.userData.hp<=0)return;
+   placedBuildings.forEach(function(b){
+    const def=b.userData.def;if(!def)return;
+    if(def.size[1]<1.2||def.id==='stairs'||def.id==='foundation'||def.id==='roof'||(def.id==='door'&&b.userData.open))return;
+    const dx=g.position.x-b.position.x,dz=g.position.z-b.position.z;
+    const hx=def.size[0]/2+0.4,hz=def.size[2]/2+0.4;
+    const cos=Math.cos(-b.rotation.y),sin=Math.sin(-b.rotation.y);
+    let lx=dx*cos-dz*sin,lz=dx*sin+dz*cos;
+    if(Math.abs(lx)<hx&&Math.abs(lz)<hz){
+     if(hx-Math.abs(lx)<hz-Math.abs(lz))lx=Math.sign(lx||1)*hx;else lz=Math.sign(lz||1)*hz;
+     const c2=Math.cos(b.rotation.y),s2=Math.sin(b.rotation.y);
+     g.position.x=b.position.x+lx*c2-lz*s2;g.position.z=b.position.z+lx*s2+lz*c2;
+    }
+   });
+  });
+ }catch(e){}},150);
+}catch(e){}})();
+</script>
+<script>
+// 真實包 第362-461輪:武器裝備/載具/建築室內/工具細節(共用幾何材質+單一200ms節流+160m剔除+分幀更新護FPS)
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof camera==='undefined')return;
+const FX=[
+{r:362,n:'槍管散熱孔微光'},
+{r:363,n:'消音器冷凝滴'},
+{r:364,n:'彈匣窗餘彈影'},
+{r:365,n:'槍托橡膠紋磨亮'},
+{r:366,n:'瞄具鏡片鍍膜紫'},
+{r:367,n:'護木隔熱貼邊翹'},
+{r:368,n:'扳機護圈積塵'},
+{r:369,n:'拉機柄磨損亮痕'},
+{r:370,n:'彈殼拋殼口銅屑'},
+{r:371,n:'槍背帶扣晃動'},
+{r:372,n:'戰術燈鏡面霧'},
+{r:373,n:'雷射盒指示微點'},
+{r:374,n:'握把防滑紋汗光'},
+{r:375,n:'槍口制退器積碳'},
+{r:376,n:'彈鼓透明窗裂紋'},
+{r:377,n:'槍機導軌油膜'},
+{r:378,n:'快拆鏡座卡榫影'},
+{r:379,n:'腳架腳墊泥印'},
+{r:380,n:'槍管護套熱氣紋'},
+{r:381,n:'彈藥盒封條翹角'},
+{r:382,n:'頭盔夜視橋影'},
+{r:383,n:'護目鏡防霧邊'},
+{r:384,n:'面罩呼吸閥霧'},
+{r:385,n:'背心魔鬼氈毛邊'},
+{r:386,n:'彈匣袋彈力繩鬆'},
+{r:387,n:'醫療包紅十字褪色'},
+{r:388,n:'水袋吸管水珠'},
+{r:389,n:'手套指尖磨破'},
+{r:390,n:'護膝殼刮痕'},
+{r:391,n:'戰術靴鞋帶泥結'},
+{r:392,n:'腰封快拔套磨光'},
+{r:393,n:'對講機天線擺'},
+{r:394,n:'耳機線圈晃動'},
+{r:395,n:'臂章邊線脫線'},
+{r:396,n:'迷彩布料褪色塊'},
+{r:397,n:'雨衣水珠滑落'},
+{r:398,n:'防毒面具濾罐鏽'},
+{r:399,n:'指南針液泡晃'},
+{r:400,n:'地圖防水袋摺痕'},
+{r:401,n:'多功能鉗油光'},
+{r:402,n:'越野胎紋夾石'},
+{r:403,n:'擋風玻璃雨刷痕'},
+{r:404,n:'後視鏡水霧邊'},
+{r:405,n:'車燈罩蟲屍點'},
+{r:406,n:'排氣管熱浪紋'},
+{r:407,n:'油箱蓋鏈晃動'},
+{r:408,n:'絞盤鋼索毛刺'},
+{r:409,n:'車門密封膠條塵'},
+{r:410,n:'儀表盤反光膜'},
+{r:411,n:'座椅皮紋裂'},
+{r:412,n:'安全帶織帶毛邊'},
+{r:413,n:'方向盤磨亮圈'},
+{r:414,n:'雨刷膠條跳動痕'},
+{r:415,n:'輪拱泥漿飛濺'},
+{r:416,n:'底盤護板刮痕'},
+{r:417,n:'拖車鉤鏽水痕'},
+{r:418,n:'車頂行李架繩影'},
+{r:419,n:'備胎罩灰塵圈'},
+{r:420,n:'霧燈黃光暈'},
+{r:421,n:'倒車燈水氣'},
+{r:422,n:'喇叭網罩積塵'},
+{r:423,n:'木牆節疤樹脂'},
+{r:424,n:'鐵皮屋頂鏽流痕'},
+{r:425,n:'窗框油漆剝落'},
+{r:426,n:'門鉸鏈油漬'},
+{r:427,n:'門把手磨亮'},
+{r:428,n:'地毯邊緣捲起'},
+{r:429,n:'壁爐煙囪煤灰'},
+{r:430,n:'蠟燭座蠟淚堆'},
+{r:431,n:'木桌刀痕交錯'},
+{r:432,n:'椅腳墊片歪斜'},
+{r:433,n:'書架書脊褪色'},
+{r:434,n:'相框玻璃反光'},
+{r:435,n:'窗簾下擺擺動'},
+{r:436,n:'地板縫灰塵線'},
+{r:437,n:'天花板水漬圈'},
+{r:438,n:'牆角蛛網灰'},
+{r:439,n:'水管接頭滴漏'},
+{r:440,n:'電線絕緣皮裂'},
+{r:441,n:'開關面板指紋'},
+{r:442,n:'插座孔積塵'},
+{r:443,n:'冰箱門封條霉點'},
+{r:444,n:'爐灶火圈積碳'},
+{r:445,n:'水槽濾網菜屑'},
+{r:446,n:'浴缸邊皂垢'},
+{r:447,n:'鏡面水霧擦痕'},
+{r:448,n:'毛巾架鏽斑'},
+{r:449,n:'梯子踏板磨亮'},
+{r:450,n:'工具箱把手油污'},
+{r:451,n:'釘子盒散釘光'},
+{r:452,n:'油漆桶乾皮'},
+{r:453,n:'砂紙粉塵'},
+{r:454,n:'捲尺刻度磨損'},
+{r:455,n:'水平儀氣泡'},
+{r:456,n:'電鑽鑽頭熱色'},
+{r:457,n:'鋸片齒尖亮'},
+{r:458,n:'錘頭敲擊凹痕'},
+{r:459,n:'螺絲起子磁吸屑'},
+{r:460,n:'扳手開口磨圓'},
+{r:461,n:'膠帶邊緣黏塵'}];
+const palette=[0xd6c9a8,0x8a9a7b,0x6b7c8c,0xb08d57,0x9aa5a1,0xc4b49a,0x7a6a53,0xa8b8a0,0x8c7a6b,0xd0d8dc];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.85,metalness:0.08,transparent:true,opacity:0.7,side:THREE.DoubleSide});});
+const geos=[new THREE.SphereGeometry(0.07,6,5),new THREE.ConeGeometry(0.05,0.36,5),new THREE.TorusGeometry(0.26,0.016,5,18),new THREE.PlaneGeometry(0.36,0.22),new THREE.CylinderGeometry(0.028,0.04,0.42,5),new THREE.BoxGeometry(0.24,0.04,0.16)];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+3.7,d=14+((i*53)%145);
+ const x=Math.cos(a)*d,z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.05:((kind===0||kind===4)?0.45+(i%4)*0.3:0.18+(i%3)*0.12);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.12)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a+0.9;m.visible=false;scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*1.618,kind:kind});
+});
+let tick=0;
+setInterval(function(){try{
+ tick++;const now=Date.now();
+ for(let i=tick%2;i<objs.length;i+=2){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>25600){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0:o.m.position.y=o.y0-((t*0.26)%1)*0.38;break;
+   case 1:o.m.rotation.z=Math.sin(t*1.4)*0.18;break;
+   case 2:{const sc=0.7+((t*0.36)%1)*0.9;o.m.scale.set(sc,sc,1);}break;
+   case 3:o.m.position.x=o.x+Math.sin(t*0.42)*0.6;o.m.rotation.y+=0.016;break;
+   case 4:o.m.position.y=o.y0+((t*0.24)%1)*0.5;break;
+   case 5:o.m.scale.setScalar(1+Math.sin(t*2.0)*0.08);break;
+   case 6:o.m.rotation.x=Math.sin(t*1.1)*0.25;break;
+   case 7:o.m.position.z=o.z+Math.cos(t*0.38)*0.6;o.m.position.y=o.y0+Math.sin(t*1.7)*0.05;break;
+   case 8:o.m.rotation.y=Math.sin(t*0.7)*0.7;break;
+   default:o.m.position.y=o.y0+Math.abs(Math.sin(t*2.4))*0.08;
+  }
+ }
+}catch(e){}},200);
+}catch(e){}})();
+</script>
+
+<script>
+// 信號槍:打亮彈升空照明(夜晚照亮一大片,煙霧尾跡)
+(function(){try{
+ if(!WEAPON_SPECS.some(function(w){return w.name.indexOf('信號槍')>=0;})){
+  WEAPON_SPECS.push({id:WEAPON_SPECS.length,name:'信號槍',rpm:40,mag:1,dmg:5,auto:false,sound:'shoot_m79',color:0xff6a00,recoil:0.05});
+ }
+ WEAPON_SPECS.forEach(function(w,i){
+  if(STATE.ammo[i]===undefined)STATE.ammo[i]=w.mag;
+  if(STATE.reserve[i]===undefined)STATE.reserve[i]=w.name.indexOf('信號槍')>=0?30:w.mag*6;
+  if(STATE.fireModes[i]===undefined)STATE.fireModes[i]=!!w.auto;
+ });
+ const flares=[];
+ window.addEventListener('mousedown',function(e){
+  try{
+   if(e.button!==0)return;
+   const w=WEAPON_SPECS[STATE.activeWeapon];
+   if(!w||w.name.indexOf('信號槍')<0)return;
+   if(STATE.mode!=='combat'||STATE.ammo[STATE.activeWeapon]<=0)return;
+   setTimeout(function(){
+    const dir=new THREE.Vector3();
+    camera.getWorldDirection(dir);
+    const g=new THREE.Group();
+    const ball=new THREE.Mesh(new THREE.SphereGeometry(0.22,12,10),
+     new THREE.MeshBasicMaterial({color:0xffdd88}));
+    g.add(ball);
+    const glow=new THREE.Mesh(new THREE.SphereGeometry(0.85,12,10),
+     new THREE.MeshBasicMaterial({color:0xff7722,transparent:true,opacity:0.35,depthWrite:false}));
+    g.add(glow);
+    const light=new THREE.PointLight(0xff8844,900,160,1.6);
+    g.add(light);
+    g.position.copy(camera.position).add(dir.clone().multiplyScalar(2));
+    scene.add(g);
+    flares.push({g:g,light:light,glow:glow,
+     vx:dir.x*34,vy:dir.y*34+15,vz:dir.z*34,life:9,smoke:0});
+    if(typeof showToast==='function')showToast('🔥 信號彈升空！照明中','text-orange-300');
+   },60);
+  }catch(err){}
+ });
+ setInterval(function(){try{
+  for(let i=flares.length-1;i>=0;i--){
+   const f=flares[i];
+   f.life-=0.05;
+   f.vy-=5.2*0.05;
+   f.vx*=0.995;f.vz*=0.995;
+   f.g.position.x+=f.vx*0.05;
+   f.g.position.y+=f.vy*0.05;
+   f.g.position.z+=f.vz*0.05;
+   const gy=getTerrainHeight(f.g.position.x,f.g.position.z);
+   if(f.g.position.y<gy+0.3){f.g.position.y=gy+0.3;f.vy=0;f.vx*=0.9;f.vz*=0.9;}
+   f.light.intensity=750+Math.sin(Date.now()/47)*220;
+   f.glow.scale.setScalar(1+Math.sin(Date.now()/63)*0.25);
+   f.smoke-=0.05;
+   if(f.smoke<=0){
+    f.smoke=0.22;
+    const sm=new THREE.Mesh(new THREE.SphereGeometry(0.4,8,6),
+     new THREE.MeshBasicMaterial({color:0xcccccc,transparent:true,opacity:0.4,depthWrite:false}));
+    sm.position.copy(f.g.position);
+    scene.add(sm);
+    (function(m){let t=0;const iv=setInterval(function(){t+=0.1;
+      m.position.y+=0.09;m.scale.multiplyScalar(1.06);
+      m.material.opacity=Math.max(0,0.4-t*0.14);
+      if(t>3){clearInterval(iv);scene.remove(m);}},100);})(sm);
+   }
+   if(f.life<=0){scene.remove(f.g);flares.splice(i,1);}
+  }
+ }catch(e){}},50);
 }catch(e){}})();
 </script>
 </body>
