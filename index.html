@@ -6165,7 +6165,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011791';
+  el.textContent='版本 v202701011796';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -11099,7 +11099,7 @@ setInterval(function(){try{
     g.position.copy(camera.position).add(dir.clone().multiplyScalar(2));
     scene.add(g);
     flares.push({g:g,light:light,glow:glow,
-     vx:dir.x*34,vy:dir.y*34+15,vz:dir.z*34,life:10,smoke:0});
+     vx:dir.x*22,vy:dir.y*22+17,vz:dir.z*22,life:10,smoke:0});
     if(typeof showToast==='function')showToast('🔥 信號彈升空！照明中','text-orange-300');
    },60);
   }catch(err){}
@@ -11108,25 +11108,26 @@ setInterval(function(){try{
   for(let i=flares.length-1;i>=0;i--){
    const f=flares[i];
    f.life-=0.05;
-   f.vy-=5.2*0.05;
-   f.vx*=0.995;f.vz*=0.995;
+   f.vy-=7.5*0.05;
+   if(f.vy<-3.2)f.vy=-3.2; // 緩降傘:慢慢飄落照明
+   f.vx*=0.985;f.vz*=0.985;
    f.g.position.x+=f.vx*0.05;
    f.g.position.y+=f.vy*0.05;
    f.g.position.z+=f.vz*0.05;
    const gy=getTerrainHeight(f.g.position.x,f.g.position.z);
    if(f.g.position.y<gy+0.3){f.g.position.y=gy+0.3;f.vy=0;f.vx*=0.9;f.vz*=0.9;}
    f.light.intensity=5200+Math.sin(Date.now()/47)*1400;
-   f.glow.scale.setScalar(1+Math.sin(Date.now()/63)*0.25);
+   f.glow.scale.setScalar(1.7+Math.sin(Date.now()/63)*0.4);
    f.smoke-=0.05;
    if(f.smoke<=0){
     f.smoke=0.22;
-    const sm=new THREE.Mesh(new THREE.SphereGeometry(0.4,8,6),
-     new THREE.MeshBasicMaterial({color:0xcccccc,transparent:true,opacity:0.4,depthWrite:false}));
+    const sm=new THREE.Mesh(new THREE.SphereGeometry(0.55,8,6),
+     new THREE.MeshBasicMaterial({color:0xffaa55,transparent:true,opacity:0.75,depthWrite:false,blending:THREE.AdditiveBlending}));
     sm.position.copy(f.g.position);
     scene.add(sm);
     (function(m){let t=0;const iv=setInterval(function(){t+=0.1;
       m.position.y+=0.09;m.scale.multiplyScalar(1.06);
-      m.material.opacity=Math.max(0,0.4-t*0.14);
+      m.material.opacity=Math.max(0,0.75-t*0.26);
       if(t>3){clearInterval(iv);scene.remove(m);}},100);})(sm);
    }
    if(f.life<=0){scene.remove(f.g);flares.splice(i,1);}
