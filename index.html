@@ -6165,7 +6165,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011786';
+  el.textContent='版本 v202701011791';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -11088,13 +11088,13 @@ setInterval(function(){try{
     const dir=new THREE.Vector3();
     camera.getWorldDirection(dir);
     const g=new THREE.Group();
-    const ball=new THREE.Mesh(new THREE.SphereGeometry(0.22,12,10),
+    const ball=new THREE.Mesh(new THREE.SphereGeometry(0.38,14,12),
      new THREE.MeshBasicMaterial({color:0xffdd88}));
     g.add(ball);
-    const glow=new THREE.Mesh(new THREE.SphereGeometry(0.85,12,10),
-     new THREE.MeshBasicMaterial({color:0xff7722,transparent:true,opacity:0.35,depthWrite:false}));
+    const glow=new THREE.Mesh(new THREE.SphereGeometry(2.1,16,12),
+     new THREE.MeshBasicMaterial({color:0xff8833,transparent:true,opacity:0.55,depthWrite:false,blending:THREE.AdditiveBlending}));
     g.add(glow);
-    const light=new THREE.PointLight(0xff8844,900,160,1.6);
+    const light=new THREE.PointLight(0xff9955,6000,420,1.15);
     g.add(light);
     g.position.copy(camera.position).add(dir.clone().multiplyScalar(2));
     scene.add(g);
@@ -11115,7 +11115,7 @@ setInterval(function(){try{
    f.g.position.z+=f.vz*0.05;
    const gy=getTerrainHeight(f.g.position.x,f.g.position.z);
    if(f.g.position.y<gy+0.3){f.g.position.y=gy+0.3;f.vy=0;f.vx*=0.9;f.vz*=0.9;}
-   f.light.intensity=750+Math.sin(Date.now()/47)*220;
+   f.light.intensity=5200+Math.sin(Date.now()/47)*1400;
    f.glow.scale.setScalar(1+Math.sin(Date.now()/63)*0.25);
    f.smoke-=0.05;
    if(f.smoke<=0){
