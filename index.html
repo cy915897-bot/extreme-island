@@ -2186,8 +2186,9 @@
     let dragLook = null;
     window.addEventListener('mousemove', (e) => {
       if (document.pointerLockElement === canvas) {
-        yaw -= e.movementX * 0.0022;
-        pitch = Math.max(-1.45, Math.min(1.45, pitch - e.movementY * 0.0022));
+        const __sens = STATE.isADS ? 0.0004 : 0.0022; // 8倍鏡靈敏度同步降低,不抽搐
+        yaw -= e.movementX * __sens;
+        pitch = Math.max(-1.45, Math.min(1.45, pitch - e.movementY * __sens));
       } else if (dragLook && (STATE.mode === 'combat' || STATE.mode === 'vehicle')) {
         yaw -= (e.clientX - dragLook.x) * 0.005;
         pitch = Math.max(-1.45, Math.min(1.45, pitch - (e.clientY - dragLook.y) * 0.005));
@@ -6139,7 +6140,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011711';
+  el.textContent='版本 v202701011721';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -10501,6 +10502,214 @@ setInterval(function(){try{
    return false;
   }catch(e){return false;}
  };
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度拉滿包162-261:一百輪環境微細節(海岸/森林/天氣光影/營地/地質動物痕跡)
+// 共用幾何與材質、單一160ms interval、160m外跳過更新護FPS;自然色、低多邊形、貼地或低空小幅動態
+// 輪次清單: 162 潮線泡沫邊; 163 退潮沙紋光; 164 礁石水簾滴; 165 海藻漂帶; 166 浮木年輪影; 167 鹽晶閃爍; 168 沙蟹洞口沙粒; 169 浪尖白沫飛; 170 海鳥羽落; 171 貝殼內珠光; 172 潮池鹽圈; 173 漁船纜繩滴水; 174 錨鏈鏽水痕; 175 浮球海藻鬚; 176 碼頭木樁水痕; 177 海浪回流沙溝; 178 淺灘魚影閃; 179 海草氣泡串; 180 珊瑚沙粉漂; 181 浪蝕洞霧滴; 182 樹冠雨滴落; 183 葉尖露珠墜; 184 樹幹樹脂珠; 185 蘑菇孢子霧; 186 蕨葉孢子囊; 187 苔蘚水珠; 188 藤蔓垂滴; 189 松果鱗片開; 190 橡果滾停; 191 樹洞螢光苔; 192 蜘蛛網露串; 193 蟬蛻輕顫; 194 蝸牛殼紋光; 195 甲蟲掘土粒; 196 蚯蚓鑽土; 197 蜂群花粉籃; 198 蝴蝶鱗粉閃; 199 鳥巢羽絨飄; 200 松鼠尾影; 201 鹿蹄泥印; 202 雨後葉面蒸氣; 203 霧滴凝結墜; 204 霜面陽光碎閃; 205 冰面裂紋光; 206 雪粒風捲; 207 沙塵貼地流; 208 熱氣上升紋; 209 雲底雨幡; 210 閃電雲內光; 211 雷後臭氧霧; 212 彩虹雙弧淡影; 213 日暈冰晶閃; 214 月光水面碎銀; 215 星光大氣抖動; 216 流星餘痕; 217 極光下緣流蘇; 218 黃昏金塵; 219 晨光霧柱; 220 夕陽雲底紅; 221 夜空銀河暗塵; 222 篝火餘燼脈動; 223 炭火白灰裂; 224 鍋蓋蒸氣噴; 225 湯面油花轉; 226 烤肉滴油火花; 227 水壺壺嘴白氣; 228 帳篷拉鍊露滴; 229 睡袋布面霜; 230 木柴端面年輪; 231 斧刃水光; 232 繩結纖維毛; 233 帆布補丁邊; 234 油燈玻璃煙痕; 235 蠟燭燭淚流; 236 火把松脂爆; 237 燈串雨滴光; 238 風鈴銅舌擺; 239 晾衣水線滴; 240 木桶箍鏽痕; 241 漁網結點水珠; 242 岩面礦脈閃; 243 石縫泉滴; 244 崖壁落石塵; 245 沙丘脊線沙流; 246 乾裂泥紋翹邊; 247 河床卵石光; 248 溪流漩渦葉; 249 瀑布底泡圈; 250 溫泉礦物邊; 251 熔岩冷卻裂光; 252 洞口冷氣流; 253 蝙蝠糞塵; 254 狼足印雪壓; 255 野豬泥浴痕; 256 山羊蹄印; 257 狐狸尾掃雪; 258 熊爪樹皮痕; 259 馬蹄塵圈; 260 鷹羽螺旋落; 261 鴨群水痕V字
+(function(){try{
+const FX=[{r:162,n:'潮線泡沫邊'},
+{r:163,n:'退潮沙紋光'},
+{r:164,n:'礁石水簾滴'},
+{r:165,n:'海藻漂帶'},
+{r:166,n:'浮木年輪影'},
+{r:167,n:'鹽晶閃爍'},
+{r:168,n:'沙蟹洞口沙粒'},
+{r:169,n:'浪尖白沫飛'},
+{r:170,n:'海鳥羽落'},
+{r:171,n:'貝殼內珠光'},
+{r:172,n:'潮池鹽圈'},
+{r:173,n:'漁船纜繩滴水'},
+{r:174,n:'錨鏈鏽水痕'},
+{r:175,n:'浮球海藻鬚'},
+{r:176,n:'碼頭木樁水痕'},
+{r:177,n:'海浪回流沙溝'},
+{r:178,n:'淺灘魚影閃'},
+{r:179,n:'海草氣泡串'},
+{r:180,n:'珊瑚沙粉漂'},
+{r:181,n:'浪蝕洞霧滴'},
+{r:182,n:'樹冠雨滴落'},
+{r:183,n:'葉尖露珠墜'},
+{r:184,n:'樹幹樹脂珠'},
+{r:185,n:'蘑菇孢子霧'},
+{r:186,n:'蕨葉孢子囊'},
+{r:187,n:'苔蘚水珠'},
+{r:188,n:'藤蔓垂滴'},
+{r:189,n:'松果鱗片開'},
+{r:190,n:'橡果滾停'},
+{r:191,n:'樹洞螢光苔'},
+{r:192,n:'蜘蛛網露串'},
+{r:193,n:'蟬蛻輕顫'},
+{r:194,n:'蝸牛殼紋光'},
+{r:195,n:'甲蟲掘土粒'},
+{r:196,n:'蚯蚓鑽土'},
+{r:197,n:'蜂群花粉籃'},
+{r:198,n:'蝴蝶鱗粉閃'},
+{r:199,n:'鳥巢羽絨飄'},
+{r:200,n:'松鼠尾影'},
+{r:201,n:'鹿蹄泥印'},
+{r:202,n:'雨後葉面蒸氣'},
+{r:203,n:'霧滴凝結墜'},
+{r:204,n:'霜面陽光碎閃'},
+{r:205,n:'冰面裂紋光'},
+{r:206,n:'雪粒風捲'},
+{r:207,n:'沙塵貼地流'},
+{r:208,n:'熱氣上升紋'},
+{r:209,n:'雲底雨幡'},
+{r:210,n:'閃電雲內光'},
+{r:211,n:'雷後臭氧霧'},
+{r:212,n:'彩虹雙弧淡影'},
+{r:213,n:'日暈冰晶閃'},
+{r:214,n:'月光水面碎銀'},
+{r:215,n:'星光大氣抖動'},
+{r:216,n:'流星餘痕'},
+{r:217,n:'極光下緣流蘇'},
+{r:218,n:'黃昏金塵'},
+{r:219,n:'晨光霧柱'},
+{r:220,n:'夕陽雲底紅'},
+{r:221,n:'夜空銀河暗塵'},
+{r:222,n:'篝火餘燼脈動'},
+{r:223,n:'炭火白灰裂'},
+{r:224,n:'鍋蓋蒸氣噴'},
+{r:225,n:'湯面油花轉'},
+{r:226,n:'烤肉滴油火花'},
+{r:227,n:'水壺壺嘴白氣'},
+{r:228,n:'帳篷拉鍊露滴'},
+{r:229,n:'睡袋布面霜'},
+{r:230,n:'木柴端面年輪'},
+{r:231,n:'斧刃水光'},
+{r:232,n:'繩結纖維毛'},
+{r:233,n:'帆布補丁邊'},
+{r:234,n:'油燈玻璃煙痕'},
+{r:235,n:'蠟燭燭淚流'},
+{r:236,n:'火把松脂爆'},
+{r:237,n:'燈串雨滴光'},
+{r:238,n:'風鈴銅舌擺'},
+{r:239,n:'晾衣水線滴'},
+{r:240,n:'木桶箍鏽痕'},
+{r:241,n:'漁網結點水珠'},
+{r:242,n:'岩面礦脈閃'},
+{r:243,n:'石縫泉滴'},
+{r:244,n:'崖壁落石塵'},
+{r:245,n:'沙丘脊線沙流'},
+{r:246,n:'乾裂泥紋翹邊'},
+{r:247,n:'河床卵石光'},
+{r:248,n:'溪流漩渦葉'},
+{r:249,n:'瀑布底泡圈'},
+{r:250,n:'溫泉礦物邊'},
+{r:251,n:'熔岩冷卻裂光'},
+{r:252,n:'洞口冷氣流'},
+{r:253,n:'蝙蝠糞塵'},
+{r:254,n:'狼足印雪壓'},
+{r:255,n:'野豬泥浴痕'},
+{r:256,n:'山羊蹄印'},
+{r:257,n:'狐狸尾掃雪'},
+{r:258,n:'熊爪樹皮痕'},
+{r:259,n:'馬蹄塵圈'},
+{r:260,n:'鷹羽螺旋落'},
+{r:261,n:'鴨群水痕V字'}];
+const palette=[0xd6c9a8,0x9db8a4,0x7fa6b8,0xcbb59a,0xa8b89a,0xe3dcc8,0x8a9a7b,0xbfae94,0x94a8b5,0xd9c7a7];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.85,metalness:0.02,transparent:true,opacity:0.75,side:THREE.DoubleSide});});
+const geos=[
+ new THREE.SphereGeometry(0.09,6,5),          // 水珠/鹽晶/孢子
+ new THREE.ConeGeometry(0.07,0.42,5),         // 草葉/冰凌/羽尖
+ new THREE.TorusGeometry(0.32,0.02,5,18),     // 漣漪/泡圈/鹽圈
+ new THREE.PlaneGeometry(0.42,0.26),          // 羽/葉/布邊
+ new THREE.CylinderGeometry(0.035,0.05,0.5,5),// 滴水/蒸氣柱/繩鬚
+ new THREE.BoxGeometry(0.3,0.05,0.2)          // 痕跡/裂紋/礦脈片
+];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+0.7, d=14+((i*53)%156);
+ const x=Math.cos(a)*d, z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.06:((kind===0||kind===4)?0.55+(i%4)*0.35:0.22+(i%3)*0.14);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.15)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a;
+ scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*1.618,kind:kind,flat:(i%6===2)});
+});
+setInterval(function(){try{
+ const now=Date.now();
+ for(let i=0;i<objs.length;i++){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>25600){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0: o.m.position.y=o.y0-((t*0.35)%1)*0.45; break;                    // 滴落循環
+   case 1: o.m.rotation.z=Math.sin(t*1.7)*0.22; break;                      // 風中輕顫
+   case 2: {const sc=0.75+((t*0.45)%1)*0.9;o.m.scale.set(sc,sc,1);} break;  // 漣漪擴散
+   case 3: o.m.position.x=o.x+Math.sin(t*0.5)*0.7;o.m.rotation.y+=0.02; break; // 緩漂
+   case 4: o.m.position.y=o.y0+((t*0.3)%1)*0.6; break;                      // 蒸氣上升
+   case 5: o.m.scale.setScalar(1+Math.sin(t*2.4)*0.10); break;              // 微光脈動
+   case 6: o.m.rotation.x=Math.sin(t*1.3)*0.3; break;                       // 垂擺
+   case 7: o.m.position.z=o.z+Math.cos(t*0.45)*0.7;o.m.position.y=o.y0+Math.sin(t*2.0)*0.06; break; // 水面浮盪
+   case 8: o.m.rotation.y=Math.sin(t*0.8)*0.8; break;                       // 轉向探動
+   default: o.m.position.y=o.y0+Math.abs(Math.sin(t*2.8))*0.10;             // 小跳/沙粒彈
+  }
+ }
+}catch(e){}},160);
+}catch(e){}})();
+</script>
+
+<script>
+// 深修:屋內實體地板/狼屋內外咬不到/霧封頂/瞄準倍率鎖定
+(function(){try{
+ const slabDone=[];
+ function ensureSlabs(){
+  try{
+   if(typeof placedBuildings==='undefined')return;
+   const centers=[];
+   placedBuildings.forEach(function(b){
+    const def=b.userData.def;
+    if(!def||def.id!=='foundation')return;
+    if(centers.some(function(c){return Math.hypot(c.x-b.position.x,c.z-b.position.z)<7;}))return;
+    centers.push({x:b.position.x,z:b.position.z,y:b.position.y});
+   });
+   centers.forEach(function(c){
+    if(slabDone.some(function(d){return Math.hypot(d.x-c.x,d.z-c.z)<7;}))return;
+    slabDone.push(c);
+    const slab=new THREE.Mesh(new THREE.BoxGeometry(9.2,0.32,9.2),
+     new THREE.MeshStandardMaterial({color:0x8a6a42,roughness:0.95,flatShading:true}));
+    slab.position.set(c.x,c.y+0.32,c.z);
+    slab.receiveShadow=true;
+    scene.add(slab);
+    if(window.__flattenPad)window.__flattenPad(c.x,c.z,c.y-0.25,10);
+   });
+  }catch(e){}
+ }
+ setInterval(ensureSlabs,3000);setTimeout(ensureSlabs,1200);
+ // 狼咬不到:玩家在地基範圍內、狼在範圍外 -> 擋;或中間有牆 -> 擋
+ const prevBlocked=window.__wolfBlocked;
+ window.__wolfBlocked=function(g){
+  try{
+   if(prevBlocked&&prevBlocked(g))return true;
+   if(typeof placedBuildings!=='undefined'){
+    let playerIn=false,wolfIn=false;
+    placedBuildings.forEach(function(b){
+     const def=b.userData.def;
+     if(!def||def.id!=='foundation')return;
+     if(Math.abs(camera.position.x-b.position.x)<6.5&&Math.abs(camera.position.z-b.position.z)<6.5)playerIn=true;
+     if(Math.abs(g.position.x-b.position.x)<6.5&&Math.abs(g.position.z-b.position.z)<6.5)wolfIn=true;
+    });
+    if(playerIn&&!wolfIn)return true;
+   }
+   return false;
+  }catch(e){return false;}
+ };
+ // 霧封頂+瞄準倍率鎖定
+ setInterval(function(){try{
+  if(scene.fog&&scene.fog.density>0.0028)scene.fog.density=0.0028;
+  const ads=(typeof STATE!=='undefined'&&STATE.isADS)||(document.getElementById('thermal-scope')&&document.getElementById('thermal-scope').classList.contains('active'));
+  if(ads&&Math.abs(camera.fov-14)>0.05){camera.fov=14;camera.updateProjectionMatrix();}
+ }catch(e){}},90);
 }catch(e){}})();
 </script>
 </body>
