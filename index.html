@@ -6142,7 +6142,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011751';
+  el.textContent='版本 v202701011756';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -11317,9 +11317,32 @@ setInterval(function(){try{
    +'<div style="font-size:16px;margin-top:14px;opacity:.92;">生存第 '+day+' / 36000 天　擊殺 '+kills+'　資金 $'+funds+'</div>'
    +'<div style="margin-top:26px;line-height:0;">'+buildings+'</div>'
    +'<div style="margin-top:26px;display:flex;gap:14px;">'
+   +'<button id="city-rest365" style="font-size:17px;font-weight:700;padding:12px 26px;border-radius:12px;border:0;background:#38bdf8;color:#04263b;cursor:pointer;">在城市休息365天</button>'
    +'<button id="city-continue" style="font-size:17px;font-weight:700;padding:12px 26px;border-radius:12px;border:0;background:#22c55e;color:#06280f;cursor:pointer;">回到孤島繼續玩</button>'
    +'<button id="city-restart" style="font-size:17px;font-weight:700;padding:12px 26px;border-radius:12px;border:0;background:#facc15;color:#3a2c00;cursor:pointer;">重新開始</button></div>';
   document.body.appendChild(div);
+  document.getElementById('city-rest365').onclick=function(){
+   const btn=document.getElementById('city-rest365');
+   btn.disabled=true;
+   let rested=0;
+   const startDay=(typeof STATE!=='undefined'&&STATE.day)||1;
+   const iv=setInterval(function(){
+    rested+=5;
+    if(rested>=365){rested=365;clearInterval(iv);
+     if(typeof STATE!=='undefined'){
+      STATE.day=startDay+365;
+      STATE.player.hp=100;STATE.player.shield=100;
+      STATE.player.hunger=100;STATE.player.thirst=100;STATE.player.fatigue=100;
+      STATE.dayTime=0.32;
+     }
+     btn.textContent='休息完成！生存第 '+(startDay+365)+' / 36000 天，狀態全滿';
+     if(typeof updateHUD==='function')updateHUD();
+     if(typeof showToast==='function')showToast('🏙 在城市休息了365天，狀態全滿！','text-sky-300');
+    }else{
+     btn.textContent='在城市休息中…第 '+rested+' / 365 天';
+    }
+   },40);
+  };
   document.getElementById('city-continue').onclick=function(){div.remove();
    if(typeof showToast==='function')showToast('你選擇留在孤島，繼續生存！','text-emerald-300');};
   document.getElementById('city-restart').onclick=function(){location.reload();};
