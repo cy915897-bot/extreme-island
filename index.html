@@ -3398,28 +3398,27 @@
               ctx.stroke();
             });
 
-            // 城市標記點(560,-560)
+            // 城市標記點(560,-560):粉紅X標記+城市字樣
             {
               const p = worldToMap(560, -560, size);
               const pulse = 1 + Math.sin(Date.now() / 300) * 0.18;
-              ctx.strokeStyle = '#c084fc';
+              ctx.strokeStyle = '#f472b6';
+              ctx.lineWidth = isFull ? 4 : 3;
+              ctx.lineCap = 'round';
+              const r = (isFull ? 11 : 7.5) * pulse;
+              ctx.beginPath();
+              ctx.moveTo(p.x - r, p.y - r); ctx.lineTo(p.x + r, p.y + r);
+              ctx.moveTo(p.x + r, p.y - r); ctx.lineTo(p.x - r, p.y + r);
+              ctx.stroke();
+              ctx.strokeStyle = 'rgba(244,114,182,0.55)';
               ctx.lineWidth = isFull ? 2.5 : 1.8;
               ctx.beginPath();
-              ctx.arc(p.x, p.y, (isFull ? 13 : 8) * pulse, 0, Math.PI * 2);
+              ctx.arc(p.x, p.y, (isFull ? 17 : 11) * pulse, 0, Math.PI * 2);
               ctx.stroke();
-              ctx.fillStyle = '#a855f7';
-              const bw = isFull ? 5 : 3.4, bh = isFull ? 11 : 7;
-              ctx.fillRect(p.x - bw - 2, p.y - bh * 0.55, bw, bh * 0.8);
-              ctx.fillRect(p.x - bw / 2, p.y - bh, bw, bh * 1.25);
-              ctx.fillRect(p.x + 2, p.y - bh * 0.7, bw, bh * 0.95);
-              ctx.fillStyle = '#fde68a';
-              ctx.fillRect(p.x - 1.4, p.y - bh * 0.72, 2.8, 2.8);
-              ctx.fillRect(p.x - bw - 0.6, p.y - bh * 0.32, 2.2, 2.2);
-              ctx.fillRect(p.x + 3.2, p.y - bh * 0.45, 2.2, 2.2);
-              ctx.fillStyle = '#e9d5ff';
-              ctx.font = isFull ? 'bold 14px sans-serif' : 'bold 10px sans-serif';
+              ctx.fillStyle = '#fbcfe8';
+              ctx.font = isFull ? 'bold 15px sans-serif' : 'bold 11px sans-serif';
               ctx.textAlign = 'center';
-              ctx.fillText('城市', p.x, p.y + (isFull ? 24 : 16));
+              ctx.fillText('城市', p.x, p.y + (isFull ? 32 : 21));
             }
 
             // 玩家位置與方向箭頭
@@ -6166,7 +6165,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011766';
+  el.textContent='版本 v202701011771';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
