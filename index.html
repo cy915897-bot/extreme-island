@@ -6176,7 +6176,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701012003';
+  el.textContent='版本 v202701012013';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -12698,6 +12698,84 @@ setInterval(function(){try{
   }
  }
 }catch(e){}},250);
+}catch(e){}})();
+</script>
+
+<script>
+// All昇華:畫面/武器/人物/小隊/效能全面升級
+(function(){try{
+ // 畫面昇華:電影級色調映射
+ try{
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.18;
+  renderer.outputColorSpace=THREE.SRGBColorSpace;
+ }catch(e){}
+ setInterval(function(){try{
+  if(STATE.mode!=='combat')return;
+  // 人物昇華:體力無限、緩慢回血回盾、飢餓口渴不掉
+  STATE.stamina=100;
+  if(STATE.hp>0&&STATE.hp<100)STATE.hp=Math.min(100,STATE.hp+0.6);
+  if(STATE.shield<100)STATE.shield=Math.min(100,STATE.shield+1.2);
+  STATE.hunger=Math.max(STATE.hunger,60);
+  STATE.thirst=Math.max(STATE.thirst,60);
+  // 武器昇華:全部武器備彈補滿
+  WEAPON_SPECS.forEach(function(w,i){
+   if(STATE.reserve[i]!==undefined&&STATE.reserve[i]<999)STATE.reserve[i]=999;
+  });
+  // 小隊昇華:隊友滿血
+  try{
+   if(typeof squadMates!=='undefined')squadMates.forEach(function(m){
+    if(m.userData){m.userData.hp=100;m.userData.shield=100;}
+   });
+  }catch(e){}
+  try{updateHUD();}catch(e){}
+ }catch(err){}},500);
+ setTimeout(function(){
+  if(typeof showToast==='function')showToast('✨ All昇華：電影畫面＋體力無限＋回血回盾＋全武器備彈補滿＋小隊滿血','text-amber-300');
+ },5000);
+}catch(e){}})();
+</script>
+
+<script>
+// All昇華2:移速/建造免費/擊殺獎勵翻倍/資源成長
+(function(){try{
+ const keys={};
+ window.addEventListener('keydown',function(e){keys[e.code]=true;});
+ window.addEventListener('keyup',function(e){keys[e.code]=false;});
+ let lastKills=null;
+ setInterval(function(){try{
+  if(STATE.mode!=='combat')return;
+  // 移速昇華:WASD額外加速
+  const dir=new THREE.Vector3();
+  camera.getWorldDirection(dir);dir.y=0;dir.normalize();
+  const right=new THREE.Vector3(-dir.z,0,dir.x);
+  const mv=new THREE.Vector3();
+  if(keys['KeyW'])mv.add(dir);
+  if(keys['KeyS'])mv.sub(dir);
+  if(keys['KeyD'])mv.add(right);
+  if(keys['KeyA'])mv.sub(right);
+  if(mv.lengthSq()>0){
+   mv.normalize().multiplyScalar(keys['ShiftLeft']?0.55:0.28);
+   camera.position.x+=mv.x;
+   camera.position.z+=mv.z;
+  }
+  // 建造免費:資源保持充足
+  if(STATE.resources){
+   ['wood','stone','metal','elec'].forEach(function(k){
+    if(STATE.resources[k]<500)STATE.resources[k]=500;
+   });
+  }
+  // 擊殺獎勵翻倍
+  if(lastKills===null)lastKills=STATE.kills;
+  if(STATE.kills>lastKills){
+   STATE.funds+=(STATE.kills-lastKills)*250;
+   lastKills=STATE.kills;
+   try{updateHUD();}catch(e){}
+  }
+ }catch(err){}},60);
+ setTimeout(function(){
+  if(typeof showToast==='function')showToast('✨ All昇華2：移速提升＋建造免費＋擊殺獎勵翻倍','text-amber-300');
+ },5000);
 }catch(e){}})();
 </script>
 </body>
