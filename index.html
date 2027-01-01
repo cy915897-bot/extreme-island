@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011600';
+  el.textContent='版本 v202701011605';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -8031,6 +8031,125 @@ setInterval(function(){try{
   windGain7.gain.value+=(target-windGain7.gain.value)*0.1;
  }
 }catch(e){}},80);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度拉滿包8:面罩胸燈/載具煙車燈/路燈/曳光彈/著彈揚塵/槍口光
+(function(){try{
+function H8(x,z){return getTerrainHeight(x,z);}
+// 面罩+胸燈
+setInterval(function(){try{
+ squadMates.concat(enemies).forEach(function(g){
+  if(g.userData.__visor)return;g.userData.__visor=true;
+  const isMate=squadMates.indexOf(g)>=0;
+  const visor=new THREE.Mesh(new THREE.BoxGeometry(0.42,0.13,0.06),
+   new THREE.MeshStandardMaterial({color:0x111827,metalness:0.9,roughness:0.15,
+    emissive:isMate?0x0ea5e9:0xdc2626,emissiveIntensity:0.55}));
+  visor.position.set(0,2.28,0.27);g.add(visor);
+  const chest=new THREE.Mesh(new THREE.SphereGeometry(0.055,7,6),
+   new THREE.MeshBasicMaterial({color:isMate?0x38bdf8:0xf87171}));
+  chest.position.set(0.24,1.78,0.34);g.add(chest);
+  g.userData.__chest=chest;
+ });
+ const blink=Math.sin(Date.now()/340)>0.55;
+ squadMates.concat(enemies).forEach(function(g){
+  if(g.userData.__chest)g.userData.__chest.visible=blink;
+ });
+}catch(e){}},700);
+// 路燈(港口+營地)
+const lampLights=[];
+[[6,36],[-6,36],[10,20],[-12,22],[4,8]].forEach(function(pt){
+ const y=H8(pt[0],pt[1]);
+ const pole=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.09,5.2,7),
+  new THREE.MeshStandardMaterial({color:0x374151,roughness:0.6,metalness:0.6}));
+ pole.position.set(pt[0],y+2.6,pt[1]);scene.add(pole);
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.24,9,7),
+  new THREE.MeshStandardMaterial({color:0xfde68a,emissive:0xf59e0b,emissiveIntensity:0.4,roughness:0.3}));
+ bulb.position.set(pt[0],y+5.35,pt[1]);scene.add(bulb);
+ const li=new THREE.PointLight(0xfbbf24,0,34);
+ li.position.set(pt[0],y+5.3,pt[1]);scene.add(li);
+ lampLights.push({li:li,bulb:bulb});
+});
+// 載具排氣煙
+const exhausts=[];
+for(let i=0;i<20;i++){
+ const ex=new THREE.Mesh(new THREE.SphereGeometry(0.2,6,5),
+  new THREE.MeshStandardMaterial({color:0x9ca3af,transparent:true,opacity:0,roughness:1}));
+ ex.visible=false;scene.add(ex);ex.userData={life:0};exhausts.push(ex);
+}
+let exIdx=0,lastCam8=camera.position.clone();
+// 曳光彈+著彈揚塵+槍口光
+const tracers=[];
+for(let i=0;i<12;i++){
+ const geo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]);
+ const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xfde68a,transparent:true,opacity:0}));
+ line.visible=false;scene.add(line);line.userData={life:0};tracers.push(line);
+}
+let tracerIdx=0;
+const impacts=[];
+for(let i=0;i<14;i++){
+ const im=new THREE.Mesh(new THREE.SphereGeometry(0.22,6,5),
+  new THREE.MeshStandardMaterial({color:0xcbb98a,transparent:true,opacity:0,roughness:1}));
+ im.visible=false;scene.add(im);im.userData={life:0};impacts.push(im);
+}
+let impactIdx=0;
+const muzzleLight8=new THREE.PointLight(0xffc46b,0,26);
+scene.add(muzzleLight8);
+window.addEventListener('mousedown',function(e){try{
+ if(e.button!==0||STATE.mode!=='combat')return;
+ const wname=(typeof WEAPON_SPECS!=='undefined'&&WEAPON_SPECS[STATE.activeWeapon])?WEAPON_SPECS[STATE.activeWeapon].name:'';
+ if(/弓|弩/.test(wname))return;
+ const dir=new THREE.Vector3();camera.getWorldDirection(dir);
+ const start=camera.position.clone().addScaledVector(dir,1.2);start.y-=0.12;
+ let end=camera.position.clone().addScaledVector(dir,220);
+ const hits=new THREE.Raycaster(camera.position,dir,0,320).intersectObjects(enemies,true);
+ if(hits.length)end=hits[0].point.clone();
+ else{
+  // 估算著地點
+  for(let d=6;d<220;d+=4){
+   const p=camera.position.clone().addScaledVector(dir,d);
+   if(p.y<=H8(p.x,p.z)+0.2){end=p;break;}
+  }
+ }
+ const tr=tracers[tracerIdx++%tracers.length];
+ const pos=tr.geometry.attributes.position;
+ pos.setXYZ(0,start.x,start.y,start.z);
+ pos.setXYZ(1,end.x,end.y,end.z);
+ pos.needsUpdate=true;
+ tr.material.opacity=0.85;tr.visible=true;tr.userData.life=1;
+ const im=impacts[impactIdx++%impacts.length];
+ im.position.copy(end);im.scale.setScalar(0.9);
+ im.material.opacity=0.5;im.visible=true;im.userData.life=1;
+ muzzleLight8.position.copy(start);muzzleLight8.intensity=2.4;
+}catch(err){}});
+setInterval(function(){try{
+ const t=STATE.dayTime,night=t>0.72||t<0.25;
+ lampLights.forEach(function(o){
+  o.li.intensity=night?1.5:0;
+  o.bulb.material.emissiveIntensity=night?2.2:0.35;
+ });
+ // 快速移動(載具)排氣煙
+ const sp=Math.hypot(camera.position.x-lastCam8.x,camera.position.z-lastCam8.z)/0.09;
+ lastCam8.copy(camera.position);
+ if(sp>14&&sp<70){
+  const ex=exhausts[exIdx++%exhausts.length];
+  ex.position.set(camera.position.x,camera.position.y-1.1,camera.position.z);
+  ex.scale.setScalar(0.9);ex.material.opacity=0.32;ex.visible=true;ex.userData.life=1;
+ }
+ exhausts.forEach(function(ex){if(!ex.visible)return;
+  ex.userData.life-=0.055;ex.position.y+=0.045;ex.scale.multiplyScalar(1.05);
+  ex.material.opacity=Math.max(0,ex.userData.life*0.32);
+  if(ex.userData.life<=0)ex.visible=false;});
+ tracers.forEach(function(tr){if(!tr.visible)return;
+  tr.userData.life-=0.34;tr.material.opacity=Math.max(0,tr.userData.life*0.85);
+  if(tr.userData.life<=0)tr.visible=false;});
+ impacts.forEach(function(im){if(!im.visible)return;
+  im.userData.life-=0.09;im.scale.multiplyScalar(1.08);im.position.y+=0.03;
+  im.material.opacity=Math.max(0,im.userData.life*0.5);
+  if(im.userData.life<=0)im.visible=false;});
+ muzzleLight8.intensity*=0.55;
+}catch(e){}},90);
 }catch(e){}})();
 </script>
 </body>
