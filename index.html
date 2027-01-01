@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011535';
+  el.textContent='版本 v202701011540';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -7396,6 +7396,184 @@ setInterval(function(){try{
  const target=(sp>9&&sp<45)?baseFov+9:baseFov;
  if(Math.abs(camera.fov-target)>0.15){camera.fov+=(target-camera.fov)*0.18;camera.updateProjectionMatrix();}
 }catch(e){}},120);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度拉滿包3:雷雨閃電/螢火蟲月亮/血霧/雲影/呼氣/心跳/車塵/水花
+(function(){try{
+// 月亮
+const moon=new THREE.Mesh(new THREE.SphereGeometry(46,16,12),
+ new THREE.MeshBasicMaterial({color:0xf1f5f9,fog:false}));
+scene.add(moon);
+const moonGlow=new THREE.Sprite(new THREE.SpriteMaterial({color:0xcbd5e1,transparent:true,opacity:0.35,depthWrite:false,fog:false}));
+moonGlow.scale.setScalar(260);scene.add(moonGlow);
+// 閃電
+const flash=document.createElement('div');
+flash.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:61;background:rgba(220,230,255,0);';
+document.body.appendChild(flash);
+let audioCtx3=null;
+window.addEventListener('pointerdown',function(){
+ if(!audioCtx3){try{audioCtx3=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+});
+function thunder(){
+ if(!audioCtx3)return;
+ try{
+  const len=audioCtx3.sampleRate*1.6,buf=audioCtx3.createBuffer(1,len,audioCtx3.sampleRate);
+  const d=buf.getChannelData(0);let last=0;
+  for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+0.03*w)/1.03;
+   d[i]=last*4.5*Math.pow(1-i/len,1.4);}
+  const src=audioCtx3.createBufferSource();src.buffer=buf;
+  const f=audioCtx3.createBiquadFilter();f.type='lowpass';f.frequency.value=180;
+  const g=audioCtx3.createGain();g.gain.value=0.5;
+  src.connect(f);f.connect(g);g.connect(audioCtx3.destination);src.start();
+ }catch(e){}
+}
+function isStorm(){
+ try{const w=WEATHERS[STATE.weatherIdx];return w&&/雨|雷|暴/.test(w.name||'');}catch(e){return false;}
+}
+setInterval(function(){try{
+ if(isStorm()&&Math.random()<0.16){
+  flash.style.background='rgba(220,230,255,0.55)';
+  setTimeout(function(){flash.style.background='rgba(220,230,255,0.08)';},90);
+  setTimeout(function(){flash.style.background='rgba(220,230,255,0.4)';},190);
+  setTimeout(function(){flash.style.background='rgba(220,230,255,0)';},320);
+  setTimeout(thunder,500+Math.random()*900);
+ }
+}catch(e){}},900);
+// 螢火蟲(夜晚)
+const flies=[];
+for(let i=0;i<28;i++){
+ const f=new THREE.Mesh(new THREE.SphereGeometry(0.05,6,5),
+  new THREE.MeshBasicMaterial({color:0xfde68a,transparent:true,opacity:0}));
+ f.position.set(camera.position.x+(Math.random()-0.5)*34,camera.position.y+Math.random()*2.4,camera.position.z+(Math.random()-0.5)*34);
+ scene.add(f);flies.push(f);
+}
+// 打中敵人血霧
+const puffs=[];
+for(let i=0;i<14;i++){
+ const pf=new THREE.Mesh(new THREE.SphereGeometry(0.17,7,6),
+  new THREE.MeshStandardMaterial({color:0x991b1b,transparent:true,opacity:0,roughness:1}));
+ pf.visible=false;scene.add(pf);pf.userData={life:0};puffs.push(pf);
+}
+let puffIdx=0;
+window.addEventListener('mousedown',function(e){try{
+ if(e.button!==0||STATE.mode!=='combat')return;
+ const dir=new THREE.Vector3();camera.getWorldDirection(dir);
+ const hits=new THREE.Raycaster(camera.position,dir,0,320).intersectObjects(enemies,true);
+ if(!hits.length)return;
+ const pf=puffs[puffIdx++%puffs.length];
+ pf.position.copy(hits[0].point);pf.scale.setScalar(0.8);
+ pf.material.opacity=0.55;pf.visible=true;pf.userData.life=1;
+}catch(err){}});
+// 雲影(地面移動的暗影)
+const cloudShadows=[];
+for(let i=0;i<6;i++){
+ const cs=new THREE.Mesh(new THREE.CircleGeometry(26+Math.random()*22,18),
+  new THREE.MeshBasicMaterial({color:0x0f172a,transparent:true,opacity:0.16,depthWrite:false}));
+ cs.rotation.x=-Math.PI/2;
+ cs.position.set((Math.random()-0.5)*420,0,(Math.random()-0.5)*420);
+ scene.add(cs);cloudShadows.push(cs);
+}
+// 呼氣白霧(夜晚/雪地)
+const breaths=[];
+for(let i=0;i<6;i++){
+ const b=new THREE.Mesh(new THREE.SphereGeometry(0.09,6,5),
+  new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0,roughness:1}));
+ b.visible=false;scene.add(b);b.userData={life:0};breaths.push(b);
+}
+let breathIdx=0,lastBreath=0;
+// 車塵/水花共用粒子
+const sprays=[];
+for(let i=0;i<22;i++){
+ const sp=new THREE.Mesh(new THREE.SphereGeometry(0.15,6,5),
+  new THREE.MeshStandardMaterial({color:0xcbb98a,transparent:true,opacity:0,roughness:1}));
+ sp.visible=false;scene.add(sp);sp.userData={life:0,vx:0,vy:0,vz:0};sprays.push(sp);
+}
+let sprayIdx=0,lastPos3=camera.position.clone(),wasInWater=false,lastBeat=0;
+function heartbeat(){
+ if(!audioCtx3)return;
+ try{
+  [0,0.22].forEach(function(off){
+   const o=audioCtx3.createOscillator(),g=audioCtx3.createGain();
+   o.type='sine';o.frequency.value=54;
+   const t0=audioCtx3.currentTime+off;
+   g.gain.setValueAtTime(0.14,t0);
+   g.gain.exponentialRampToValueAtTime(0.0001,t0+0.16);
+   o.connect(g);g.connect(audioCtx3.destination);o.start(t0);o.stop(t0+0.18);
+  });
+ }catch(e){}
+}
+setInterval(function(){try{
+ const now=Date.now(),t=STATE.dayTime;
+ const night=t>0.74||t<0.22;
+ const ang=(t-0.25)*Math.PI*2;
+ moon.position.set(camera.position.x-Math.cos(ang)*1250,-Math.sin(ang)*820+120,camera.position.z-620);
+ moon.visible=night;moonGlow.visible=night;
+ moonGlow.position.copy(moon.position);
+ flies.forEach(function(f,i){
+  f.material.opacity=night?(0.35+Math.abs(Math.sin(now/420+i*1.7))*0.65):0;
+  f.position.x+=Math.sin(now/800+i*2.3)*0.03;
+  f.position.y+=Math.cos(now/640+i)*0.016;
+  f.position.z+=Math.cos(now/900+i*1.4)*0.03;
+  if(Math.hypot(f.position.x-camera.position.x,f.position.z-camera.position.z)>42){
+   f.position.set(camera.position.x+(Math.random()-0.5)*34,camera.position.y+Math.random()*2.4,camera.position.z+(Math.random()-0.5)*34);
+  }
+ });
+ puffs.forEach(function(pf){if(!pf.visible)return;
+  pf.userData.life-=0.09;pf.scale.multiplyScalar(1.07);pf.position.y-=0.02;
+  pf.material.opacity=Math.max(0,pf.userData.life*0.55);
+  if(pf.userData.life<=0)pf.visible=false;});
+ cloudShadows.forEach(function(cs){
+  cs.position.x+=0.55;cs.position.z+=0.14;
+  cs.position.y=getTerrainHeight(cs.position.x,cs.position.z)+0.35;
+  cs.material.opacity=(t>0.26&&t<0.72)?0.15:0.04;
+  if(cs.position.x>460)cs.position.x=-460;
+  if(cs.position.z>460)cs.position.z=-460;
+ });
+ // 呼氣
+ const gy=getTerrainHeight(camera.position.x,camera.position.z);
+ if((night||gy>13)&&now-lastBreath>2600){
+  lastBreath=now;
+  const b=breaths[breathIdx++%breaths.length];
+  const dir=new THREE.Vector3();camera.getWorldDirection(dir);
+  b.position.copy(camera.position).addScaledVector(dir,0.55);b.position.y-=0.16;
+  b.scale.setScalar(0.7);b.material.opacity=0.34;b.visible=true;b.userData.life=1;
+ }
+ breaths.forEach(function(b){if(!b.visible)return;
+  b.userData.life-=0.05;b.position.y+=0.014;b.scale.multiplyScalar(1.05);
+  b.material.opacity=Math.max(0,b.userData.life*0.34);
+  if(b.userData.life<=0)b.visible=false;});
+ // 移動速度:車塵/水花
+ const sp=Math.hypot(camera.position.x-lastPos3.x,camera.position.z-lastPos3.z)/0.09;
+ lastPos3.copy(camera.position);
+ const inWater=gy<1.1;
+ if(inWater&&!wasInWater&&sp>2){
+  for(let i=0;i<6;i++){
+   const s2=sprays[sprayIdx++%sprays.length];
+   s2.material.color.setHex(0xe0f2fe);
+   s2.position.set(camera.position.x+(Math.random()-0.5)*1.4,0.8,camera.position.z+(Math.random()-0.5)*1.4);
+   s2.scale.setScalar(0.8);s2.material.opacity=0.6;s2.visible=true;
+   s2.userData={life:1,vx:(Math.random()-0.5)*2,vy:2+Math.random()*1.6,vz:(Math.random()-0.5)*2};
+  }
+ }
+ wasInWater=inWater;
+ if(sp>13&&sp<60&&gy>=1.1){
+  const s2=sprays[sprayIdx++%sprays.length];
+  s2.material.color.setHex(0xcbb98a);
+  s2.position.set(camera.position.x,gy+0.3,camera.position.z);
+  s2.scale.setScalar(1.4);s2.material.opacity=0.34;s2.visible=true;
+  s2.userData={life:1,vx:(Math.random()-0.5)*1.2,vy:0.9,vz:(Math.random()-0.5)*1.2};
+ }
+ sprays.forEach(function(s2){if(!s2.visible)return;
+  s2.userData.life-=0.06;s2.userData.vy-=0.3;
+  s2.position.x+=s2.userData.vx*0.09;s2.position.y+=s2.userData.vy*0.09;
+  s2.position.z+=s2.userData.vz*0.09;s2.scale.multiplyScalar(1.04);
+  s2.material.opacity=Math.max(0,s2.userData.life*0.5);
+  if(s2.userData.life<=0)s2.visible=false;});
+ // 低血心跳聲
+ if(STATE.player.hp<32&&now-lastBeat>950){lastBeat=now;heartbeat();}
+}catch(e){}},90);
 }catch(e){}})();
 </script>
 </body>
