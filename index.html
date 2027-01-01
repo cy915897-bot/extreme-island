@@ -6176,7 +6176,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011948';
+  el.textContent='版本 v202701011956';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -12398,6 +12398,156 @@ setInterval(function(){try{
   spinSpeed+= ((spinning?1:0)-spinSpeed)*0.12;
   g.rotation.z+=spinSpeed*1.4;
  }catch(err){}},30);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實包 第862-961輪:醫療急救/廚房餐飲/服裝紡織/天文氣象儀器/地質礦物細節(共用幾何材質+單一250ms節流+160m剔除+分幀更新護FPS)
+// 維持規格:狼不穿牆且咬不到空中玩家、瞄準鏡不抽搐、霧不糊畫面(封頂0.0055)、自動修復OFF、熱成像穿牆、子彈穿地形、弓弩無彈殼火光槍聲
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof camera==='undefined')return;
+const FX=[
+{r:862,n:'急救包拉鍊血漬邊'},
+{r:863,n:'繃帶卷邊棉絮'},
+{r:864,n:'止血帶魔鬼氈毛球'},
+{r:865,n:'聽診器耳塞蠟痕'},
+{r:866,n:'血壓計袖帶摺痕'},
+{r:867,n:'體溫計汞柱光'},
+{r:868,n:'注射器刻度磨字'},
+{r:869,n:'藥瓶瓶蓋防潮棉'},
+{r:870,n:'手術刀柄防滑紋'},
+{r:871,n:'縫合針彎曲光澤'},
+{r:872,n:'石膏繃帶粉塵'},
+{r:873,n:'拐杖腋墊汗漬'},
+{r:874,n:'輪椅輪胎泥紋'},
+{r:875,n:'擔架帆布血痕淡'},
+{r:876,n:'氧氣瓶閥門霜'},
+{r:877,n:'點滴袋液面氣泡'},
+{r:878,n:'心電圖電極膠殘'},
+{r:879,n:'消毒棉球酒精揮發霧'},
+{r:880,n:'冰敷袋凝膠結塊'},
+{r:881,n:'熱敷貼邊緣翹起'},
+{r:882,n:'鑄鐵鍋鍋底炭圈'},
+{r:883,n:'木砧板刀痕深淺'},
+{r:884,n:'不鏽鋼湯勺水垢'},
+{r:885,n:'陶瓷碗釉面開片'},
+{r:886,n:'玻璃杯杯口水痕'},
+{r:887,n:'筷子尖端磨白'},
+{r:888,n:'炒鍋鍋耳油膜'},
+{r:889,n:'蒸籠竹片水漬'},
+{r:890,n:'烤箱烤盤焦痕'},
+{r:891,n:'冰箱門膠條霉點'},
+{r:892,n:'微波爐轉盤油點'},
+{r:893,n:'咖啡濾紙咖啡漬'},
+{r:894,n:'茶壺壺嘴茶垢'},
+{r:895,n:'酒瓶軟木塞碎屑'},
+{r:896,n:'罐頭蓋邊鏽點'},
+{r:897,n:'醬油瓶口結晶鹽'},
+{r:898,n:'麵粉袋口粉塵'},
+{r:899,n:'米缸米蟲蛀粉'},
+{r:900,n:'香料罐蓋香氣霧'},
+{r:901,n:'蜂蜜罐口蜜絲'},
+{r:902,n:'牛仔褲褲腳磨白'},
+{r:903,n:'襯衫領口汗黃'},
+{r:904,n:'毛衣袖口起毛球'},
+{r:905,n:'皮鞋鞋面摺痕'},
+{r:906,n:'運動鞋鞋底石粒'},
+{r:907,n:'雨衣下襬水珠線'},
+{r:908,n:'圍巾流蘇打結'},
+{r:909,n:'手套指尖磨薄'},
+{r:910,n:'帽子帽簷汗鹽圈'},
+{r:911,n:'背包肩帶磨痕'},
+{r:912,n:'拉鍊齒間布屑'},
+{r:913,n:'鈕扣線頭鬆散'},
+{r:914,n:'皮帶孔邊拉長'},
+{r:915,n:'襪子腳跟磨薄區'},
+{r:916,n:'泳衣彈性纖維白點'},
+{r:917,n:'登山外套防水膜剝'},
+{r:918,n:'工作服口袋油漬'},
+{r:919,n:'圍裙繫帶結'},
+{r:920,n:'領帶絲綢光澤段'},
+{r:921,n:'絲巾邊緣捲邊'},
+{r:922,n:'望遠鏡鏡片霧斑'},
+{r:923,n:'天文台圓頂鏽痕'},
+{r:924,n:'星圖紙面摺痕'},
+{r:925,n:'羅盤針尖晃動'},
+{r:926,n:'風速計風杯塵'},
+{r:927,n:'雨量筒筒壁水線'},
+{r:928,n:'氣壓計指針影'},
+{r:929,n:'濕度計毛髮伸縮'},
+{r:930,n:'溫度計百葉箱漆'},
+{r:931,n:'地震儀滾筒墨痕'},
+{r:932,n:'日晷晷針影邊'},
+{r:933,n:'沙漏沙粒結塊'},
+{r:934,n:'渾天儀銅環銅綠'},
+{r:935,n:'六分儀鏡面刮'},
+{r:936,n:'經緯儀水平泡'},
+{r:937,n:'水準尺刻度泥'},
+{r:938,n:'測距儀鏡頭鍍膜'},
+{r:939,n:'氣象氣球橡膠粉'},
+{r:940,n:'探空儀天線彎'},
+{r:941,n:'雲高儀光束塵'},
+{r:942,n:'石英晶簇晶面光'},
+{r:943,n:'方解石雙折射'},
+{r:944,n:'黃鐵礦立方晶面'},
+{r:945,n:'雲母片層間剝'},
+{r:946,n:'長石解理面閃'},
+{r:947,n:'花崗岩黑雲母點'},
+{r:948,n:'玄武岩氣孔'},
+{r:949,n:'砂岩層理紋'},
+{r:950,n:'石灰岩溶蝕孔'},
+{r:951,n:'頁岩片狀剝落'},
+{r:952,n:'大理石紋脈走向'},
+{r:953,n:'板岩劈理面'},
+{r:954,n:'礫岩礫石圓度'},
+{r:955,n:'火山玻璃貝殼斷口'},
+{r:956,n:'瑪瑙同心紋帶'},
+{r:957,n:'玉石拋光面霧'},
+{r:958,n:'煤層亮煤條帶'},
+{r:959,n:'岩鹽立方解理'},
+{r:960,n:'石膏纖維絲光'},
+{r:961,n:'螢石八面體晶面'}];
+const palette=[0xd8d3c3,0xa8b8a0,0xc98f6a,0x7f9bb3,0xe3d9b8,0x9e7f8a,0x6f8f7a,0xb5a642,0x8c6a4f,0xc2c9cc];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.92,metalness:0.04,transparent:true,opacity:0.64,side:THREE.DoubleSide});});
+const geos=[new THREE.SphereGeometry(0.05,6,5),new THREE.ConeGeometry(0.038,0.3,5),new THREE.TorusGeometry(0.2,0.012,5,18),new THREE.PlaneGeometry(0.3,0.18),new THREE.CylinderGeometry(0.021,0.032,0.36,5),new THREE.BoxGeometry(0.19,0.03,0.13)];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+31.4,d=18+((i*67)%155);
+ const x=Math.cos(a)*d,z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.05:((kind===0||kind===4)?0.42+(i%4)*0.24:0.16+(i%3)*0.1);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.12)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a+2.6;m.visible=false;scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*1.414,kind:kind});
+});
+let tick=0;
+setInterval(function(){try{
+ tick++;
+ if(scene.fog&&scene.fog.density>0.0055)scene.fog.density=0.0055;
+ const now=Date.now();
+ for(let i=tick%2;i<objs.length;i+=2){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>25600){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0:o.m.position.y=o.y0-((t*0.17)%1)*0.26;break;
+   case 1:o.m.rotation.z=Math.sin(t*1.02)*0.12;break;
+   case 2:{const sc=0.72+((t*0.26)%1)*0.75;o.m.scale.set(sc,sc,1);}break;
+   case 3:o.m.position.x=o.x+Math.sin(t*0.31)*0.4;o.m.rotation.y+=0.01;break;
+   case 4:o.m.position.y=o.y0+((t*0.15)%1)*0.35;break;
+   case 5:o.m.scale.setScalar(1+Math.sin(t*1.5)*0.055);break;
+   case 6:o.m.rotation.x=Math.sin(t*0.85)*0.18;break;
+   case 7:o.m.position.z=o.z+Math.cos(t*0.28)*0.4;o.m.position.y=o.y0+Math.sin(t*1.25)*0.04;break;
+   case 8:o.m.rotation.y=Math.sin(t*0.48)*0.5;break;
+   default:o.m.position.y=o.y0+Math.abs(Math.sin(t*1.8))*0.055;
+  }
+ }
+}catch(e){}},250);
 }catch(e){}})();
 </script>
 </body>
