@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011525';
+  el.textContent='版本 v202701011530';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -7075,6 +7075,171 @@ if(terrainMesh&&terrainMesh.geometry.attributes.color){
  }
  col.needsUpdate=true;
 }
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度拉滿包:天空/眩光/武器擺動/腳步揚塵/落葉/環境音/受傷回饋/暗角
+(function(){try{
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+if(THREE.sRGBEncoding!==undefined)renderer.outputEncoding=THREE.sRGBEncoding;
+// 天空漸層穹頂(隨日夜變色)
+const skyGeo=new THREE.SphereGeometry(1600,20,12);
+const skyCols=new Float32Array(skyGeo.attributes.position.count*3);
+skyGeo.setAttribute('color',new THREE.BufferAttribute(skyCols,3));
+const sky=new THREE.Mesh(skyGeo,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide,fog:false,depthWrite:false}));
+scene.add(sky);
+const cTopDay=new THREE.Color(0x2563eb),cHorDay=new THREE.Color(0xbfdbfe);
+const cTopSet=new THREE.Color(0x3730a3),cHorSet=new THREE.Color(0xfb923c);
+const cTopNight=new THREE.Color(0x020617),cHorNight=new THREE.Color(0x1e293b);
+function paintSky(){
+ const t=STATE.dayTime;
+ let top,hor;
+ if(t>0.28&&t<0.68){top=cTopDay;hor=cHorDay;}
+ else if(t>=0.68&&t<0.78){const k=(t-0.68)/0.1;top=cTopDay.clone().lerp(cTopSet,k);hor=cHorDay.clone().lerp(cHorSet,k);}
+ else if(t>=0.18&&t<=0.28){const k=(t-0.18)/0.1;top=cTopNight.clone().lerp(cTopDay,k);hor=cHorSet.clone().lerp(cHorDay,k);}
+ else{top=cTopNight;hor=cHorNight;}
+ const pos=skyGeo.attributes.position,col=skyGeo.attributes.color;
+ const c=new THREE.Color();
+ for(let i=0;i<pos.count;i++){
+  const y=pos.getY(i)/1600;
+  c.copy(hor).lerp(top,Math.max(0,Math.min(1,y*1.6+0.12)));
+  col.array[i*3]=c.r;col.array[i*3+1]=c.g;col.array[i*3+2]=c.b;
+ }
+ col.needsUpdate=true;
+}
+paintSky();setInterval(paintSky,4000);
+// 太陽眩光
+const glareTex=(function(){const cv=document.createElement('canvas');cv.width=cv.height=128;
+ const g=cv.getContext('2d');const gr=g.createRadialGradient(64,64,2,64,64,64);
+ gr.addColorStop(0,'rgba(255,250,220,1)');gr.addColorStop(0.25,'rgba(255,230,160,0.55)');
+ gr.addColorStop(1,'rgba(255,220,140,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
+ return new THREE.CanvasTexture(cv);})();
+const glare=new THREE.Sprite(new THREE.SpriteMaterial({map:glareTex,transparent:true,depthWrite:false,fog:false}));
+glare.scale.setScalar(420);scene.add(glare);
+// 暗角+受傷紅閃 overlay
+const vig=document.createElement('div');
+vig.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:60;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,0.42) 100%);transition:background 0.15s;';
+document.body.appendChild(vig);
+let lastHp=STATE.player.hp,hurtUntil=0;
+// 武器擺動+呼吸
+const wgBase=weaponGroup.position.clone();
+let bobPhase=0,lastCamPos=camera.position.clone(),lastY=camera.position.y,vy=0,landDip=0,stepAcc=0;
+// 腳步揚塵粒子池
+const dust=[];
+for(let i=0;i<26;i++){
+ const d=new THREE.Mesh(new THREE.SphereGeometry(0.16,6,5),
+  new THREE.MeshStandardMaterial({color:0xcbb98a,transparent:true,opacity:0,roughness:1}));
+ dust.push(d);
+}
+
+dust.forEach(function(d){d.visible=false;scene.add(d);d.userData={life:0};});
+let dustIdx=0;
+function puffDust(x,y,z){
+ const d=dust[dustIdx++%dust.length];
+ d.position.set(x,y+0.15,z);d.scale.setScalar(0.7+Math.random()*0.6);
+ d.material.opacity=0.4;d.visible=true;d.userData.life=1;
+}
+// 落葉/花粉
+const leaves=[];
+const leafCols=[0x84cc16,0xfacc15,0xfb923c,0xfde68a];
+for(let i=0;i<36;i++){
+ const lf=new THREE.Mesh(new THREE.PlaneGeometry(0.16,0.11),
+  new THREE.MeshBasicMaterial({color:leafCols[i%4],side:THREE.DoubleSide,transparent:true,opacity:0.9}));
+ lf.position.set(camera.position.x+(Math.random()-0.5)*40,camera.position.y+Math.random()*7,camera.position.z+(Math.random()-0.5)*40);
+ scene.add(lf);leaves.push(lf);
+}
+// 環境音:風聲+鳥叫(首次點擊後啟動)
+let audioCtx=null;
+function startAmbience(){
+ if(audioCtx)return;
+ try{
+  audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+  const len=audioCtx.sampleRate*2,buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
+  const data=buf.getChannelData(0);let last=0;
+  for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+0.02*w)/1.02;data[i]=last*3.2;}
+  const src=audioCtx.createBufferSource();src.buffer=buf;src.loop=true;
+  const filt=audioCtx.createBiquadFilter();filt.type='lowpass';filt.frequency.value=420;
+  const gain=audioCtx.createGain();gain.gain.value=0.05;
+  src.connect(filt);filt.connect(gain);gain.connect(audioCtx.destination);src.start();
+  setInterval(function(){filt.frequency.value=340+Math.random()*260;},2600);
+  (function chirp(){
+   setTimeout(function(){
+    try{
+     if(STATE.dayTime>0.26&&STATE.dayTime<0.72){
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type='sine';const f=2400+Math.random()*1400;
+      o.frequency.setValueAtTime(f,audioCtx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(f*0.72,audioCtx.currentTime+0.14);
+      g.gain.setValueAtTime(0.028,audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+0.18);
+      o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.2);
+     }
+    }catch(e){}
+    chirp();
+   },1800+Math.random()*4200);
+  })();
+ }catch(e){}
+}
+window.addEventListener('pointerdown',startAmbience);
+function footstepSound(){
+ if(!audioCtx)return;
+ try{
+  const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type='sine';o.frequency.setValueAtTime(88,audioCtx.currentTime);
+  o.frequency.exponentialRampToValueAtTime(46,audioCtx.currentTime+0.09);
+  g.gain.setValueAtTime(0.06,audioCtx.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001,audioCtx.currentTime+0.11);
+  o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.12);
+ }catch(e){}
+}
+// 主迴圈:擺動/揚塵/落葉/眩光/受傷
+setInterval(function(){try{
+ const now=Date.now();
+ const dx=camera.position.x-lastCamPos.x,dz=camera.position.z-lastCamPos.z;
+ const speed=Math.hypot(dx,dz)/0.05;
+ lastCamPos.copy(camera.position);
+ const newVy=(camera.position.y-lastY)/0.05;lastY=camera.position.y;
+ if(vy<-4&&Math.abs(newVy)<0.6)landDip=0.16;
+ vy=newVy;landDip*=0.82;
+ const moving=speed>1.2&&speed<40;
+ if(moving){bobPhase+=0.05*(4+speed*0.55);stepAcc+=speed*0.05;
+  if(stepAcc>2.3){stepAcc=0;
+   puffDust(camera.position.x,getTerrainHeight(camera.position.x,camera.position.z),camera.position.z);
+   footstepSound();}
+ }
+ const breathe=Math.sin(now/900)*0.006;
+ weaponGroup.position.x=wgBase.x+(moving?Math.sin(bobPhase)*0.016:0);
+ weaponGroup.position.y=wgBase.y+(moving?Math.abs(Math.cos(bobPhase))*0.02:0)+breathe-landDip;
+ weaponGroup.rotation.z=moving?Math.sin(bobPhase)*0.012:0;
+ dust.forEach(function(d){if(!d.visible)return;
+  d.userData.life-=0.06;d.position.y+=0.012;d.scale.multiplyScalar(1.03);
+  d.material.opacity=Math.max(0,d.userData.life*0.4);
+  if(d.userData.life<=0)d.visible=false;});
+ leaves.forEach(function(lf,i){
+  lf.position.y-=0.016;lf.position.x+=Math.sin(now/700+i)*0.02+0.012;
+  lf.rotation.x+=0.05;lf.rotation.y+=0.04;
+  const gy=getTerrainHeight(lf.position.x,lf.position.z);
+  if(lf.position.y<gy+0.2||Math.hypot(lf.position.x-camera.position.x,lf.position.z-camera.position.z)>55){
+   lf.position.set(camera.position.x+(Math.random()-0.5)*42,camera.position.y+3+Math.random()*6,camera.position.z+(Math.random()-0.5)*42);
+  }
+ });
+ // 太陽位置眩光
+ const t=STATE.dayTime,ang=(t-0.25)*Math.PI*2;
+ glare.position.set(camera.position.x+Math.cos(ang)*1300,Math.sin(ang)*900+60,camera.position.z-500);
+ glare.material.opacity=(t>0.24&&t<0.76)?0.95:0;
+ // 受傷/低血
+ if(STATE.player.hp<lastHp-0.5)hurtUntil=now+420;
+ lastHp=STATE.player.hp;
+ if(now<hurtUntil){
+  vig.style.background='radial-gradient(ellipse at center,transparent 42%,rgba(190,10,10,0.55) 100%)';
+ }else if(STATE.player.hp<32){
+  const pulse=0.34+Math.sin(now/240)*0.16;
+  vig.style.background='radial-gradient(ellipse at center,transparent 50%,rgba(150,8,8,'+pulse.toFixed(2)+') 100%)';
+ }else{
+  vig.style.background='radial-gradient(ellipse at center,transparent 58%,rgba(0,0,0,0.42) 100%)';
+ }
+}catch(e){}},50);
 }catch(e){}})();
 </script>
 </body>
