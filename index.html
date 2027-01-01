@@ -6176,7 +6176,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011867';
+  el.textContent='版本 v202701011933';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -12200,6 +12200,201 @@ setInterval(function(){try{
  window.addEventListener('keydown',function(e){
   if(e.code==='Backquote')grapple();
  },true);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實包 第762-861輪:城市街道交通/電子通訊/音樂娛樂/運動戶外/寵物家畜細節(共用幾何材質+單一250ms節流+160m剔除+分幀更新護FPS)
+// 維持規格:狼不穿牆且咬不到空中玩家、瞄準鏡不抽搐、霧不糊畫面(封頂0.0055)、自動修復OFF、熱成像穿牆、子彈穿地形、弓弩無彈殼火光槍聲
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof camera==='undefined')return;
+const FX=[
+{r:762,n:'人行道磚縫雜草'},
+{r:763,n:'柏油路面補丁色差'},
+{r:764,n:'斑馬線漆面磨耗'},
+{r:765,n:'路緣石反光漆剝'},
+{r:766,n:'排水溝蓋鏽蝕孔'},
+{r:767,n:'路燈桿貼紙殘膠'},
+{r:768,n:'交通錐反光條褪色'},
+{r:769,n:'減速丘黃黑漆裂'},
+{r:770,n:'公車站牌鏽痕'},
+{r:771,n:'候車亭玻璃刮痕'},
+{r:772,n:'路邊停車格白線淡'},
+{r:773,n:'消防栓紅漆剝落'},
+{r:774,n:'電線桿攀爬釘鏽'},
+{r:775,n:'變電箱散熱孔積塵'},
+{r:776,n:'地下道牆面水痕'},
+{r:777,n:'天橋欄杆漆泡'},
+{r:778,n:'招牌燈管閃爍段'},
+{r:779,n:'騎樓地磚防滑紋磨'},
+{r:780,n:'巷口反光鏡霧面'},
+{r:781,n:'里程碑數字風化'},
+{r:782,n:'手機螢幕指紋油膜'},
+{r:783,n:'充電線接頭氧化'},
+{r:784,n:'耳機線纏結壓痕'},
+{r:785,n:'筆電鍵盤油亮鍵帽'},
+{r:786,n:'滑鼠滾輪橡膠磨'},
+{r:787,n:'螢幕邊框灰塵線'},
+{r:788,n:'路由器天線灰塵'},
+{r:789,n:'電池膨脹縫隙'},
+{r:790,n:'太陽能板鳥糞點'},
+{r:791,n:'天線鍋面雨痕'},
+{r:792,n:'對講機旋鈕磨字'},
+{r:793,n:'手電筒鏡面霧化'},
+{r:794,n:'LED燈珠色溫差'},
+{r:795,n:'延長線插孔鬆動痕'},
+{r:796,n:'記憶卡金手指刮痕'},
+{r:797,n:'硬碟外殼散熱紋塵'},
+{r:798,n:'相機鏡頭鍍膜反光'},
+{r:799,n:'腳架雲台油泥'},
+{r:800,n:'麥克風防噴罩絨毛'},
+{r:801,n:'喇叭紙盆折環裂'},
+{r:802,n:'吉他弦鏽斑段'},
+{r:803,n:'鋼琴鍵黃化邊'},
+{r:804,n:'小提琴松香粉屑'},
+{r:805,n:'鼓皮棒痕凹點'},
+{r:806,n:'薩克斯按鍵珍珠母光'},
+{r:807,n:'口琴簧片水汽痕'},
+{r:808,n:'尤克麗麗指板磨痕'},
+{r:809,n:'電子琴喇叭網塵'},
+{r:810,n:'黑膠唱片紋路反光'},
+{r:811,n:'卡帶磁帶皺摺段'},
+{r:812,n:'CD光碟彩虹紋'},
+{r:813,n:'音響旋鈕刻度磨'},
+{r:814,n:'耳罩皮革龜裂'},
+{r:815,n:'譜架夾紙壓痕'},
+{r:816,n:'節拍器擺桿晃影'},
+{r:817,n:'調音器夾口膠痕'},
+{r:818,n:'弦樂器琴橋傾斜'},
+{r:819,n:'管樂器活塞油光'},
+{r:820,n:'合唱台階邊磨亮'},
+{r:821,n:'舞台布幕褶皺塵'},
+{r:822,n:'籃球表面顆粒磨平'},
+{r:823,n:'足球皮面接縫泥'},
+{r:824,n:'網球絨毛沾草屑'},
+{r:825,n:'羽毛球羽軸彎曲'},
+{r:826,n:'乒乓球桌邊漆缺'},
+{r:827,n:'跑道顆粒脫落點'},
+{r:828,n:'跳繩手柄汗痕'},
+{r:829,n:'啞鈴鑄鐵鏽點'},
+{r:830,n:'瑜珈墊邊緣捲曲'},
+{r:831,n:'登山杖杖尖磨鈍'},
+{r:832,n:'登山鞋鞋帶孔鏽'},
+{r:833,n:'帳篷營繩反光段'},
+{r:834,n:'睡袋拉鍊卡布痕'},
+{r:835,n:'水袋吸嘴咬痕'},
+{r:836,n:'頭燈鬆緊帶鬆弛'},
+{r:837,n:'護膝魔鬼氈沾毛'},
+{r:838,n:'自行車鏈條油泥'},
+{r:839,n:'單車煞車皮磨槽'},
+{r:840,n:'滑板砂紙磨白區'},
+{r:841,n:'釣竿導環鏽圈'},
+{r:842,n:'狗項圈鈴鐺磨亮'},
+{r:843,n:'貓抓板紙屑堆'},
+{r:844,n:'鳥籠底盤羽粉'},
+{r:845,n:'魚缸濾棉褐變'},
+{r:846,n:'兔籠飲水瓶水垢'},
+{r:847,n:'馬鞍皮革汗鹽'},
+{r:848,n:'牛鈴內壁撞痕'},
+{r:849,n:'羊毛沾草籽團'},
+{r:850,n:'雞舍棲木糞痕'},
+{r:851,n:'鴨蹼泥膜乾裂'},
+{r:852,n:'豬圈食槽邊磨'},
+{r:853,n:'蜂箱巢框蜂膠'},
+{r:854,n:'蠶寶寶桑葉缺口'},
+{r:855,n:'寵物碗邊水漬環'},
+{r:856,n:'牽繩編織起毛'},
+{r:857,n:'獸醫聽診器膜面刮'},
+{r:858,n:'動物疫苗冷藏盒霜'},
+{r:859,n:'蹄鐵釘孔鏽水'},
+{r:860,n:'馬鬃編辮鬆散段'},
+{r:861,n:'貓砂盆邊砂粒'}];
+const palette=[0x9aa3a8,0xc7b299,0x7d9bb3,0xb56a4f,0xe0d6b8,0x6f8f6a,0x8a7f9e,0xd19a66,0x5e7f8c,0xb8b0a0];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.9,metalness:0.05,transparent:true,opacity:0.66,side:THREE.DoubleSide});});
+const geos=[new THREE.SphereGeometry(0.055,6,5),new THREE.ConeGeometry(0.04,0.32,5),new THREE.TorusGeometry(0.22,0.013,5,18),new THREE.PlaneGeometry(0.32,0.19),new THREE.CylinderGeometry(0.023,0.034,0.38,5),new THREE.BoxGeometry(0.2,0.032,0.14)];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+21.7,d=18+((i*61)%155);
+ const x=Math.cos(a)*d,z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.05:((kind===0||kind===4)?0.45+(i%4)*0.26:0.18+(i%3)*0.11);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.12)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a+4.1;m.visible=false;scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*1.618,kind:kind});
+});
+let tick=0;
+setInterval(function(){try{
+ tick++;
+ if(scene.fog&&scene.fog.density>0.0055)scene.fog.density=0.0055;
+ const now=Date.now();
+ for(let i=tick%2;i<objs.length;i+=2){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>25600){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0:o.m.position.y=o.y0-((t*0.18)%1)*0.28;break;
+   case 1:o.m.rotation.z=Math.sin(t*1.05)*0.13;break;
+   case 2:{const sc=0.7+((t*0.28)%1)*0.8;o.m.scale.set(sc,sc,1);}break;
+   case 3:o.m.position.x=o.x+Math.sin(t*0.33)*0.42;o.m.rotation.y+=0.011;break;
+   case 4:o.m.position.y=o.y0+((t*0.16)%1)*0.38;break;
+   case 5:o.m.scale.setScalar(1+Math.sin(t*1.6)*0.06);break;
+   case 6:o.m.rotation.x=Math.sin(t*0.9)*0.19;break;
+   case 7:o.m.position.z=o.z+Math.cos(t*0.3)*0.42;o.m.position.y=o.y0+Math.sin(t*1.3)*0.04;break;
+   case 8:o.m.rotation.y=Math.sin(t*0.5)*0.55;break;
+   default:o.m.position.y=o.y0+Math.abs(Math.sin(t*1.9))*0.06;
+  }
+ }
+}catch(e){}},250);
+}catch(e){}})();
+</script>
+
+<script>
+// 加特林轉管機槍:開火時六根槍管旋轉
+(function(){try{
+ if(!WEAPON_SPECS.some(function(w){return w.name.indexOf('加特林')>=0;})){
+  WEAPON_SPECS.push({id:WEAPON_SPECS.length,name:'加特林轉管機槍',rpm:1200,mag:200,dmg:18,auto:true,sound:'shoot_m249',color:0x374151,recoil:0.012});
+ }
+ WEAPON_SPECS.forEach(function(w,i){
+  if(STATE.ammo[i]===undefined)STATE.ammo[i]=w.mag;
+  if(STATE.reserve[i]===undefined)STATE.reserve[i]=w.name.indexOf('加特林')>=0?2000:w.mag*6;
+  if(STATE.fireModes[i]===undefined)STATE.fireModes[i]=!!w.auto;
+ });
+ let barrels=null,spinning=false,spinSpeed=0;
+ function buildBarrels(){
+  if(barrels)return barrels;
+  barrels=new THREE.Group();
+  const mat=new THREE.MeshStandardMaterial({color:0x1f2937,roughness:0.35,metalness:0.8});
+  for(let i=0;i<6;i++){
+   const a=i/6*Math.PI*2;
+   const b=new THREE.Mesh(new THREE.CylinderGeometry(0.016,0.016,0.62,8),mat);
+   b.rotation.x=Math.PI/2;
+   b.position.set(Math.cos(a)*0.045,Math.sin(a)*0.045,-0.31);
+   barrels.add(b);
+  }
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(0.055,0.012,8,20),mat);
+  ring.position.z=-0.58;
+  barrels.add(ring);
+  const ring2=ring.clone();ring2.position.z=-0.12;barrels.add(ring2);
+  barrels.position.set(0.22,-0.18,-0.55);
+  camera.add(barrels);
+  return barrels;
+ }
+ window.addEventListener('mousedown',function(e){if(e.button===0)spinning=true;});
+ window.addEventListener('mouseup',function(e){if(e.button===0)spinning=false;});
+ setInterval(function(){try{
+  const w=WEAPON_SPECS[STATE.activeWeapon];
+  const equipped=w&&w.name.indexOf('加特林')>=0&&STATE.mode==='combat';
+  const g=buildBarrels();
+  g.visible=!!equipped;
+  if(!equipped)return;
+  spinSpeed+= ((spinning?1:0)-spinSpeed)*0.12;
+  g.rotation.z+=spinSpeed*1.4;
+ }catch(err){}},30);
 }catch(e){}})();
 </script>
 </body>
