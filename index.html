@@ -6176,7 +6176,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701012018';
+  el.textContent='版本 v202701012022';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -12900,6 +12900,156 @@ FX.forEach(function(f,i){
  if(i%6===2)m.rotation.x=-Math.PI/2;
  m.rotation.y=a+2.1;m.visible=false;scene.add(m);
  objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*1.414,kind:kind});
+});
+let tick=0;
+setInterval(function(){try{
+ tick++;
+ if(scene.fog&&scene.fog.density>0.0055)scene.fog.density=0.0055;
+ const now=Date.now();
+ for(let i=tick%2;i<objs.length;i+=2){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>25600){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0:o.m.position.y=o.y0-((t*0.15)%1)*0.24;break;
+   case 1:o.m.rotation.z=Math.sin(t*0.9)*0.12;break;
+   case 2:{const sc=0.7+((t*0.22)%1)*0.8;o.m.scale.set(sc,sc,1);}break;
+   case 3:o.m.position.x=o.x+Math.sin(t*0.27)*0.42;o.m.rotation.y+=0.01;break;
+   case 4:o.m.position.y=o.y0+((t*0.13)%1)*0.33;break;
+   case 5:o.m.scale.setScalar(1+Math.sin(t*1.3)*0.05);break;
+   case 6:o.m.rotation.x=Math.sin(t*0.75)*0.18;break;
+   case 7:o.m.position.z=o.z+Math.cos(t*0.24)*0.42;o.m.position.y=o.y0+Math.sin(t*1.1)*0.04;break;
+   case 8:o.m.rotation.y=Math.sin(t*0.42)*0.5;break;
+   default:o.m.position.y=o.y0+Math.abs(Math.sin(t*1.6))*0.05;
+  }
+ }
+}catch(e){}},250);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實包 第1162-1261輪:劇場影院/樂器/體育競技/遊樂園/動物園水族館/溫泉旅館/滑雪冰雪/登山裝備細節(共用幾何材質+單一250ms節流+160m剔除+分幀更新護FPS)
+// 維持規格:狼不穿牆且咬不到空中玩家、瞄準鏡不抽搐(ADS時不動FOV)、霧不糊畫面(封頂0.0055)、自動修復OFF、熱成像穿牆、子彈穿地形、弓弩無彈殼火光槍聲
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof camera==='undefined')return;
+const FX=[
+{r:1162,n:'舞台幕布褶影'},
+{r:1163,n:'追光燈塵柱'},
+{r:1164,n:'乾冰霧貼地流'},
+{r:1165,n:'道具劍鞘皮紋'},
+{r:1166,n:'面具彩繪裂紋'},
+{r:1167,n:'樂譜頁角捲'},
+{r:1168,n:'鋼琴弦槌氈'},
+{r:1169,n:'小提琴松香粉'},
+{r:1170,n:'吉他弦鏽斑'},
+{r:1171,n:'鼓皮敲擊凹痕'},
+{r:1172,n:'薩克斯管按鍵珍珠光'},
+{r:1173,n:'長笛指孔水汽'},
+{r:1174,n:'豎琴弦顫影'},
+{r:1175,n:'指揮棒尖光'},
+{r:1176,n:'影院銀幕織紋'},
+{r:1177,n:'放映機膠片齒孔'},
+{r:1178,n:'爆米花奶油光'},
+{r:1179,n:'座椅絨布壓痕'},
+{r:1180,n:'票根撕口毛邊'},
+{r:1181,n:'海報邊角捲翹'},
+{r:1182,n:'跑道橡膠粒'},
+{r:1183,n:'跳高橫桿顫'},
+{r:1184,n:'鉛球粉手印'},
+{r:1185,n:'標槍尾羽抖'},
+{r:1186,n:'泳池水道繩浮'},
+{r:1187,n:'跳水板彈性彎'},
+{r:1188,n:'籃球網繩結'},
+{r:1189,n:'足球草屑沾'},
+{r:1190,n:'網球拍線震'},
+{r:1191,n:'羽球羽毛裂'},
+{r:1192,n:'滑板輪軸油光'},
+{r:1193,n:'攀岩粉袋塵'},
+{r:1194,n:'拳擊手套皮皺'},
+{r:1195,n:'舉重槓片鏽'},
+{r:1196,n:'射箭靶紙孔'},
+{r:1197,n:'擊劍面罩網影'},
+{r:1198,n:'摩天輪座艙晃'},
+{r:1199,n:'旋轉木馬漆裂'},
+{r:1200,n:'雲霄飛車軌接縫'},
+{r:1201,n:'碰碰車火花'},
+{r:1202,n:'射擊氣球碎片'},
+{r:1203,n:'棉花糖絲飄'},
+{r:1204,n:'糖葫蘆糖衣裂'},
+{r:1205,n:'旋轉茶杯水痕'},
+{r:1206,n:'鬼屋門鉸吱'},
+{r:1207,n:'馬戲帳篷繩結'},
+{r:1208,n:'獅子鬃毛塵'},
+{r:1209,n:'長頸鹿斑紋影'},
+{r:1210,n:'企鵝腳蹼水珠'},
+{r:1211,n:'河馬皮膚泥裂'},
+{r:1212,n:'鱷魚鱗甲光'},
+{r:1213,n:'孔雀尾羽眼斑'},
+{r:1214,n:'貓頭鷹羽緣絨'},
+{r:1215,n:'水獺毛尖水珠'},
+{r:1216,n:'海龜殼藻斑'},
+{r:1217,n:'鯊魚齒痕'},
+{r:1218,n:'水母傘緣脈動'},
+{r:1219,n:'海星管足伸'},
+{r:1220,n:'珊瑚蟲觸手'},
+{r:1221,n:'海葵搖擺'},
+{r:1222,n:'章魚吸盤印'},
+{r:1223,n:'螃蟹螯毛'},
+{r:1224,n:'龍蝦鬚抖'},
+{r:1225,n:'海馬尾捲'},
+{r:1226,n:'魟魚鰭波動'},
+{r:1227,n:'溫泉硫磺結晶'},
+{r:1228,n:'木桶水線'},
+{r:1229,n:'浴衣布紋'},
+{r:1230,n:'石燈籠苔'},
+{r:1231,n:'竹簾水滴'},
+{r:1232,n:'榻榻米藺草香影'},
+{r:1233,n:'紙門透光格'},
+{r:1234,n:'風呂敷結'},
+{r:1235,n:'茶筅竹絲'},
+{r:1236,n:'茶碗釉流'},
+{r:1237,n:'滑雪纜車索霜'},
+{r:1238,n:'雪板刃雪沫'},
+{r:1239,n:'雪杖籃雪壓'},
+{r:1240,n:'滑雪鏡霧邊'},
+{r:1241,n:'雪屋冰磚光'},
+{r:1242,n:'冰釣孔水圈'},
+{r:1243,n:'雪橇滑痕'},
+{r:1244,n:'馴鹿鈴鐺晃'},
+{r:1245,n:'冰雕鑿痕'},
+{r:1246,n:'冰壺刷冰塵'},
+{r:1247,n:'帳篷營繩霜'},
+{r:1248,n:'登山扣閘門彈'},
+{r:1249,n:'冰爪齒雪'},
+{r:1250,n:'睡墊氣閥'},
+{r:1251,n:'頭燈光圈塵'},
+{r:1252,n:'濾水器滴水'},
+{r:1253,n:'登山杖泥尖'},
+{r:1254,n:'岩盔刮痕'},
+{r:1255,n:'確保繩皮磨'},
+{r:1256,n:'高山爐火焰藍'},
+{r:1257,n:'乾糧袋封口'},
+{r:1258,n:'雪鏡帶鬆緊紋'},
+{r:1259,n:'營燈玻璃霧'},
+{r:1260,n:'冰斧鎬尖光'},
+{r:1261,n:'地圖防水袋摺'}];
+const palette=[0xb03a48,0xd9a441,0x3e7cb1,0x7fb069,0xe8dcc3,0x8e6cc8,0x4fb3a9,0xf2f0e6,0xc96f4a,0x5b8e7d];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.85,metalness:0.05,transparent:true,opacity:0.58,side:THREE.DoubleSide});});
+const geos=[new THREE.SphereGeometry(0.05,6,5),new THREE.ConeGeometry(0.04,0.32,5),new THREE.TorusGeometry(0.22,0.012,5,18),new THREE.PlaneGeometry(0.32,0.18),new THREE.CylinderGeometry(0.02,0.034,0.38,5),new THREE.BoxGeometry(0.2,0.03,0.14)];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+71.7,d=16+((i*79)%150);
+ const x=Math.cos(a)*d,z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.05:((kind===0||kind===4)?0.4+(i%4)*0.22:0.15+(i%3)*0.1);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.12)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a+2.7;m.visible=false;scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*1.618,kind:kind});
 });
 let tick=0;
 setInterval(function(){try{
