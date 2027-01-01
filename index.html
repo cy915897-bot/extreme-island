@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011445';
+  el.textContent='版本 v202701011500';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -6445,6 +6445,110 @@ window.addEventListener('mousedown',function(e){try{
   if(typeof showToast==='function')showToast('狩獵成功:'+u.name+' 飽食+45','text-emerald-300');
   setTimeout(function(){const a=Math.random()*6.28,d=60+Math.random()*160;g.position.set(camera.position.x+Math.cos(a)*d,0,camera.position.z+Math.sin(a)*d);g.position.y=getTerrainHeight(g.position.x,g.position.z);g.rotation.z=0;u.hp=u.kind==='boar'?70:u.kind==='deer'?50:20;},25000);
  }else if(typeof showToast==='function')showToast(u.name+' 受傷逃跑中','text-amber-300');
+}catch(err){}});
+}catch(e){}})();
+</script>
+
+<script>
+// 垂釣物資 + 夜晚狼群 + 人物模型強化(手腳/頭盔/背包/槍,走路擺動)
+(function(){try{
+function enhanceHuman(g,color){
+ if(!g||g.userData.__human)return;g.userData.__human=true;
+ const armor=new THREE.MeshStandardMaterial({color:color||0x334155,metalness:0.6,roughness:0.4});
+ const dark=new THREE.MeshStandardMaterial({color:0x1e293b,roughness:0.8});
+ const skin=new THREE.MeshStandardMaterial({color:0xd9a066,roughness:0.7});
+ const parts={};
+ [-0.52,0.52].forEach(function(dx,i){
+   const arm=new THREE.Group();arm.position.set(dx,1.92,0);
+   const upper=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.62,0.2),armor);upper.position.y=-0.3;arm.add(upper);
+   const hand=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.2,0.17),skin);hand.position.y=-0.68;arm.add(hand);
+   arm.rotation.x=-0.9;g.add(arm);parts[i?'armR':'armL']=arm;
+ });
+ [-0.22,0.22].forEach(function(dx,i){
+   const leg=new THREE.Group();leg.position.set(dx,0.98,0);
+   const thigh=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.55,0.26),dark);thigh.position.y=-0.28;leg.add(thigh);
+   const shin=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.45,0.22),armor);shin.position.y=-0.72;leg.add(shin);
+   const boot=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.13,0.36),dark);boot.position.set(0,-0.95,0.06);leg.add(boot);
+   g.add(leg);parts[i?'legR':'legL']=leg;
+ });
+ const helmet=new THREE.Mesh(new THREE.SphereGeometry(0.3,12,8,0,Math.PI*2,0,Math.PI*0.55),armor);helmet.position.y=2.34;g.add(helmet);
+ const pack=new THREE.Mesh(new THREE.BoxGeometry(0.55,0.75,0.28),dark);pack.position.set(0,1.55,-0.4);g.add(pack);
+ const gun=new THREE.Group();gun.position.set(0.25,1.45,0.45);
+ const gbody=new THREE.Mesh(new THREE.BoxGeometry(0.09,0.16,0.85),dark);gun.add(gbody);
+ const barrel=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,0.4,6),dark);barrel.rotation.x=Math.PI/2;barrel.position.z=0.6;gun.add(barrel);
+ const mag=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.3,0.12),dark);mag.position.set(0,-0.2,0.1);gun.add(mag);
+ g.add(gun);
+ const belt=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.16,0.5),dark);belt.position.y=1.0;g.add(belt);
+ g.userData.__parts=parts;g.userData.__lastPos=g.position.clone();
+}
+setInterval(function(){try{
+ squadMates.forEach(function(m){enhanceHuman(m,m.userData.def?m.userData.def.color:0x334155);});
+ enemies.forEach(function(e){enhanceHuman(e,0x7f1d1d);});
+ const t=Date.now()/1000;
+ squadMates.concat(enemies).forEach(function(g){
+   const parts=g.userData.__parts;if(!parts)return;
+   const moved=g.userData.__lastPos?g.position.distanceTo(g.userData.__lastPos):0;
+   g.userData.__lastPos=g.position.clone();
+   const swing=moved>0.01?Math.sin(t*9)*0.6:Math.sin(t*1.5)*0.05;
+   parts.legL.rotation.x=swing;parts.legR.rotation.x=-swing;
+   parts.armL.rotation.x=-0.9+swing*0.35;parts.armR.rotation.x=-0.9-swing*0.35;
+ });
+}catch(e){}},120);
+// 夜晚狼群
+const wolves=[];
+for(let i=0;i<5;i++){
+ const g=new THREE.Group();const mat=new THREE.MeshStandardMaterial({color:0x4b5563,roughness:0.95});
+ const body=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.55,1.15),mat);body.position.y=0.72;g.add(body);
+ const head=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.36,0.5),mat);head.position.set(0,0.95,0.78);g.add(head);
+ const snout=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.18,0.34),mat);snout.position.set(0,0.86,1.12);g.add(snout);
+ [-0.12,0.12].forEach(function(dx){const ear=new THREE.Mesh(new THREE.ConeGeometry(0.08,0.24,4),mat);ear.position.set(dx,1.26,0.66);g.add(ear);
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(0.045,6,6),new THREE.MeshBasicMaterial({color:0xfacc15}));eye.position.set(dx,1.0,1.04);g.add(eye);});
+ const tail=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.09,0.6,6),mat);tail.position.set(0,0.85,-0.75);tail.rotation.x=0.9;g.add(tail);
+ [[-0.17,0.4],[0.17,0.4],[-0.17,-0.4],[0.17,-0.4]].forEach(function(lp){const leg=new THREE.Mesh(new THREE.BoxGeometry(0.12,0.6,0.12),mat);leg.position.set(lp[0],0.3,lp[1]);g.add(leg);});
+ g.userData={hp:60,biteCd:0,phase:Math.random()*6};
+ g.visible=false;scene.add(g);wolves.push(g);
+}
+let wolfWarned=false;
+setInterval(function(){try{
+ const night=STATE.dayTime>0.72||STATE.dayTime<0.24;
+ wolves.forEach(function(g,i){const u=g.userData;
+  if(!night||u.hp<=0){g.visible=false;if(!night&&u.hp<=0)u.hp=60;return;}
+  if(!g.visible){const a=Math.random()*6.28;g.position.set(camera.position.x+Math.cos(a)*45,0,camera.position.z+Math.sin(a)*45);g.visible=true;
+   if(!wolfWarned){wolfWarned=true;if(typeof showToast==='function')showToast('🐺 夜晚狼群靠近！開槍或躲進房子','text-rose-300');}}
+  const dx=camera.position.x-g.position.x,dz=camera.position.z-g.position.z,d=Math.hypot(dx,dz);
+  if(d>2.2){g.position.x+=dx/d*3.4*0.12;g.position.z+=dz/d*3.4*0.12;}
+  g.position.y=getTerrainHeight(g.position.x,g.position.z);
+  g.rotation.y=Math.atan2(dx,dz);
+  g.position.y+=Math.abs(Math.sin(Date.now()/140+u.phase))*0.08;
+  if(d<2.4&&Date.now()>u.biteCd){u.biteCd=Date.now()+1600;
+   if(STATE.player.shield>0)STATE.player.shield=Math.max(0,STATE.player.shield-8);else STATE.player.hp=Math.max(1,STATE.player.hp-6);
+   if(typeof showToast==='function')showToast('🐺 被狼咬了！','text-rose-300');}
+ });
+ if(!night)wolfWarned=false;
+}catch(e){}},120);
+window.addEventListener('mousedown',function(e){try{
+ if(e.button!==0||STATE.mode!=='combat')return;
+ const dir=new THREE.Vector3();camera.getWorldDirection(dir);
+ const hits=new THREE.Raycaster(camera.position,dir,0,300).intersectObjects(wolves.filter(function(w){return w.visible&&w.userData.hp>0;}),true);
+ if(!hits.length)return;let g=hits[0].object;while(g.parent&&wolves.indexOf(g)<0)g=g.parent;
+ g.userData.hp-=45;
+ if(g.userData.hp<=0){g.visible=false;STATE.player.hunger=Math.min(100,STATE.player.hunger+30);
+  if(typeof showToast==='function')showToast('擊退野狼，飽食+30','text-emerald-300');}
+}catch(err){}});
+// 垂釣物資:L鍵,站在水邊
+let fishing=false;
+window.addEventListener('keydown',function(e){try{
+ if(e.code!=='KeyL'||fishing)return;
+ const h=getTerrainHeight(camera.position.x,camera.position.z);
+ if(h>2.2){if(typeof showToast==='function')showToast('垂釣要站在水邊（海邊/港口）按 L','text-amber-300');return;}
+ fishing=true;if(typeof showToast==='function')showToast('🎣 垂釣中…等魚上鉤','text-sky-300');
+ setTimeout(function(){fishing=false;const r=Math.random();
+  if(r<0.45){STATE.player.hunger=Math.min(100,STATE.player.hunger+35);showToast('🎣 釣到魚！飽食+35','text-emerald-300');}
+  else if(r<0.62){STATE.player.thirst=100;showToast('🎣 釣到漂流水桶！口渴全滿','text-cyan-300');}
+  else if(r<0.76){STATE.player.medkits++;showToast('🎣 釣到醫療包+1','text-emerald-300');}
+  else if(r<0.9){STATE.resources.metal+=3;STATE.resources.elec=(STATE.resources.elec||0)+1;if(typeof updateResourceHUD==='function')updateResourceHUD();showToast('🎣 釣到零件箱：金屬+3 電子+1','text-amber-300');}
+  else{STATE.reserve=STATE.reserve.map(function(x){return x+20;});showToast('🎣 釣到彈藥箱！備彈+20','text-yellow-300');}
+ },2800);
 }catch(err){}});
 }catch(e){}})();
 </script>
