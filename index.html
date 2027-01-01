@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011646';
+  el.textContent='版本 v202701011651';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -9502,5 +9502,331 @@ setInterval(function(){try{
 }catch(e){}},100);
 }catch(e){}})();
 </script>
+
+<script>
+// 真實度拉滿包42-51:蝸牛黏液痕/狐狸夜眼/野豬拱土/溫泉蒸汽/浮木漂盪/融雪溪流/曬魚架/晨霧帶/月光銀道/蜘蛛網晨露
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof getTerrainHeight!=='function')return;
+function H(x,z){return getTerrainHeight(x,z);}
+function mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r===undefined?0.9:r,flatShading:true});}
+function nightF(t){
+ if(t>0.72&&t<0.82)return (t-0.72)/0.1;
+ if(t>=0.82||t<0.18)return 1;
+ if(t>=0.18&&t<0.28)return 1-(t-0.18)/0.1;
+ return 0;
+}
+function dawnF(t){ // 清晨 0.18-0.34 最強
+ if(t<0.16||t>0.38)return 0;
+ return Math.max(0,1-Math.abs(t-0.26)/0.12);
+}
+// 42 蝸牛(雨後/清晨緩爬,身後黏液亮痕漸淡)
+const snails42=[];
+for(let i=0;i<5;i++){
+ const g=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.SphereGeometry(0.16,8,6),mat(0xb8a88f,0.65));
+ body.scale.set(1.9,0.55,0.8);body.position.y=0.09;g.add(body);
+ const shell=new THREE.Mesh(new THREE.SphereGeometry(0.2,9,7),mat(i%2?0x92400e:0xb45309,0.55));
+ shell.scale.set(1,0.95,0.55);shell.position.set(-0.08,0.24,0);g.add(shell);
+ [-1,1].forEach(function(sd){
+  const stalk=new THREE.Mesh(new THREE.CylinderGeometry(0.015,0.02,0.24,4),mat(0xb8a88f,0.7));
+  stalk.position.set(0.28,0.26,sd*0.07);stalk.rotation.z=-0.5;g.add(stalk);
+ });
+ const trailMat=new THREE.MeshBasicMaterial({color:0xe0f2fe,transparent:true,opacity:0.35,depthWrite:false});
+ const trail=new THREE.Mesh(new THREE.PlaneGeometry(2.6,0.22),trailMat);
+ trail.rotation.x=-Math.PI/2;trail.position.x=-1.55;g.add(trail);
+ scene.add(g);
+ snails42.push({g:g,cx:-14+i*6,cz:18+(i%3)*5,ph:i*2.1,trailMat:trailMat});
+}
+// 43 狐狸(黃昏夜間出沒,眼睛反光,尾巴擺動,走走停停)
+const fox43=(function(){
+ const g=new THREE.Group();
+ const coat=mat(0xc2410c,0.95),cream=mat(0xfef3c7,0.95);
+ const body=new THREE.Mesh(new THREE.SphereGeometry(0.42,10,8),coat);
+ body.scale.set(1.6,0.9,0.75);body.position.y=0.62;g.add(body);
+ [[-0.45,-0.2],[-0.45,0.2],[0.45,-0.2],[0.45,0.2]].forEach(function(l){
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.05,0.55,5),coat);
+  leg.position.set(l[0],0.28,l[1]);g.add(leg);
+ });
+ const head=new THREE.Group();head.position.set(0.72,0.88,0);
+ const skull=new THREE.Mesh(new THREE.SphereGeometry(0.24,9,7),coat);
+ skull.scale.set(1.15,0.9,0.8);head.add(skull);
+ const snout=new THREE.Mesh(new THREE.ConeGeometry(0.13,0.42,7),cream);
+ snout.rotation.z=-Math.PI/2;snout.position.set(0.34,-0.05,0);head.add(snout);
+ [-1,1].forEach(function(sd){
+  const ear=new THREE.Mesh(new THREE.ConeGeometry(0.1,0.34,5),coat);
+  ear.position.set(-0.08,0.3,sd*0.14);ear.rotation.x=sd*0.25;head.add(ear);
+ });
+ g.add(head);
+ const eyeMat=new THREE.MeshBasicMaterial({color:0xfde68a,transparent:true,opacity:0});
+ [-1,1].forEach(function(sd){
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(0.035,6,5),eyeMat);
+  eye.position.set(0.2,0.06,sd*0.11);head.add(eye);
+ });
+ const tail=new THREE.Group();tail.position.set(-0.65,0.72,0);
+ const tailMesh=new THREE.Mesh(new THREE.SphereGeometry(0.24,8,6),coat);
+ tailMesh.scale.set(2.1,0.8,0.8);tailMesh.position.x=-0.42;tail.add(tailMesh);
+ const tip=new THREE.Mesh(new THREE.SphereGeometry(0.17,8,6),cream);
+ tip.scale.set(1.4,0.75,0.75);tip.position.x=-0.88;tail.add(tip);
+ g.add(tail);
+ scene.add(g);
+ return {g:g,head:head,tail:tail,eyeMat:eyeMat};
+})();
+// 44 野豬(拱土覓食,鼻子上下翻動,塵土小團)
+const boar44=(function(){
+ const g=new THREE.Group();
+ const hide=mat(0x57534e,1);
+ const body=new THREE.Mesh(new THREE.SphereGeometry(0.55,10,8),hide);
+ body.scale.set(1.5,1,0.85);body.position.y=0.72;g.add(body);
+ [[-0.55,-0.28],[-0.55,0.28],[0.55,-0.28],[0.55,0.28]].forEach(function(l){
+  const leg=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.07,0.55,5),hide);
+  leg.position.set(l[0],0.28,l[1]);g.add(leg);
+ });
+ const head=new THREE.Group();head.position.set(0.82,0.72,0);
+ const skull=new THREE.Mesh(new THREE.SphereGeometry(0.34,9,7),hide);
+ skull.scale.set(1.2,0.95,0.85);head.add(skull);
+ const snout=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.19,0.3,8),mat(0x78716c,0.9));
+ snout.rotation.z=Math.PI/2;snout.position.set(0.42,-0.08,0);head.add(snout);
+ [-1,1].forEach(function(sd){
+  const tusk=new THREE.Mesh(new THREE.ConeGeometry(0.04,0.26,5),mat(0xfef3c7,0.6));
+  tusk.position.set(0.34,0.02,sd*0.2);tusk.rotation.x=sd*0.4;head.add(tusk);
+  const ear=new THREE.Mesh(new THREE.ConeGeometry(0.09,0.26,5),hide);
+  ear.position.set(-0.14,0.34,sd*0.18);head.add(ear);
+ });
+ g.add(head);
+ const dustMat=new THREE.MeshBasicMaterial({color:0xa8a29e,transparent:true,opacity:0.4,depthWrite:false});
+ const dust=[];
+ for(let i=0;i<6;i++){
+  const d=new THREE.Mesh(new THREE.SphereGeometry(0.14,7,5),dustMat);
+  scene.add(d);dust.push(d);
+ }
+ g.position.set(-34,H(-34,8),8);g.rotation.y=0.7;
+ scene.add(g);
+ return {g:g,head:head,dust:dust,dustMat:dustMat};
+})();
+// 45 溫泉(硫磺黃圈岩池,蒸汽柱緩升擴散)
+const spring45={x:66,z:22};
+const steam45=[];
+(function(){
+ const pool=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.6,0.35,14),
+  new THREE.MeshStandardMaterial({color:0x67e8f9,roughness:0.15,metalness:0.1,transparent:true,opacity:0.85}));
+ pool.position.set(spring45.x,H(spring45.x,spring45.z)+0.18,spring45.z);scene.add(pool);
+ for(let i=0;i<9;i++){
+  const a=i/9*Math.PI*2;
+  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(0.55+(i%3)*0.22,0),
+   mat(i%3===0?0xeab308:0x78716c,1));
+  const rx=spring45.x+Math.cos(a)*3.5,rz=spring45.z+Math.sin(a)*3.5;
+  rock.position.set(rx,H(rx,rz)+0.35,rz);scene.add(rock);
+ }
+ const steamMat=new THREE.MeshBasicMaterial({color:0xf8fafc,transparent:true,opacity:0.28,depthWrite:false});
+ for(let i=0;i<10;i++){
+  const s=new THREE.Mesh(new THREE.SphereGeometry(0.7,8,6),steamMat);
+  scene.add(s);
+  steam45.push({m:s,ph:i/10,ox:(Math.sin(i*7.3))*1.6,oz:(Math.cos(i*5.1))*1.6});
+ }
+ spring45.steamMat=steamMat;
+})();
+// 46 浮木(近岸隨浪起伏翻滾,藤壺白點)
+const drift46=(function(){
+ const g=new THREE.Group();
+ const log=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.38,4.6,8),mat(0x8a6a4a,1));
+ log.rotation.z=Math.PI/2;g.add(log);
+ for(let i=0;i<7;i++){
+  const barn=new THREE.Mesh(new THREE.SphereGeometry(0.09,6,5),mat(0xe7e5e4,0.8));
+  barn.position.set(-1.9+i*0.62,0.3,(i%2?0.16:-0.14));g.add(barn);
+ }
+ const branch=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.11,1.5,6),mat(0x6b4a2f,1));
+ branch.position.set(0.9,0.55,0);branch.rotation.z=-0.7;g.add(branch);
+ scene.add(g);
+ return g;
+})();
+// 47 融雪溪流(山坡亮藍水帶,水紋光段順流而下)
+const stream47=[];
+(function(){
+ const x0=42,z0=-62;
+ for(let i=0;i<14;i++){
+  const f=i/13;
+  const x=x0+f*26+Math.sin(f*9)*3,z=z0+f*30;
+  const seg=new THREE.Mesh(new THREE.BoxGeometry(1.5,0.08,3.2),
+   new THREE.MeshStandardMaterial({color:0x38bdf8,roughness:0.12,metalness:0.25,transparent:true,opacity:0.8}));
+  seg.position.set(x,H(x,z)+0.12,z);
+  seg.rotation.y=Math.atan2(26,30)+Math.sin(f*9)*0.18;
+  scene.add(seg);
+  stream47.push({m:seg,ph:f});
+ }
+})();
+// 48 曬魚架(漁網與魚乾隨風輕擺,海邊營地感)
+const fishRack48=[];
+(function(){
+ const x=18,z=64,y=H(x,z);
+ [-2.6,2.6].forEach(function(dx){
+  const post=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.09,2.4,6),mat(0x6b4a2f,1));
+  post.position.set(x+dx,y+1.2,z);scene.add(post);
+ });
+ const bar=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,5.6,6),mat(0x8a6a4a,1));
+ bar.rotation.z=Math.PI/2;bar.position.set(x,y+2.3,z);scene.add(bar);
+ for(let i=0;i<6;i++){
+  const piv=new THREE.Group();
+  piv.position.set(x-2.2+i*0.88,y+2.3,z);
+  const fish=new THREE.Mesh(new THREE.SphereGeometry(0.22,8,6),mat(i%2?0x94a3b8:0xcbd5e1,0.45));
+  fish.scale.set(0.55,1.7,0.22);fish.position.y=-0.55;piv.add(fish);
+  const tailFin=new THREE.Mesh(new THREE.ConeGeometry(0.16,0.34,5),mat(0x64748b,0.6));
+  tailFin.scale.z=0.25;tailFin.position.y=-0.98;piv.add(tailFin);
+  scene.add(piv);
+  fishRack48.push({piv:piv,ph:i*1.3});
+ }
+})();
+// 49 晨霧帶(清晨低空霧團緩漂,日出後消散)
+const fogMat49=new THREE.MeshBasicMaterial({color:0xf1f5f9,transparent:true,opacity:0,depthWrite:false});
+const fogBanks49=[];
+for(let i=0;i<8;i++){
+ const m=new THREE.Mesh(new THREE.SphereGeometry(9+(i%3)*4,10,7),fogMat49);
+ m.scale.y=0.22;
+ scene.add(m);
+ fogBanks49.push({m:m,cx:-60+i*17,cz:-20+(i%4)*22,ph:i*2.4});
+}
+// 50 月光銀道(夜間海面銀色光帶閃爍)
+const moonPathMat50=new THREE.MeshBasicMaterial({color:0xe2e8f0,transparent:true,opacity:0,depthWrite:false});
+const moonPath50=(function(){
+ const strip=new THREE.Mesh(new THREE.PlaneGeometry(9,150),moonPathMat50);
+ strip.rotation.x=-Math.PI/2;
+ strip.position.set(-26,0.32,205);
+ scene.add(strip);
+ const sparkles=[];
+ const spMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false});
+ for(let i=0;i<16;i++){
+  const sp=new THREE.Mesh(new THREE.PlaneGeometry(1.6+(i%3),0.35),spMat);
+  sp.rotation.x=-Math.PI/2;
+  sp.position.set(-26+Math.sin(i*12.9)*3.4,0.36,140+i*8.5);
+  scene.add(sp);sparkles.push(sp);
+ }
+ return {strip:strip,sparkles:sparkles,spMat:spMat};
+})();
+// 51 蜘蛛網晨露(枝間放射網,清晨露珠閃光)
+const web51=(function(){
+ const cx=-20,cz=-16,cy=H(cx,cz)+2.6;
+ const pts=[];
+ const spokes=9;
+ for(let i=0;i<spokes;i++){
+  const a=i/spokes*Math.PI*2;
+  pts.push(new THREE.Vector3(cx,cy,cz));
+  pts.push(new THREE.Vector3(cx+Math.cos(a)*1.15,cy+Math.sin(a)*1.15,cz));
+ }
+ for(let ring=1;ring<=3;ring++){
+  const r=ring*0.36;
+  for(let i=0;i<spokes;i++){
+   const a1=i/spokes*Math.PI*2,a2=(i+1)/spokes*Math.PI*2;
+   pts.push(new THREE.Vector3(cx+Math.cos(a1)*r,cy+Math.sin(a1)*r,cz));
+   pts.push(new THREE.Vector3(cx+Math.cos(a2)*r,cy+Math.sin(a2)*r,cz));
+  }
+ }
+ const webMat=new THREE.LineBasicMaterial({color:0xe2e8f0,transparent:true,opacity:0.55});
+ const web=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(pts),webMat);
+ scene.add(web);
+ [-1,1].forEach(function(sd){
+  const twig=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.06,3.4,5),mat(0x5c4033,1));
+  twig.position.set(cx+sd*1.5,cy-0.6,cz);twig.rotation.z=sd*0.5;scene.add(twig);
+ });
+ const dewMat=new THREE.PointsMaterial({color:0xbae6fd,size:0.14,transparent:true,opacity:0,depthWrite:false});
+ const dewPos=[];
+ for(let i=0;i<26;i++){
+  const a=Math.random()*Math.PI*2,r=0.25+Math.random()*0.85;
+  dewPos.push(cx+Math.cos(a)*r,cy+Math.sin(a)*r,cz+0.03);
+ }
+ const dewGeo=new THREE.BufferGeometry();
+ dewGeo.setAttribute('position',new THREE.Float32BufferAttribute(dewPos,3));
+ const dew=new THREE.Points(dewGeo,dewMat);
+ scene.add(dew);
+ return {webMat:webMat,dewMat:dewMat};
+})();
+
+setInterval(function(){try{
+ const now=Date.now();
+ const t=(typeof STATE!=='undefined'&&STATE)?STATE.dayTime:0.5;
+ const nf=nightF(t),day=1-nf,dawn=dawnF(t);
+ // 42 蝸牛極慢爬行,黏液痕清晨較亮
+ snails42.forEach(function(o){
+  const a=now/240000+o.ph; // 極慢繞圈
+  const x=o.cx+Math.cos(a)*2.4,z=o.cz+Math.sin(a)*2.4;
+  o.g.position.set(x,H(x,z)+0.03,z);
+  o.g.rotation.y=-a-Math.PI/2+Math.PI;
+  o.trailMat.opacity=0.14+dawn*0.3;
+ });
+ // 43 狐狸夜間巡走,停下抬頭張望
+ (function(){
+  fox43.g.visible=nf>0.08;
+  if(!fox43.g.visible)return;
+  const cyc=(now/26000)%1;
+  const move=cyc<0.7?cyc/0.7:1;
+  const a=move*Math.PI*1.5+0.6;
+  const x=-28+Math.cos(a)*22,z=34+Math.sin(a)*16;
+  fox43.g.position.set(x,H(x,z),z);
+  fox43.g.rotation.y=-a+(cyc<0.7?0:Math.sin(now/1400)*0.5);
+  fox43.head.rotation.z=cyc<0.7?Math.sin(now/500)*0.06:-0.18+Math.sin(now/900)*0.12;
+  fox43.tail.rotation.y=Math.sin(now/650)*0.45;
+  fox43.eyeMat.opacity=nf*0.95;
+ })();
+ // 44 野豬拱土:頭部節奏下壓,塵土揚起
+ (function(){
+  const dig=Math.max(0,Math.sin(now/620));
+  boar44.head.rotation.z=-dig*0.5;
+  boar44.head.position.y=0.72-dig*0.22;
+  boar44.g.rotation.y=0.7+Math.sin(now/9000)*0.35;
+  const hx=boar44.g.position.x+Math.cos(-boar44.g.rotation.y)*1.5;
+  const hz=boar44.g.position.z+Math.sin(-boar44.g.rotation.y)*1.5;
+  boar44.dust.forEach(function(d,i){
+   const f=((now/900)+i/6)%1;
+   d.position.set(hx+Math.sin(i*4.2+f*5)*0.5*dig,
+    H(hx,hz)+0.15+f*0.75*dig,
+    hz+Math.cos(i*3.1+f*4)*0.5*dig);
+   const sc=(0.6+f*1.3)*Math.max(0.15,dig);
+   d.scale.set(sc,sc,sc);
+  });
+  boar44.dustMat.opacity=0.32*dig;
+ })();
+ // 45 溫泉蒸汽:上升擴散循環,清晨/夜間更明顯
+ steam45.forEach(function(o){
+  const f=((now/5200)+o.ph)%1;
+  const x=spring45.x+o.ox+f*2.2,z=spring45.z+o.oz;
+  o.m.position.set(x,H(spring45.x,spring45.z)+0.6+f*4.6,z);
+  const sc=0.7+f*2.1;
+  o.m.scale.set(sc,sc*0.75,sc);
+ });
+ spring45.steamMat.opacity=0.13+dawn*0.16+nf*0.08;
+ // 46 浮木隨浪
+ (function(){
+  const x=34+Math.sin(now/17000)*5,z=118+Math.cos(now/21000)*4;
+  drift46.position.set(x,0.18+Math.sin(now/1500)*0.24,z);
+  drift46.rotation.set(Math.sin(now/1800)*0.14,now/60000,Math.cos(now/1600)*0.12);
+ })();
+ // 47 溪流水紋光段順流閃爍
+ stream47.forEach(function(o){
+  const pulse=0.55+0.45*Math.sin(now/420-o.ph*14);
+  o.m.material.opacity=0.45+pulse*0.45;
+  o.m.position.y+=0; // 位置固定,只閃爍不漂移
+ });
+ // 48 曬魚隨風擺
+ fishRack48.forEach(function(o){
+  o.piv.rotation.x=Math.sin(now/780+o.ph)*0.16;
+  o.piv.rotation.z=Math.cos(now/940+o.ph)*0.07;
+ });
+ // 49 晨霧帶漂移,僅清晨濃
+ fogMat49.opacity=dawn*0.34;
+ fogBanks49.forEach(function(o){
+  o.m.visible=dawn>0.03;
+  if(!o.m.visible)return;
+  const x=o.cx+Math.sin(now/26000+o.ph)*14;
+  o.m.position.set(x,H(x,o.cz)+2.6,o.cz+Math.cos(now/31000+o.ph)*6);
+ });
+ // 50 月光銀道夜間閃爍
+ moonPathMat50.opacity=nf*(0.13+0.05*Math.sin(now/900));
+ moonPath50.spMat.opacity=nf*(0.35+0.3*Math.sin(now/380));
+ moonPath50.strip.position.x=-26+Math.sin(now/24000)*3;
+ // 51 蜘蛛網晨露閃光
+ web51.dewMat.opacity=dawn*(0.65+0.35*Math.sin(now/520));
+ web51.webMat.opacity=0.3+dawn*0.45;
+}catch(e){}},110);
+}catch(e){}})();
+</script>
+
 </body>
 </html>
