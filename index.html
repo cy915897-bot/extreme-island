@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011550';
+  el.textContent='版本 v202701011555';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -7817,6 +7817,81 @@ setInterval(function(){try{
   pd.material.opacity+=(target-pd.material.opacity)*0.03;
  });
 }catch(e){}},70);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度拉滿包6:陰影2048/草地加密/遠景霧/武器反光/水紋流動
+(function(){try{
+// 陰影解析度翻倍(需重建shadow map)
+try{
+ sunLight.shadow.mapSize.set(2048,2048);
+ if(sunLight.shadow.map){sunLight.shadow.map.dispose();sunLight.shadow.map=null;}
+ sunLight.shadow.camera.left=-70;sunLight.shadow.camera.right=70;
+ sunLight.shadow.camera.top=70;sunLight.shadow.camera.bottom=-70;
+ sunLight.shadow.camera.updateProjectionMatrix();
+}catch(e){}
+// 草地再加密一層(近中距離)
+const grass2=new THREE.InstancedMesh(new THREE.ConeGeometry(0.13,0.95,5),
+ new THREE.MeshStandardMaterial({color:0x4d7c0f,roughness:0.9}),2600);
+const dummy6=new THREE.Object3D();
+for(let i=0;i<2600;i++){
+ const a=Math.random()*6.28,r=3+Math.pow(Math.random(),1.5)*150;
+ const x=Math.cos(a)*r,z=Math.sin(a)*r,y=getTerrainHeight(x,z);
+ if(y<1.25){dummy6.position.set(0,-60,0);dummy6.scale.setScalar(0.001);}
+ else{
+  dummy6.position.set(x,y+0.3,z);
+  dummy6.scale.set(0.8+Math.random(),0.7+Math.random()*1.2,0.8+Math.random());
+ }
+ dummy6.rotation.set((Math.random()-0.5)*0.3,Math.random()*3.14,(Math.random()-0.5)*0.3);
+ dummy6.updateMatrix();grass2.setMatrixAt(i,dummy6.matrix);
+ grass2.setColorAt(i,new THREE.Color().setHSL(0.23+Math.random()*0.07,0.7,0.24+Math.random()*0.22));
+}
+if(grass2.instanceColor)grass2.instanceColor.needsUpdate=true;
+scene.add(grass2);
+// 野花加密
+const flower2=new THREE.InstancedMesh(new THREE.SphereGeometry(0.15,6,6),
+ new THREE.MeshBasicMaterial({color:0xffffff}),500);
+const palette6=[0xfef08a,0xfbcfe8,0xc4b5fd,0xbae6fd,0xfdba74];
+for(let i=0;i<500;i++){
+ const a=Math.random()*6.28,r=4+Math.pow(Math.random(),1.5)*120;
+ const x=Math.cos(a)*r,z=Math.sin(a)*r,y=getTerrainHeight(x,z);
+ if(y<1.35){dummy6.position.set(0,-60,0);dummy6.scale.setScalar(0.001);}
+ else{dummy6.position.set(x,y+0.5,z);dummy6.scale.setScalar(0.7+Math.random()*0.8);}
+ dummy6.rotation.set(0,0,0);dummy6.updateMatrix();
+ flower2.setMatrixAt(i,dummy6.matrix);
+ flower2.setColorAt(i,new THREE.Color(palette6[i%5]));
+}
+if(flower2.instanceColor)flower2.instanceColor.needsUpdate=true;
+scene.add(flower2);
+// 武器金屬反光
+setInterval(function(){try{
+ weaponGroup.traverse(function(o){
+  if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial&&!o.userData.__shine){
+   o.userData.__shine=true;
+   o.material.metalness=Math.min(0.92,(o.material.metalness||0.4)+0.35);
+   o.material.roughness=Math.max(0.22,(o.material.roughness||0.6)-0.25);
+  }
+ });
+}catch(e){}},3000);
+// 白天霧變淡看遠山,夜晚/壞天氣不動
+setInterval(function(){try{
+ const t=STATE.dayTime;
+ let storm=false;
+ try{const w=WEATHERS[STATE.weatherIdx];storm=w&&/雨|雷|暴|霧/.test(w.name||'');}catch(e){}
+ if(!storm&&t>0.3&&t<0.68&&scene.fog){
+  scene.fog.density+=(0.00115-scene.fog.density)*0.08;
+ }
+}catch(e){}},600);
+// 水面紋理流動(若有貼圖)
+let ocean6=null;
+scene.traverse(function(o){if(o.isMesh&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===5200)ocean6=o;});
+setInterval(function(){try{
+ if(ocean6&&ocean6.material){
+  ocean6.material.roughness=0.12+Math.abs(Math.sin(Date.now()/1600))*0.1;
+  if(ocean6.material.map){ocean6.material.map.offset.x+=0.0006;ocean6.material.map.offset.y+=0.0004;}
+ }
+}catch(e){}},120);
 }catch(e){}})();
 </script>
 </body>
