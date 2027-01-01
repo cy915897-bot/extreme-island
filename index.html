@@ -6165,7 +6165,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011796';
+  el.textContent='版本 v202701011801';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -11104,7 +11104,14 @@ setInterval(function(){try{
    },60);
   }catch(err){}
  });
+ const flareOverlay=document.createElement('div');
+ flareOverlay.style.cssText='position:fixed;inset:0;z-index:60;pointer-events:none;background:radial-gradient(circle at 50% 32%,rgba(255,190,90,0.55),rgba(255,120,40,0.28) 45%,rgba(255,90,20,0.10) 75%,transparent 100%);opacity:0;transition:opacity 0.25s;';
+ document.body.appendChild(flareOverlay);
  setInterval(function(){try{
+  const lit=flares.length>0;
+  flareOverlay.style.opacity=lit?'1':'0';
+  try{hemiLight.intensity=lit?2.9:0.7;}catch(e){}
+  try{sunLight.color.setHex(lit?0xffb066:0xfff7ed);}catch(e){}
   for(let i=flares.length-1;i>=0;i--){
    const f=flares[i];
    f.life-=0.05;
