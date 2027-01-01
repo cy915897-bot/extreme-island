@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011640';
+  el.textContent='版本 v202701011641';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -8997,6 +8997,199 @@ setInterval(function(){try{
  glider.rotation.z=0.34;
  glider.visible=!night;
 }catch(e){}},70);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度拉滿包31:蜜蜂繞花/蜻蜓掠水/青蛙跳躍/野兔蹦跳/松鼠爬樹/貝殼海星/帆船/吊床搖擺
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined')return;
+function H31(x,z){return getTerrainHeight(x,z);}
+function mat31(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r===undefined?0.9:r,flatShading:true});}
+// 花叢+蜜蜂(白天繞花採蜜)
+const flowerX=-14,flowerZ=26,flowerY=H31(flowerX,flowerZ);
+const flowerCols=[0xf472b6,0xfacc15,0xffffff,0xa78bfa,0xfb923c];
+for(let i=0;i<14;i++){
+ const fx=flowerX+(Math.random()-0.5)*7,fz=flowerZ+(Math.random()-0.5)*7;
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.035,0.55,5),mat31(0x3f7d2e,1));
+ stem.position.set(fx,H31(fx,fz)+0.27,fz);scene.add(stem);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(0.14,8,6),mat31(flowerCols[i%5],0.7));
+ head.scale.y=0.65;head.position.set(fx,H31(fx,fz)+0.58,fz);scene.add(head);
+}
+const bees31=[];
+for(let i=0;i<6;i++){
+ const b=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.SphereGeometry(0.11,8,6),mat31(0xfacc15,0.8));
+ body.scale.set(1.5,1,1);b.add(body);
+ const stripe=new THREE.Mesh(new THREE.SphereGeometry(0.105,8,6),mat31(0x1c1917,0.8));
+ stripe.scale.set(0.55,1.02,1.02);b.add(stripe);
+ const wing=new THREE.Mesh(new THREE.SphereGeometry(0.13,7,5),
+  new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.55}));
+ wing.scale.set(1.3,0.16,0.7);wing.position.y=0.11;b.add(wing);
+ scene.add(b);bees31.push({g:b,wing:wing,ph:i*1.13,r:1.6+Math.random()*2.2,h:0.9+Math.random()*0.7});
+}
+// 蜻蜓(水面低空掠過,翅膀高頻振)
+const dragon31=[];
+for(let i=0;i<5;i++){
+ const d=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.02,0.62,6),mat31(i%2?0x2563eb:0xdc2626,0.5));
+ body.rotation.z=Math.PI/2;d.add(body);
+ const wings=[];
+ [-1,1].forEach(function(sd){
+  const w=new THREE.Mesh(new THREE.SphereGeometry(0.34,7,5),
+   new THREE.MeshBasicMaterial({color:0xe0f2fe,transparent:true,opacity:0.5}));
+  w.scale.set(0.55,0.08,1.5);w.position.set(0.08,0.05,sd*0.34);d.add(w);wings.push(w);
+ });
+ scene.add(d);dragon31.push({g:d,wings:wings,ph:i*1.71,cx:10+i*4,cz:56+i*3});
+}
+// 青蛙(岸邊定點跳躍)
+const frogs31=[];
+for(let i=0;i<3;i++){
+ const f=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.SphereGeometry(0.22,9,7),mat31(0x4d9b47,0.85));
+ body.scale.set(1.15,0.75,1);f.add(body);
+ [-1,1].forEach(function(sd){
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(0.06,7,6),mat31(0x111827,0.4));
+  eye.position.set(0.14,0.16,sd*0.11);f.add(eye);
+  const leg=new THREE.Mesh(new THREE.SphereGeometry(0.13,7,6),mat31(0x3c7d38,0.9));
+  leg.scale.set(1.5,0.5,0.7);leg.position.set(-0.18,-0.1,sd*0.2);f.add(leg);
+ });
+ const fx=4+i*3.2,fz=49+i*1.6;
+ f.position.set(fx,H31(fx,fz)+0.18,fz);scene.add(f);
+ frogs31.push({g:f,x:fx,z:fz,ph:i*2.3});
+}
+// 野兔(草地蹦跳+長耳擺動)
+const rabbits31=[];
+for(let i=0;i<3;i++){
+ const r=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.SphereGeometry(0.3,10,8),mat31(i%2?0xd6d3d1:0xa8a29e,0.95));
+ body.scale.set(1.35,0.95,0.9);r.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(0.2,9,7),mat31(i%2?0xe7e5e4:0xb8b2ac,0.95));
+ head.position.set(0.42,0.22,0);r.add(head);
+ const ears=[];
+ [-1,1].forEach(function(sd){
+  const ear=new THREE.Mesh(new THREE.SphereGeometry(0.16,7,6),mat31(0xd6d3d1,0.95));
+  ear.scale.set(0.35,1.9,0.55);ear.position.set(0.34,0.62,sd*0.09);r.add(ear);ears.push(ear);
+ });
+ const tail=new THREE.Mesh(new THREE.SphereGeometry(0.12,8,6),mat31(0xffffff,1));
+ tail.position.set(-0.44,0.08,0);r.add(tail);
+ scene.add(r);rabbits31.push({g:r,ears:ears,cx:-32+i*9,cz:14+i*7,ph:i*2.1});
+}
+// 松鼠+樹(樹幹上下竄)
+const sqX=-20,sqZ=-16,sqY=H31(sqX,sqZ);
+const trunk31=new THREE.Mesh(new THREE.CylinderGeometry(0.42,0.6,6.4,8),mat31(0x6b4a2f,1));
+trunk31.position.set(sqX,sqY+3.2,sqZ);scene.add(trunk31);
+const canopy31=new THREE.Mesh(new THREE.SphereGeometry(2.7,10,8),mat31(0x3e7d33,1));
+canopy31.scale.y=0.85;canopy31.position.set(sqX,sqY+7.1,sqZ);scene.add(canopy31);
+const squirrels31=[];
+for(let i=0;i<2;i++){
+ const q=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.SphereGeometry(0.17,9,7),mat31(0xb45309,0.95));
+ body.scale.set(1.3,0.9,0.85);q.add(body);
+ const head=new THREE.Mesh(new THREE.SphereGeometry(0.12,8,6),mat31(0xc2611a,0.95));
+ head.position.set(0.22,0.1,0);q.add(head);
+ const tail=new THREE.Mesh(new THREE.SphereGeometry(0.2,8,6),mat31(0x92400e,1));
+ tail.scale.set(0.55,1.7,0.55);tail.position.set(-0.26,0.24,0);tail.rotation.z=0.5;q.add(tail);
+ scene.add(q);squirrels31.push({g:q,ph:i*2.6,side:i?1:-1});
+}
+// 貝殼+海星(沙灘散布,靜態零成本)
+for(let i=0;i<12;i++){
+ const bx=-42+i*7.5+(Math.random()-0.5)*3,bz=93+(Math.random()-0.5)*6;
+ if(i%3===2){
+  const star=new THREE.Group();
+  for(let k=0;k<5;k++){
+   const arm=new THREE.Mesh(new THREE.ConeGeometry(0.11,0.52,5),mat31(0xf59e0b,0.9));
+   const a=k/5*Math.PI*2;
+   arm.rotation.z=Math.PI/2;arm.rotation.y=-a;
+   arm.position.set(Math.cos(a)*0.24,0,Math.sin(a)*0.24);star.add(arm);
+  }
+  star.position.set(bx,H31(bx,bz)+0.07,bz);scene.add(star);
+ }else{
+  const shell=new THREE.Mesh(new THREE.SphereGeometry(0.2,9,6,0,Math.PI*2,0,Math.PI*0.55),
+   mat31(i%2?0xfde8d7:0xfbcfe8,0.6));
+  shell.scale.set(1.2,0.55,1);shell.rotation.y=Math.random()*3;
+  shell.position.set(bx,H31(bx,bz)+0.05,bz);scene.add(shell);
+ }
+}
+// 帆船(海上緩行,船身隨浪搖,帆受風鼓)
+const sail31=new THREE.Group();
+const hull31=new THREE.Mesh(new THREE.BoxGeometry(6.4,1.3,2.1),mat31(0x7c4a2d,0.8));
+hull31.position.y=0.5;sail31.add(hull31);
+const bow31=new THREE.Mesh(new THREE.ConeGeometry(1.05,2.2,4),mat31(0x7c4a2d,0.8));
+bow31.rotation.z=-Math.PI/2;bow31.scale.set(1,1,0.62);bow31.position.set(4.2,0.5,0);sail31.add(bow31);
+const mast31=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.12,7.6,7),mat31(0x5c4033,0.9));
+mast31.position.y=4.6;sail31.add(mast31);
+const sailCloth31=new THREE.Mesh(new THREE.ConeGeometry(2.5,6.2,3),
+ new THREE.MeshStandardMaterial({color:0xf8fafc,roughness:0.85,flatShading:true,side:THREE.DoubleSide}));
+sailCloth31.scale.set(1,1,0.14);sailCloth31.position.set(-0.4,4.7,0);sail31.add(sailCloth31);
+const flag31=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.32,0.04),mat31(0xdc2626,0.8));
+flag31.position.set(0.45,8.25,0);sail31.add(flag31);
+scene.add(sail31);
+// 吊床(兩樹之間,隨風輕搖)
+const hamY1=H31(24,20),hamY2=H31(31,20);
+[24,31].forEach(function(tx){
+ const t=new THREE.Mesh(new THREE.CylinderGeometry(0.34,0.48,5.2,8),mat31(0x6b4a2f,1));
+ t.position.set(tx,H31(tx,20)+2.6,20);scene.add(t);
+ const c=new THREE.Mesh(new THREE.SphereGeometry(2.1,10,8),mat31(0x478a3a,1));
+ c.scale.y=0.8;c.position.set(tx,H31(tx,20)+5.9,20);scene.add(c);
+});
+const hammock31=new THREE.Group();
+const cloth31=new THREE.Mesh(new THREE.BoxGeometry(5.6,0.1,1.5),mat31(0x0ea5e9,0.9));
+cloth31.scale.y=1;hammock31.add(cloth31);
+const sag31=new THREE.Mesh(new THREE.BoxGeometry(3.6,0.34,1.34),mat31(0x0284c7,0.9));
+sag31.position.y=-0.2;hammock31.add(sag31);
+hammock31.position.set(27.5,Math.max(hamY1,hamY2)+1.55,20);scene.add(hammock31);
+
+setInterval(function(){try{
+ const now=Date.now(),t=STATE.dayTime;
+ const day=t>0.24&&t<0.72;
+ bees31.forEach(function(o){
+  o.g.visible=day;
+  const a=now/620+o.ph;
+  o.g.position.set(flowerX+Math.cos(a)*o.r,flowerY+o.h+Math.sin(now/210+o.ph)*0.22,flowerZ+Math.sin(a)*o.r);
+  o.g.rotation.y=-a;
+  o.wing.rotation.x=Math.sin(now/28+o.ph)*0.7;
+ });
+ dragon31.forEach(function(o){
+  o.g.visible=day;
+  const a=now/1500+o.ph;
+  o.g.position.set(o.cx+Math.cos(a)*6,1.25+Math.sin(now/430+o.ph)*0.45,o.cz+Math.sin(a*1.3)*4);
+  o.g.rotation.y=-a;
+  o.wings[0].rotation.x=Math.sin(now/24+o.ph)*0.85;
+  o.wings[1].rotation.x=-Math.sin(now/24+o.ph)*0.85;
+ });
+ frogs31.forEach(function(o){
+  const hop=Math.max(0,Math.sin(now/900+o.ph));
+  const jump=hop>0.92?(hop-0.92)*9:0;
+  o.g.position.y=H31(o.x,o.z)+0.18+jump;
+  o.g.scale.y=hop>0.85&&hop<=0.92?0.72:1;
+ });
+ rabbits31.forEach(function(o){
+  const a=now/5200+o.ph;
+  const hop=Math.abs(Math.sin(now/330+o.ph));
+  const rx=o.cx+Math.cos(a)*7,rz=o.cz+Math.sin(a)*5;
+  o.g.position.set(rx,H31(rx,rz)+0.34+hop*0.42,rz);
+  o.g.rotation.y=-a+Math.PI/2;
+  o.g.rotation.z=(hop-0.5)*0.35;
+  o.ears.forEach(function(e,i){e.rotation.z=-0.25-hop*0.4+(i?0.08:-0.08);});
+ });
+ squirrels31.forEach(function(o){
+  const climb=(Math.sin(now/2600+o.ph)+1)/2;
+  const ang=now/3400+o.ph;
+  o.g.position.set(sqX+Math.cos(ang)*0.62*o.side,sqY+0.7+climb*4.6,sqZ+Math.sin(ang)*0.62);
+  o.g.rotation.y=-ang;
+  o.g.rotation.z=climb>0.5?0.5:-0.5;
+ });
+ const sa=now/26000;
+ sail31.position.set(Math.cos(sa)*150,0.15+Math.sin(now/1400)*0.28,185+Math.sin(sa)*26);
+ sail31.rotation.y=-sa-Math.PI/2;
+ sail31.rotation.z=Math.sin(now/1600)*0.045;
+ sail31.rotation.x=Math.sin(now/2100)*0.03;
+ sailCloth31.scale.z=0.14+Math.sin(now/900)*0.035;
+ flag31.rotation.y=Math.sin(now/260)*0.45;
+ hammock31.rotation.x=Math.sin(now/1500)*0.09;
+ hammock31.rotation.z=Math.sin(now/1900)*0.035;
+}catch(e){}},90);
 }catch(e){}})();
 </script>
 </body>
