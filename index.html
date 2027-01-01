@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011540';
+  el.textContent='版本 v202701011545';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -7574,6 +7574,111 @@ setInterval(function(){try{
  // 低血心跳聲
  if(STATE.player.hp<32&&now-lastBeat>950){lastBeat=now;heartbeat();}
 }catch(e){}},90);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度拉滿包4:地面細節/海面反光/雪沙閃光/海浪聲/遠槍聲/效能守衛
+(function(){try{
+// 地面碎石+枯枝(近處細節)
+const pebble=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(0.14,0),
+ new THREE.MeshStandardMaterial({color:0x8a8578,roughness:1,flatShading:true}),320);
+const twig=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.025,0.04,0.9,5),
+ new THREE.MeshStandardMaterial({color:0x5c4033,roughness:1}),140);
+const dummy4=new THREE.Object3D();
+for(let i=0;i<320;i++){
+ const a=Math.random()*6.28,r=4+Math.pow(Math.random(),1.4)*190;
+ const x=Math.cos(a)*r,z=Math.sin(a)*r,y=getTerrainHeight(x,z);
+ if(y<1){dummy4.position.set(0,-60,0);dummy4.scale.setScalar(0.001);}
+ else{dummy4.position.set(x,y+0.05,z);dummy4.scale.setScalar(0.6+Math.random()*1.5);}
+ dummy4.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);
+ dummy4.updateMatrix();pebble.setMatrixAt(i,dummy4.matrix);
+}
+for(let i=0;i<140;i++){
+ const a=Math.random()*6.28,r=4+Math.pow(Math.random(),1.4)*170;
+ const x=Math.cos(a)*r,z=Math.sin(a)*r,y=getTerrainHeight(x,z);
+ if(y<1.2){dummy4.position.set(0,-60,0);dummy4.scale.setScalar(0.001);}
+ else{dummy4.position.set(x,y+0.06,z);dummy4.scale.setScalar(0.7+Math.random());}
+ dummy4.rotation.set(Math.PI/2,0,Math.random()*3.14);
+ dummy4.updateMatrix();twig.setMatrixAt(i,dummy4.matrix);
+}
+scene.add(pebble);scene.add(twig);
+// 海面陽光反光帶
+const glint=new THREE.Mesh(new THREE.PlaneGeometry(60,900),
+ new THREE.MeshBasicMaterial({color:0xfff2c4,transparent:true,opacity:0.14,depthWrite:false}));
+glint.rotation.x=-Math.PI/2;glint.position.set(180,0.72,-260);scene.add(glint);
+// 雪地/沙漠閃光點
+function sparkles(cx,cz,radius,color){
+ const n=90,posArr=new Float32Array(n*3);
+ for(let i=0;i<n;i++){
+  const a=Math.random()*6.28,r=Math.random()*radius;
+  const x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;
+  posArr[i*3]=x;posArr[i*3+1]=getTerrainHeight(x,z)+0.25+Math.random()*1.4;posArr[i*3+2]=z;
+ }
+ const geo=new THREE.BufferGeometry();
+ geo.setAttribute('position',new THREE.BufferAttribute(posArr,3));
+ const pts=new THREE.Points(geo,new THREE.PointsMaterial({color:color,size:0.22,transparent:true,opacity:0.85}));
+ scene.add(pts);return pts;
+}
+const snowSpark=sparkles(0,-190,44,0xffffff);
+const sandSpark=sparkles(128,66,34,0xffe9a8);
+// 海浪聲+遠處槍聲
+let actx4=null,waveGain=null;
+window.addEventListener('pointerdown',function(){
+ if(actx4)return;
+ try{
+  actx4=new (window.AudioContext||window.webkitAudioContext)();
+  const len=actx4.sampleRate*2,buf=actx4.createBuffer(1,len,actx4.sampleRate);
+  const d=buf.getChannelData(0);let last=0;
+  for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+0.025*w)/1.025;d[i]=last*3;}
+  const src=actx4.createBufferSource();src.buffer=buf;src.loop=true;
+  const f=actx4.createBiquadFilter();f.type='bandpass';f.frequency.value=520;f.Q.value=0.6;
+  waveGain=actx4.createGain();waveGain.gain.value=0;
+  src.connect(f);f.connect(waveGain);waveGain.connect(actx4.destination);src.start();
+  setInterval(function(){f.frequency.value=420+Math.sin(Date.now()/2400)*180;},300);
+ }catch(e){}
+});
+function distantShot(){
+ if(!actx4)return;
+ try{
+  const o=actx4.createOscillator(),g=actx4.createGain();
+  o.type='triangle';o.frequency.setValueAtTime(160,actx4.currentTime);
+  o.frequency.exponentialRampToValueAtTime(52,actx4.currentTime+0.22);
+  g.gain.setValueAtTime(0.05,actx4.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001,actx4.currentTime+0.3);
+  o.connect(g);g.connect(actx4.destination);o.start();o.stop(actx4.currentTime+0.32);
+ }catch(e){}
+}
+setInterval(function(){try{
+ const t=STATE.dayTime;
+ glint.material.opacity=(t>0.26&&t<0.72)?0.1+Math.abs(Math.sin(Date.now()/700))*0.1:0;
+ const ang=(t-0.25)*Math.PI*2;
+ glint.position.x=camera.position.x+Math.cos(ang)*260;
+ glint.rotation.z=-ang+Math.PI/2;
+ snowSpark.material.opacity=0.45+Math.abs(Math.sin(Date.now()/380))*0.55;
+ sandSpark.material.opacity=0.35+Math.abs(Math.cos(Date.now()/460))*0.55;
+ if(waveGain){
+  const h=getTerrainHeight(camera.position.x,camera.position.z);
+  const target=h<2.2?0.075:(h<5?0.03:0.006);
+  waveGain.gain.value+=(target-waveGain.gain.value)*0.12;
+ }
+ if(Math.random()<0.1){distantShot();if(Math.random()<0.5)setTimeout(distantShot,260);}
+}catch(e){}},320);
+// 效能守衛:FPS太低自動降解析度,回升再拉回
+let frames=0,lastCheck=performance.now(),curPR=Math.min(window.devicePixelRatio||1,1.6);
+function rafCount(){
+ frames++;
+ const now=performance.now();
+ if(now-lastCheck>3000){
+  const fps=frames/((now-lastCheck)/1000);
+  frames=0;lastCheck=now;
+  if(fps<17&&curPR>1){curPR=Math.max(1,curPR-0.3);renderer.setPixelRatio(curPR);}
+  else if(fps>34&&curPR<Math.min(window.devicePixelRatio||1,1.6)){
+   curPR=Math.min(Math.min(window.devicePixelRatio||1,1.6),curPR+0.2);renderer.setPixelRatio(curPR);}
+ }
+ requestAnimationFrame(rafCount);
+}
+requestAnimationFrame(rafCount);
 }catch(e){}})();
 </script>
 </body>
