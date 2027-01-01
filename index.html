@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011520';
+  el.textContent='版本 v202701011525';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -6933,6 +6933,147 @@ for(let i=0;i<9;i++){
  const x=-138+Math.sin(i*1.3)*10,z=-30+i*13;
  const rock=new THREE.Mesh(new THREE.DodecahedronGeometry(5.5+((i*37)%4),0),mat(0x78716c));
  rock.scale.y=1.7;add(rock,x,z,4);
+}
+}catch(e){}})();
+</script>
+
+<script>
+// 補足所有地形2:山脈/峽谷/高原/冰湖/雨林/竹林/珊瑚礁/沙丘/溫泉/梯田/離島+地表染色
+(function(){try{
+function H(x,z){return getTerrainHeight(x,z);}
+function mat(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r===undefined?0.95:r,flatShading:true});}
+function add(mesh,x,z,dy){mesh.position.set(x,H(x,z)+(dy||0),z);scene.add(mesh);return mesh;}
+// 山脈(北側一排山峰)
+for(let i=0;i<7;i++){
+ const x=-120+i*40,z=-185-Math.sin(i*1.1)*22,h=30+((i*53)%26);
+ const peak=new THREE.Mesh(new THREE.ConeGeometry(30,h,8),mat(0x6b7a6a));
+ add(peak,x,z,h/2-6);
+ if(h>42){const cap=new THREE.Mesh(new THREE.ConeGeometry(11,h*0.34,8),mat(0xf1f5f9,0.6));
+  cap.position.set(x,H(x,z)+h-6-h*0.17,z);scene.add(cap);}
+}
+// 峽谷(東側兩道岩壁+谷底河)
+for(let i=0;i<8;i++){
+ const z=-10+i*14;
+ [-1,1].forEach(function(d){
+  const wall=new THREE.Mesh(new THREE.DodecahedronGeometry(8,0),mat(0xa16207));
+  wall.scale.set(0.8,2.1,1.1);add(wall,196+d*13,z,7);
+ });
+ const seg=new THREE.Mesh(new THREE.CircleGeometry(6,12),
+  new THREE.MeshStandardMaterial({color:0x0e7490,roughness:0.15,transparent:true,opacity:0.88}));
+ seg.rotation.x=-Math.PI/2;add(seg,196,z,0.5);
+}
+// 高原(西側平頂台地)
+const mesa=new THREE.Mesh(new THREE.CylinderGeometry(34,42,17,9),mat(0xb45309));
+add(mesa,-168,34,6);
+const mesaTop=new THREE.Mesh(new THREE.CircleGeometry(34,9),mat(0x65a30d));
+mesaTop.rotation.x=-Math.PI/2;mesaTop.position.set(-168,H(-168,34)+14.6,34);scene.add(mesaTop);
+// 冰湖+冰山(東北遠)
+const ice=new THREE.Mesh(new THREE.CircleGeometry(30,24),
+ new THREE.MeshStandardMaterial({color:0xbae6fd,roughness:0.12,metalness:0.15,transparent:true,opacity:0.94}));
+ice.rotation.x=-Math.PI/2;add(ice,168,-138,0.6);
+for(let i=0;i<6;i++){
+ const a=Math.random()*6.28,r=6+Math.random()*20;
+ const berg=new THREE.Mesh(new THREE.ConeGeometry(3+Math.random()*3,6+Math.random()*6,6),mat(0xe0f2fe,0.35));
+ add(berg,168+Math.cos(a)*r,-138+Math.sin(a)*r,2.4);
+}
+// 雨林(南側大樹+藤蔓)
+for(let i=0;i<16;i++){
+ const a=Math.random()*6.28,r=Math.random()*30;
+ const x=-34+Math.cos(a)*r,z=128+Math.sin(a)*r*0.7;
+ const trunk=new THREE.Mesh(new THREE.CylinderGeometry(0.4,0.6,8,7),mat(0x4a3220));
+ add(trunk,x,z,4);
+ const crown=new THREE.Mesh(new THREE.DodecahedronGeometry(3.4,0),mat(0x14532d,0.85));
+ crown.scale.y=0.65;add(crown,x,z,8.6);
+ const vine=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,5,5),mat(0x3f6212,0.9));
+ add(vine,x+2.4,z+1,5.6);
+}
+// 竹林(東南內陸)
+for(let i=0;i<40;i++){
+ const a=Math.random()*6.28,r=Math.random()*17;
+ const x=92+Math.cos(a)*r,z=118+Math.sin(a)*r;
+ const h=5.5+Math.random()*3;
+ const bamboo=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.11,h,6),mat(0x4d7c0f,0.7));
+ add(bamboo,x,z,h/2);
+ const leaves=new THREE.Mesh(new THREE.ConeGeometry(0.7,1.6,6),mat(0x65a30d,0.85));
+ leaves.position.set(x,H(x,z)+h+0.6,z);scene.add(leaves);
+}
+// 珊瑚礁(南側淺海)
+const coralColors=[0xf472b6,0xfb923c,0xa78bfa,0xfacc15];
+for(let i=0;i<22;i++){
+ const a=Math.random()*6.28,r=Math.random()*26;
+ const x=44+Math.cos(a)*r,z=196+Math.sin(a)*r*0.6;
+ const coral=new THREE.Mesh(new THREE.DodecahedronGeometry(0.7+Math.random()*0.9,0),
+  mat(coralColors[i%4],0.6));
+ coral.position.set(x,0.4+Math.random()*0.8,z);scene.add(coral);
+}
+// 沙丘(沙漠旁)
+for(let i=0;i<7;i++){
+ const x=104+i*11,z=104+Math.sin(i*1.4)*9;
+ const dune=new THREE.Mesh(new THREE.SphereGeometry(9,12,8),mat(0xeed9a4,1));
+ dune.scale.set(1.3,0.24,0.8);add(dune,x,z,0.4);
+}
+// 溫泉(火山腳下,冒蒸氣)
+const spring=new THREE.Mesh(new THREE.CircleGeometry(8,20),
+ new THREE.MeshStandardMaterial({color:0x67e8f9,roughness:0.1,transparent:true,opacity:0.85,emissive:0x155e75,emissiveIntensity:0.5}));
+spring.rotation.x=-Math.PI/2;add(spring,-128,-92,0.55);
+const steam=[];
+for(let i=0;i<8;i++){
+ const puff=new THREE.Mesh(new THREE.SphereGeometry(0.9,8,6),
+  new THREE.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:0.32,roughness:1}));
+ puff.position.set(-128+(Math.random()-0.5)*9,H(-128,-92)+1.5,-92+(Math.random()-0.5)*9);
+ scene.add(puff);steam.push(puff);
+}
+setInterval(function(){steam.forEach(function(pf,i){
+ pf.position.y+=0.05;pf.scale.multiplyScalar(1.008);
+ if(pf.position.y>H(-128,-92)+7){pf.position.y=H(-128,-92)+1.5;pf.scale.setScalar(1);}
+});},90);
+// 梯田(南坡一層層)
+for(let i=0;i<5;i++){
+ const terrace=new THREE.Mesh(new THREE.BoxGeometry(34-i*4,1.1,5),
+  mat(i%2?0x84cc16:0x65a30d,0.9));
+ terrace.position.set(28,H(28,86+i*5.4)+1.6-i*0.32,86+i*5.4);scene.add(terrace);
+}
+// 離島(海上小島+椰子樹)
+[[238,150],[-248,118],[60,268]].forEach(function(pt){
+ const isle=new THREE.Mesh(new THREE.ConeGeometry(17,7,10),mat(0xd6c496,1));
+ isle.position.set(pt[0],0.6,pt[1]);scene.add(isle);
+ const grassTop=new THREE.Mesh(new THREE.ConeGeometry(11,4.5,10),mat(0x557d2a,0.95));
+ grassTop.position.set(pt[0],3.2,pt[1]);scene.add(grassTop);
+ for(let i=0;i<3;i++){
+  const px=pt[0]+(Math.random()-0.5)*9,pz=pt[1]+(Math.random()-0.5)*9;
+  const palm=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.24,4.6,6),mat(0x8a6a45,0.9));
+  palm.rotation.z=0.22;palm.position.set(px,6.4,pz);scene.add(palm);
+  const fronds=new THREE.Mesh(new THREE.ConeGeometry(1.9,1.1,7),mat(0x2e7d32,0.85));
+  fronds.position.set(px+0.5,8.9,pz);scene.add(fronds);
+ }
+});
+// 地表染色:各地形區地面顏色跟著變
+let terrainMesh=null;
+scene.traverse(function(o){if(o.isMesh&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===2800)terrainMesh=o;});
+if(terrainMesh&&terrainMesh.geometry.attributes.color){
+ const pos=terrainMesh.geometry.attributes.position;
+ const col=terrainMesh.geometry.attributes.color;
+ const zones=[
+  {x:128,z:66,r:44,c:[0.91,0.79,0.54]},   // 沙漠
+  {x:-96,z:92,r:36,c:[0.25,0.36,0.16]},   // 沼澤
+  {x:0,z:-205,r:58,c:[0.88,0.91,0.94]},   // 雪山
+  {x:-172,z:-132,r:52,c:[0.28,0.25,0.23]},// 火山
+  {x:168,z:-138,r:38,c:[0.82,0.92,0.97]}, // 冰湖
+  {x:-34,z:128,r:40,c:[0.13,0.36,0.18]},  // 雨林
+  {x:196,z:40,r:40,c:[0.72,0.48,0.28]},   // 峽谷
+  {x:-168,z:34,r:50,c:[0.66,0.42,0.24]}   // 高原
+ ];
+ for(let i=0;i<pos.count;i++){
+  const x=pos.getX(i),z=pos.getZ(i);
+  for(let j=0;j<zones.length;j++){const zn=zones[j];
+   const d=Math.hypot(x-zn.x,z-zn.z);
+   if(d<zn.r){const f=(1-d/zn.r)*0.85,idx=i*3;
+    col.array[idx]=col.array[idx]*(1-f)+zn.c[0]*f;
+    col.array[idx+1]=col.array[idx+1]*(1-f)+zn.c[1]*f;
+    col.array[idx+2]=col.array[idx+2]*(1-f)+zn.c[2]*f;}
+  }
+ }
+ col.needsUpdate=true;
 }
 }catch(e){}})();
 </script>
