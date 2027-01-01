@@ -6176,7 +6176,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011943';
+  el.textContent='版本 v202701011928';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -12350,53 +12350,6 @@ setInterval(function(){try{
   }
  }
 }catch(e){}},250);
-}catch(e){}})();
-</script>
-
-<script>
-// 加特林轉管機槍:開火時六根槍管旋轉
-(function(){try{
- if(!WEAPON_SPECS.some(function(w){return w.name.indexOf('加特林')>=0;})){
-  WEAPON_SPECS.push({id:WEAPON_SPECS.length,name:'加特林轉管機槍',rpm:999999,mag:9999,dmg:18,auto:true,sound:'shoot_m249',color:0x374151,recoil:0.012});
- }
- WEAPON_SPECS.forEach(function(w,i){
-  if(STATE.ammo[i]===undefined)STATE.ammo[i]=w.mag;
-  if(STATE.reserve[i]===undefined)STATE.reserve[i]=w.name.indexOf('加特林')>=0?2000:w.mag*6;
-  if(STATE.fireModes[i]===undefined)STATE.fireModes[i]=!!w.auto;
- });
- WEAPON_SPECS.forEach(function(w){if(w.name.indexOf('加特林')>=0){w.rpm=999999;w.mag=9999;}});
- let barrels=null,spinning=false,spinSpeed=0;
- function buildBarrels(){
-  if(barrels)return barrels;
-  barrels=new THREE.Group();
-  const mat=new THREE.MeshStandardMaterial({color:0x1f2937,roughness:0.35,metalness:0.8});
-  for(let i=0;i<6;i++){
-   const a=i/6*Math.PI*2;
-   const b=new THREE.Mesh(new THREE.CylinderGeometry(0.016,0.016,0.62,8),mat);
-   b.rotation.x=Math.PI/2;
-   b.position.set(Math.cos(a)*0.045,Math.sin(a)*0.045,-0.31);
-   barrels.add(b);
-  }
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(0.055,0.012,8,20),mat);
-  ring.position.z=-0.58;
-  barrels.add(ring);
-  const ring2=ring.clone();ring2.position.z=-0.12;barrels.add(ring2);
-  barrels.position.set(0.22,-0.18,-0.55);
-  camera.add(barrels);
-  return barrels;
- }
- window.addEventListener('mousedown',function(e){if(e.button===0)spinning=true;});
- window.addEventListener('mouseup',function(e){if(e.button===0)spinning=false;});
- setInterval(function(){try{
-  const w=WEAPON_SPECS[STATE.activeWeapon];
-  const equipped=w&&w.name.indexOf('加特林')>=0&&STATE.mode==='combat';
-  const g=buildBarrels();
-  g.visible=!!equipped;
-  if(!equipped)return;
-  STATE.ammo[STATE.activeWeapon]=9999;STATE.reserve[STATE.activeWeapon]=9999;
-  spinSpeed+= ((spinning?1:0)-spinSpeed)*0.12;
-  g.rotation.z+=spinSpeed*1.4;
- }catch(err){}},30);
 }catch(e){}})();
 </script>
 </body>
