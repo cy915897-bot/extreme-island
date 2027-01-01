@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011625';
+  el.textContent='版本 v202701011630';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -8596,6 +8596,110 @@ setInterval(function(){try{
  if(stepAcc12>2.2){
   stepAcc12=0;
   if(gy<1.6)splashStep();
+ }
+}catch(e){}},90);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度拉滿包15-17:潮汐/鯨魚噴水/海鷗叫/蜂醫喊話/武器閒置檢視
+(function(){try{
+// 鯨魚(遠海偶爾浮出噴水)
+const whale=new THREE.Group();
+const whaleBody=new THREE.Mesh(new THREE.SphereGeometry(6,14,10),
+ new THREE.MeshStandardMaterial({color:0x2e4a62,roughness:0.55,flatShading:true}));
+whaleBody.scale.set(2.1,0.62,0.8);whale.add(whaleBody);
+const whaleTail=new THREE.Mesh(new THREE.ConeGeometry(3.2,6,4),
+ new THREE.MeshStandardMaterial({color:0x2e4a62,roughness:0.55,flatShading:true}));
+whaleTail.rotation.z=Math.PI/2.4;whaleTail.scale.z=0.25;
+whaleTail.position.set(-13.5,1.8,0);whale.add(whaleTail);
+whale.position.set(240,-3.4,300);scene.add(whale);
+const spout=[];
+for(let i=0;i<12;i++){
+ const sp=new THREE.Mesh(new THREE.SphereGeometry(0.4,7,6),
+  new THREE.MeshStandardMaterial({color:0xe0f2fe,transparent:true,opacity:0,roughness:0.4}));
+ sp.visible=false;scene.add(sp);sp.userData={life:0,vx:0,vy:0,vz:0};spout.push(sp);
+}
+let whalePhase=0;
+// 海鷗叫+蜂醫喊話
+let actx15=null;
+window.addEventListener('pointerdown',function(){
+ if(actx15)return;
+ try{actx15=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+});
+function gullCry(){
+ if(!actx15)return;
+ try{
+  const o=actx15.createOscillator(),g=actx15.createGain();
+  o.type='sawtooth';
+  o.frequency.setValueAtTime(1500,actx15.currentTime);
+  o.frequency.exponentialRampToValueAtTime(900,actx15.currentTime+0.32);
+  const f=actx15.createBiquadFilter();f.type='bandpass';f.frequency.value=1600;
+  g.gain.setValueAtTime(0.016,actx15.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001,actx15.currentTime+0.36);
+  o.connect(f);f.connect(g);g.connect(actx15.destination);
+  o.start();o.stop(actx15.currentTime+0.38);
+ }catch(e){}
+}
+const callouts=[
+ '蜂醫：我掩護你，往前推！',
+ '蜂醫：注意左側，有動靜。',
+ '蜂醫：醫療包備好了，撐住！',
+ '蜂醫：這島的風景還不錯，小心腳下。',
+ '蜂醫：彈藥還夠嗎？不夠去補給點。',
+ '蜂醫：夜裡有狼，別離營地太遠。',
+ '蜂醫：看到礦石按 K，能挖建材。',
+ '蜂醫：樹也能砍，木材拿去蓋房子。'
+];
+let lastCallout=Date.now();
+let ocean15=null;
+scene.traverse(function(o){if(o.isMesh&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.width===5200)ocean15=o;});
+let lastFire15=Date.now(),inspecting=false;
+window.addEventListener('mousedown',function(){lastFire15=Date.now();inspecting=false;});
+window.addEventListener('keydown',function(){lastFire15=Date.now();inspecting=false;});
+setInterval(function(){try{
+ const now=Date.now(),t=STATE.dayTime;
+ const night=t>0.74||t<0.22;
+ // 潮汐
+ if(ocean15)ocean15.position.y=Math.sin(now/42000)*0.32;
+ // 鯨魚浮沉
+ whalePhase+=0.0016;
+ const surf=Math.sin(whalePhase);
+ whale.position.y=-3.4+Math.max(0,surf)*3.1;
+ whale.position.x+=0.14;
+ whale.rotation.z=Math.cos(whalePhase)*0.05;
+ if(whale.position.x>460)whale.position.x=-460;
+ if(surf>0.965&&Math.random()<0.5){
+  spout.forEach(function(sp){
+   sp.position.set(whale.position.x+7,whale.position.y+3.4,whale.position.z);
+   sp.scale.setScalar(0.7);sp.material.opacity=0.65;sp.visible=true;
+   sp.userData={life:1,vx:(Math.random()-0.5)*1.6,vy:3.4+Math.random()*2,vz:(Math.random()-0.5)*1.6};
+  });
+ }
+ spout.forEach(function(sp){if(!sp.visible)return;
+  sp.userData.life-=0.05;sp.userData.vy-=0.34;
+  sp.position.x+=sp.userData.vx*0.09;sp.position.y+=sp.userData.vy*0.09;
+  sp.position.z+=sp.userData.vz*0.09;sp.scale.multiplyScalar(1.05);
+  sp.material.opacity=Math.max(0,sp.userData.life*0.65);
+  if(sp.userData.life<=0)sp.visible=false;});
+ // 海鷗叫(白天近海)
+ if(!night&&Math.random()<0.08){
+  const gy=getTerrainHeight(camera.position.x,camera.position.z);
+  if(gy<6)gullCry();
+ }
+ // 蜂醫喊話(久久一句,不洗版)
+ if(STATE.mode==='combat'&&now-lastCallout>75000){
+  lastCallout=now;
+  if(typeof showToast==='function')
+   showToast(callouts[Math.floor(Math.random()*callouts.length)],'text-sky-200');
+ }
+ // 武器閒置檢視(20秒沒動作自動轉槍看)
+ if(STATE.mode==='combat'&&now-lastFire15>20000){
+  inspecting=true;
+  weaponGroup.rotation.y=Math.sin(now/1400)*0.55;
+  weaponGroup.rotation.x=Math.sin(now/2100)*0.14;
+ }else if(inspecting){
+  inspecting=false;weaponGroup.rotation.y=0;weaponGroup.rotation.x=0;
  }
 }catch(e){}},90);
 }catch(e){}})();
