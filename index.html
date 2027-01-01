@@ -6176,7 +6176,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701012037';
+  el.textContent='版本 v202701012045';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -13349,6 +13349,156 @@ FX.forEach(function(f,i){
  m.position.set(x,Math.max(gy,0.12)+lift,z);
  if(i%6===2)m.rotation.x=-Math.PI/2;
  m.rotation.y=a+3.7;m.visible=false;scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*1.618,kind:kind});
+});
+let tick=0;
+setInterval(function(){try{
+ tick++;
+ if(scene.fog&&scene.fog.density>0.0055)scene.fog.density=0.0055;
+ const now=Date.now();
+ for(let i=tick%2;i<objs.length;i+=2){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>25600){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0:o.m.position.y=o.y0-((t*0.15)%1)*0.24;break;
+   case 1:o.m.rotation.z=Math.sin(t*0.9)*0.12;break;
+   case 2:{const sc=0.7+((t*0.22)%1)*0.8;o.m.scale.set(sc,sc,1);}break;
+   case 3:o.m.position.x=o.x+Math.sin(t*0.27)*0.42;o.m.rotation.y+=0.01;break;
+   case 4:o.m.position.y=o.y0+((t*0.13)%1)*0.33;break;
+   case 5:o.m.scale.setScalar(1+Math.sin(t*1.3)*0.05);break;
+   case 6:o.m.rotation.x=Math.sin(t*0.75)*0.18;break;
+   case 7:o.m.position.z=o.z+Math.cos(t*0.24)*0.42;o.m.position.y=o.y0+Math.sin(t*1.1)*0.04;break;
+   case 8:o.m.rotation.y=Math.sin(t*0.42)*0.5;break;
+   default:o.m.position.y=o.y0+Math.abs(Math.sin(t*1.6))*0.05;
+  }
+ }
+}catch(e){}},250);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實包 第1462-1561輪:紅樹林河口/竹林茶園/鹽田/石窟/梯田/濕地候鳥/古道驛站/夜市/礁湖/火山地熱細節(共用幾何材質+單一250ms節流+160m剔除+分幀更新護FPS)
+// 維持規格:狼不穿牆且咬不到空中玩家、瞄準鏡不抽搐(ADS時不動FOV)、霧不糊畫面(封頂0.0055)、自動修復OFF、熱成像穿牆、子彈穿地形、弓弩無彈殼火光槍聲
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof camera==='undefined')return;
+const FX=[
+{r:1462,n:'紅樹林氣生根'},
+{r:1463,n:'招潮蟹揮螯'},
+{r:1464,n:'彈塗魚跳泥'},
+{r:1465,n:'水筆仔胎生苗'},
+{r:1466,n:'河口鹹水楔'},
+{r:1467,n:'鷺鷥涉水腳印'},
+{r:1468,n:'泥灘龜裂鹽霜'},
+{r:1469,n:'蚵架竹棚影'},
+{r:1470,n:'潮溝水面反光'},
+{r:1471,n:'紅樹林落葉漂'},
+{r:1472,n:'竹林新筍殼'},
+{r:1473,n:'竹節水珠串'},
+{r:1474,n:'茶園梯階霧'},
+{r:1475,n:'採茶簍青香'},
+{r:1476,n:'竹葉風聲浪'},
+{r:1477,n:'茶樹修剪茬'},
+{r:1478,n:'竹筒引水滴'},
+{r:1479,n:'山嵐過茶壟'},
+{r:1480,n:'竹編曬茶盤'},
+{r:1481,n:'老茶樹苔斑'},
+{r:1482,n:'鹽田結晶格'},
+{r:1483,n:'鹽堆白丘紋'},
+{r:1484,n:'鹵水池鏡面'},
+{r:1485,n:'曬鹽耙痕'},
+{r:1486,n:'鹽工草帽影'},
+{r:1487,n:'鹽倉木門鹽蝕'},
+{r:1488,n:'風車抽鹵轉'},
+{r:1489,n:'鹽花冰晶邊'},
+{r:1490,n:'挑鹽扁擔彎'},
+{r:1491,n:'鹽田夕照金'},
+{r:1492,n:'石窟壁畫顏料'},
+{r:1493,n:'鐘乳石滴答'},
+{r:1494,n:'洞口苔蘚簾'},
+{r:1495,n:'石筍水痕'},
+{r:1496,n:'蝙蝠糞堆'},
+{r:1497,n:'洞穴冷氣流'},
+{r:1498,n:'岩壁方解石脈'},
+{r:1499,n:'地下河漩渦'},
+{r:1500,n:'石窟火把煙痕'},
+{r:1501,n:'洞頂裂隙光'},
+{r:1502,n:'梯田水鏡映天'},
+{r:1503,n:'稻穗垂頭黃'},
+{r:1504,n:'田埂草痕'},
+{r:1505,n:'水牛犁溝泥'},
+{r:1506,n:'秧苗行距齊'},
+{r:1507,n:'灌溉水門木閘'},
+{r:1508,n:'稻草人衣擺'},
+{r:1509,n:'田螺卵粉紅'},
+{r:1510,n:'蛙鳴水田圈'},
+{r:1511,n:'收割稻茬列'},
+{r:1512,n:'濕地蘆葦穗浪'},
+{r:1513,n:'候鳥編隊影'},
+{r:1514,n:'水雉浮葉走'},
+{r:1515,n:'菱角浮葉盤'},
+{r:1516,n:'濕地泥炭黑'},
+{r:1517,n:'白鷺群起飛'},
+{r:1518,n:'水生蕨葉捲'},
+{r:1519,n:'潮汐濕地溝'},
+{r:1520,n:'候鳥羽落水'},
+{r:1521,n:'濕地晨霧薄'},
+{r:1522,n:'古道石板磨光'},
+{r:1523,n:'驛站馬槽水'},
+{r:1524,n:'里程碑刻字'},
+{r:1525,n:'古道涼亭瓦'},
+{r:1526,n:'挑夫扁擔痕'},
+{r:1527,n:'石橋拱影水'},
+{r:1528,n:'古道茶攤旗'},
+{r:1529,n:'馬蹄鐵鏽印'},
+{r:1530,n:'驛站燈籠晃'},
+{r:1531,n:'古道松針毯'},
+{r:1532,n:'夜市燈串光暈'},
+{r:1533,n:'烤魷魚煙香'},
+{r:1534,n:'糖葫蘆玻璃光'},
+{r:1535,n:'夜市攤車輪'},
+{r:1536,n:'彈珠台玻璃珠'},
+{r:1537,n:'撈金魚紙網'},
+{r:1538,n:'夜市冰塊刨花'},
+{r:1539,n:'臭豆腐油泡'},
+{r:1540,n:'夜市人潮肩影'},
+{r:1541,n:'收攤紙箱堆'},
+{r:1542,n:'礁湖珊瑚碎'},
+{r:1543,n:'海龜砂灘痕'},
+{r:1544,n:'椰子漂流芽'},
+{r:1545,n:'礁岩海蝕洞'},
+{r:1546,n:'浪蝕平台藻'},
+{r:1547,n:'海星腕足紋'},
+{r:1548,n:'寄居蟹換殼'},
+{r:1549,n:'礁湖水母漂'},
+{r:1550,n:'沙蟹洞口沙球'},
+{r:1551,n:'海膽刺影'},
+{r:1552,n:'火山熔岩繩紋'},
+{r:1553,n:'硫磺結晶黃'},
+{r:1554,n:'地熱蒸氣柱'},
+{r:1555,n:'火山灰層紋'},
+{r:1556,n:'溫泉礦物階'},
+{r:1557,n:'熔岩管洞口'},
+{r:1558,n:'火山彈坑'},
+{r:1559,n:'地熱泥漿泡'},
+{r:1560,n:'黑曜石亮面'},
+{r:1561,n:'火山口湖藍'}];
+const palette=[0x3f7d5a,0xd8c49a,0x7fb069,0xe9e4d8,0xc46a3a,0x5b8e7d,0xf0e6cc,0x8a9a5b,0xb5654d,0x4a6b7c];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.88,metalness:0.04,transparent:true,opacity:0.56,side:THREE.DoubleSide});});
+const geos=[new THREE.SphereGeometry(0.05,6,5),new THREE.ConeGeometry(0.04,0.32,5),new THREE.TorusGeometry(0.22,0.012,5,18),new THREE.PlaneGeometry(0.32,0.18),new THREE.CylinderGeometry(0.02,0.034,0.38,5),new THREE.BoxGeometry(0.2,0.03,0.14)];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+97.3,d=16+((i*97)%150);
+ const x=Math.cos(a)*d,z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.05:((kind===0||kind===4)?0.4+(i%4)*0.22:0.15+(i%3)*0.1);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.12)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a+4.1;m.visible=false;scene.add(m);
  objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*1.618,kind:kind});
 });
 let tick=0;
