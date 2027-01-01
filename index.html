@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011615';
+  el.textContent='版本 v202701011620';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -8360,6 +8360,104 @@ setInterval(function(){try{
   engineOsc.frequency.value=52+Math.min(90,sp*1.7);
  }
 }catch(e){}},90);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度拉滿包11:流星/極光/晨霧/蟋蟀貓頭鷹
+(function(){try{
+// 極光(北空夜晚)
+const aurora=new THREE.Group();
+[0x34d399,0x22d3ee,0xa78bfa].forEach(function(c,i){
+ const curtain=new THREE.Mesh(new THREE.PlaneGeometry(760,120,48,1),
+  new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:0,side:THREE.DoubleSide,fog:false,depthWrite:false}));
+ curtain.position.set(0,300+i*36,-980-i*70);
+ aurora.add(curtain);
+});
+scene.add(aurora);
+// 流星
+const meteors=[];
+for(let i=0;i<5;i++){
+ const geo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3(46,20,0)]);
+ const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0,fog:false}));
+ line.visible=false;scene.add(line);
+ meteors.push({line:line,life:0,vx:0,vy:0});
+}
+// 晨霧層
+const mistLayer=new THREE.Mesh(new THREE.CircleGeometry(240,26),
+ new THREE.MeshBasicMaterial({color:0xe8eef4,transparent:true,opacity:0,depthWrite:false}));
+mistLayer.rotation.x=-Math.PI/2;scene.add(mistLayer);
+// 蟋蟀+貓頭鷹
+let actx11=null;
+window.addEventListener('pointerdown',function(){
+ if(actx11)return;
+ try{actx11=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}
+});
+function cricket(){
+ if(!actx11)return;
+ try{
+  for(let i=0;i<4;i++){
+   const o=actx11.createOscillator(),g=actx11.createGain();
+   o.type='sine';o.frequency.value=4300;
+   const t0=actx11.currentTime+i*0.09;
+   g.gain.setValueAtTime(0.012,t0);
+   g.gain.exponentialRampToValueAtTime(0.0001,t0+0.05);
+   o.connect(g);g.connect(actx11.destination);o.start(t0);o.stop(t0+0.06);
+  }
+ }catch(e){}
+}
+function owl(){
+ if(!actx11)return;
+ try{
+  [0,0.42].forEach(function(off){
+   const o=actx11.createOscillator(),g=actx11.createGain();
+   o.type='sine';o.frequency.setValueAtTime(392,actx11.currentTime+off);
+   o.frequency.exponentialRampToValueAtTime(330,actx11.currentTime+off+0.3);
+   g.gain.setValueAtTime(0.035,actx11.currentTime+off);
+   g.gain.exponentialRampToValueAtTime(0.0001,actx11.currentTime+off+0.34);
+   o.connect(g);g.connect(actx11.destination);
+   o.start(actx11.currentTime+off);o.stop(actx11.currentTime+off+0.36);
+  });
+ }catch(e){}
+}
+setInterval(function(){try{
+ const t=STATE.dayTime,night=t>0.74||t<0.22;
+ if(night&&Math.random()<0.5)cricket();
+ if(night&&Math.random()<0.1)owl();
+ if(night&&Math.random()<0.22){
+  const m=meteors[Math.floor(Math.random()*meteors.length)];
+  if(m.life<=0){
+   m.line.position.set(camera.position.x+(Math.random()-0.5)*900,330+Math.random()*180,camera.position.z-700-Math.random()*300);
+   m.vx=-(9+Math.random()*8);m.vy=-(4+Math.random()*3);
+   m.life=1;m.line.visible=true;m.line.material.opacity=0.95;
+  }
+ }
+}catch(e){}},1100);
+setInterval(function(){try{
+ const now=Date.now(),t=STATE.dayTime;
+ const night=t>0.74||t<0.22;
+ aurora.children.forEach(function(curtain,i){
+  const target=night?0.13+Math.sin(now/2600+i*1.8)*0.06:0;
+  curtain.material.opacity+=(target-curtain.material.opacity)*0.04;
+  const pos=curtain.geometry.attributes.position;
+  for(let j=0;j<pos.count;j++){
+   const x=pos.getX(j);
+   if(pos.getY(j)>0)pos.setZ(j,Math.sin(now/1500+x*0.014+i*2)*26);
+  }
+  pos.needsUpdate=true;
+ });
+ aurora.position.x=camera.position.x;
+ meteors.forEach(function(m){
+  if(m.life<=0)return;
+  m.life-=0.045;
+  m.line.position.x+=m.vx;m.line.position.y+=m.vy;
+  m.line.material.opacity=Math.max(0,m.life*0.95);
+  if(m.life<=0)m.line.visible=false;
+ });
+ const dawn=t>0.2&&t<0.34;
+ mistLayer.material.opacity+=(((dawn)?0.17:0)-mistLayer.material.opacity)*0.03;
+ mistLayer.position.set(camera.position.x,getTerrainHeight(camera.position.x,camera.position.z)+1.5,camera.position.z);
+}catch(e){}},80);
 }catch(e){}})();
 </script>
 </body>
