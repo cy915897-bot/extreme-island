@@ -6138,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011610';
+  el.textContent='版本 v202701011615';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -8259,6 +8259,107 @@ setInterval(function(){try{
   }
  });
 }catch(e){}},80);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度拉滿包10:指南針/受傷方向/擊殺音/命中音/引擎聲/空槍聲
+(function(){try{
+// 指南針條
+const compass=document.createElement('div');
+compass.style.cssText='position:fixed;top:64px;left:50%;transform:translateX(-50%);width:340px;height:24px;overflow:hidden;pointer-events:none;z-index:58;background:rgba(8,15,26,0.42);border:1px solid rgba(148,197,255,0.35);border-radius:6px;';
+const compassInner=document.createElement('div');
+compassInner.style.cssText='position:absolute;top:2px;left:0;white-space:nowrap;font:700 14px/20px system-ui;color:#dbeafe;text-shadow:0 1px 2px #000;';
+let compassText='';
+for(let rep=0;rep<3;rep++){
+ const dirs=['N 北','NE','E 東','SE','S 南','SW','W 西','NW'];
+ dirs.forEach(function(d){compassText+='<span style="display:inline-block;width:85px;text-align:center">'+d+'</span>';});
+}
+compassInner.innerHTML=compassText;
+compass.appendChild(compassInner);
+const compassMark=document.createElement('div');
+compassMark.style.cssText='position:absolute;left:50%;top:0;width:2px;height:24px;background:#facc15;transform:translateX(-50%);';
+compass.appendChild(compassMark);
+document.body.appendChild(compass);
+// 受傷方向指示
+const dmgArc=document.createElement('div');
+dmgArc.style.cssText='position:fixed;left:50%;top:50%;width:230px;height:230px;margin:-115px 0 0 -115px;border-radius:50%;pointer-events:none;z-index:59;opacity:0;background:conic-gradient(from -24deg,transparent 0deg,rgba(220,38,38,0.75) 24deg,transparent 48deg);-webkit-mask:radial-gradient(circle,transparent 58%,#000 62%,#000 78%,transparent 82%);mask:radial-gradient(circle,transparent 58%,#000 62%,#000 78%,transparent 82%);';
+document.body.appendChild(dmgArc);
+let lastHp10=STATE.player.hp+STATE.player.shield,dmgUntil=0;
+// 音效引擎
+let actx10=null,engineOsc=null,engineGain=null;
+window.addEventListener('pointerdown',function(){
+ if(actx10)return;
+ try{
+  actx10=new (window.AudioContext||window.webkitAudioContext)();
+  engineOsc=actx10.createOscillator();engineOsc.type='sawtooth';engineOsc.frequency.value=52;
+  const f=actx10.createBiquadFilter();f.type='lowpass';f.frequency.value=320;
+  engineGain=actx10.createGain();engineGain.gain.value=0;
+  engineOsc.connect(f);f.connect(engineGain);engineGain.connect(actx10.destination);
+  engineOsc.start();
+ }catch(e){}
+});
+function blip(freq,dur,vol,type){
+ if(!actx10)return;
+ try{
+  const o=actx10.createOscillator(),g=actx10.createGain();
+  o.type=type||'sine';o.frequency.value=freq;
+  g.gain.setValueAtTime(vol,actx10.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.0001,actx10.currentTime+dur);
+  o.connect(g);g.connect(actx10.destination);o.start();o.stop(actx10.currentTime+dur+0.02);
+ }catch(e){}
+}
+// 命中/擊殺/空槍
+let lastKills=STATE.kills||0;
+window.addEventListener('mousedown',function(e){try{
+ if(e.button!==0||STATE.mode!=='combat')return;
+ const ammo=STATE.ammo&&STATE.ammo[STATE.activeWeapon];
+ if(ammo!==undefined&&ammo<=0){blip(1900,0.045,0.05,'square');return;}
+ const dir=new THREE.Vector3();camera.getWorldDirection(dir);
+ const hits=new THREE.Raycaster(camera.position,dir,0,320).intersectObjects(enemies,true);
+ if(hits.length)setTimeout(function(){blip(1350,0.06,0.045,'square');},60);
+}catch(err){}});
+let lastPos10=camera.position.clone();
+setInterval(function(){try{
+ const now=Date.now();
+ // 指南針
+ const dir=new THREE.Vector3();camera.getWorldDirection(dir);
+ let heading=Math.atan2(dir.x,-dir.z); // 0=N(-z)
+ if(heading<0)heading+=Math.PI*2;
+ const pxPerRad=680/(Math.PI*2);
+ compassInner.style.transform='translateX('+(170-680-heading*pxPerRad)+'px)';
+ compass.style.display=STATE.mode==='combat'?'block':'none';
+ // 受傷方向:找最近敵人方向
+ const total=STATE.player.hp+STATE.player.shield;
+ if(total<lastHp10-0.5){
+  dmgUntil=now+900;
+  let best=null,bd=1e9;
+  enemies.forEach(function(en){
+   const d=en.position.distanceTo(camera.position);
+   if(d<bd){bd=d;best=en;}
+  });
+  if(best){
+   const dx=best.position.x-camera.position.x,dz=best.position.z-camera.position.z;
+   let ang=Math.atan2(dx,-dz)-heading;
+   dmgArc.style.transform='rotate('+ang+'rad)';
+  }
+ }
+ lastHp10=total;
+ dmgArc.style.opacity=now<dmgUntil?1:0;
+ // 擊殺確認音
+ const kills=STATE.kills||0;
+ if(kills>lastKills){blip(880,0.09,0.06);setTimeout(function(){blip(1320,0.13,0.06);},95);}
+ lastKills=kills;
+ // 引擎聲
+ const sp=Math.hypot(camera.position.x-lastPos10.x,camera.position.z-lastPos10.z)/0.09;
+ lastPos10.copy(camera.position);
+ if(engineGain){
+  const driving=sp>13&&sp<75;
+  const target=driving?0.045:0;
+  engineGain.gain.value+=(target-engineGain.gain.value)*0.15;
+  engineOsc.frequency.value=52+Math.min(90,sp*1.7);
+ }
+}catch(e){}},90);
 }catch(e){}})();
 </script>
 </body>
