@@ -2126,7 +2126,11 @@
       STATE.quality = Math.max(0, Math.min(QUALITY_LEVELS.length - 1, idx));
       const q = QUALITY_LEVELS[STATE.quality];
       renderer.setPixelRatio(q.pixelRatio);
-      renderer.shadowMap.enabled = q.shadow;
+      if (renderer.shadowMap.enabled !== q.shadow) {
+        renderer.shadowMap.enabled = q.shadow;
+        // three.js: 切換 shadowMap.enabled 必須讓材質重新編譯,否則陰影仍照跑、FPS 降不下來
+        scene.traverse(function(o){ if (o.material) { (Array.isArray(o.material) ? o.material : [o.material]).forEach(function(m){ m.needsUpdate = true; }); } });
+      }
       document.getElementById('btn-quality').textContent = `畫質: ${q.name}`;
     }
 
@@ -2543,10 +2547,12 @@
         STATE.player.hunger = Math.max(0, STATE.player.hunger - 0.12 * dt);
         STATE.player.thirst = Math.max(0, STATE.player.thirst - 0.16 * dt);
         STATE.player.fatigue = Math.max(0, STATE.player.fatigue - 0.08 * dt);
-        if (nowSec - STATE.player.lastHitTime > 4.5 && STATE.player.shield < 100) {
+        const starving = STATE.player.hunger <= 0 || STATE.player.thirst <= 0;
+        if (!starving && nowSec - STATE.player.lastHitTime > 4.5 && STATE.player.shield < 100) {
           STATE.player.shield = Math.min(100, STATE.player.shield + 22 * dt);
           if (STATE.player.shield > 0) STATE.player.shieldBroken = false;
         }
+        if (starving && STATE.player.hp > 1) STATE.player.hp = Math.max(1, STATE.player.hp - 0.8 * dt); // 飢餓/口渴0%緩慢扣血(不致死),護盾不回復
       }
       document.getElementById('hud-shield-val').textContent = Math.round(STATE.player.shield);
       document.getElementById('hud-shield-bar').style.width = `${STATE.player.shield}%`;
@@ -2955,7 +2961,7 @@
           }
           const door = placedBuildings.find(function(b){ return b.userData.def && b.userData.def.id === 'door' && b.position.distanceTo(camera.position) < 9; });
           if (door) { door.userData.open = !door.userData.open; if (typeof showToast === 'function') showToast(door.userData.open ? '門已打開' : '門已關上', 'text-sky-300'); }
-          else if (typeof showToast === 'function') showToast('附近沒有門或床，走近一點再按 E', 'text-amber-300');
+          else if (typeof showToast === 'function') showToast('附近沒有門/床/營火，走近一點再按 E（營火吃東西）', 'text-amber-300');
         } catch(err){}
       }
       // 舊版E互動(床優先)已停用,避免與新版最近門/床E重複觸發
@@ -5403,15 +5409,13 @@
           if (currentRoom && Date.now() - lastNtfySend > 3500) {
             lastNtfySend = Date.now();
             // ntfy 的 WebSocket 只能訂閱，發布必須用 HTTP POST 到 topic
-            try { fetch('https://corsproxy.io/?url=' + encodeURIComponent('https://ntfy.sh/extreme-island-' + currentRoom), { method: 'POST', body: jsonStr }).then(function(r){ if (r.ok) dbgPost++; }).catch(function(e){}); } catch (e) {}
             try { fetch('https://ntfy.sh/extreme-island-' + currentRoom, { method: 'POST', body: jsonStr, mode: 'no-cors' }).then(function(){ dbgPost++; }).catch(function(e){ dbgPostErr='net'; }); } catch (e) {}
-            try { const img = new Image(); img.onload = img.onerror = function(){ dbgPost++; }; img.src = 'https://ntfy.sh/extreme-island-' + currentRoom + '/publish?message=' + encodeURIComponent(jsonStr) + '&t=' + Date.now();
-            const img2 = new Image(); img2.src = 'https://ntfy.envs.net/extreme-island-' + currentRoom + '/publish?message=' + encodeURIComponent(jsonStr) + '&t=' + Date.now(); } catch (e) {}
-            try { fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent('https://ntfy.sh/extreme-island-' + currentRoom + '/publish?message=' + encodeURIComponent(jsonStr))).catch(function(e){}); } catch (e) {}
+            try { const img2 = new Image(); img2.onload = img2.onerror = function(){ dbgPost++; }; img2.src = 'https://ntfy.envs.net/extreme-island-' + currentRoom + '/publish?message=' + encodeURIComponent(jsonStr) + '&t=' + Date.now(); } catch (e) {}
             try { if (pieWs && pieWs.readyState === 1) pieWs.send(jsonStr); } catch (e) {}
             try { if (droneWs && droneWs.readyState === 1) droneWs.send(JSON.stringify({type:'publish',room:'observable-room',message:payload})); } catch (e) {}
           }
-          if (window.__eiMqttClients && currentRoom) {
+          if (window.__eiMqttClients && currentRoom && Date.now() - (window.__eiLastMqttSend || 0) > 500) {
+            window.__eiLastMqttSend = Date.now();
             window.__eiMqttClients.forEach(function(c){ try { if (c.connected) c.publish('extreme-island/' + currentRoom, jsonStr); } catch (e) {} });
           }
         }
@@ -5511,8 +5515,8 @@
             if (ntfyWs) ntfyWs.close();
             ntfyWs = new WebSocket('wss://ntfy.sh/extreme-island-' + currentRoom + '/ws'); ntfyWs.onopen=function(){dbgNtfy=1;};
             try { if (pieWs) pieWs.close(); pieWs = new WebSocket('wss://demo.piesocket.com/v3/channel_1?api_key=VCXCEuvhGcBDP7XhiJJUDvR1e1D3eiVjgZ9VRiaV&notify_self=0'); pieWs.onopen=function(){dbgPie=1;}; pieWs.onmessage=function(ev){ dbgRaw++; try{ handleIncomingState(JSON.parse(ev.data)); }catch(e){} }; } catch (e) {}
-            try { if (window.__eiSse) window.__eiSse.close(); window.__eiSse = new EventSource('https://ntfy.sh/extreme-island-' + roomCode + '/sse'); window.__eiSse.onmessage = function(ev){ try { const o = JSON.parse(ev.data); if (o && o.message) handleIncomingState(JSON.parse(o.message)); } catch(e){} };
-              if (window.__eiSse2) window.__eiSse2.close(); window.__eiSse2 = new EventSource('https://ntfy.envs.net/extreme-island-' + roomCode + '/sse'); window.__eiSse2.onmessage = window.__eiSse.onmessage; } catch (e) {}
+            try { if (window.__eiSse) window.__eiSse.close(); window.__eiSse = new EventSource('https://ntfy.sh/extreme-island-' + currentRoom + '/sse'); window.__eiSse.onmessage = function(ev){ try { const o = JSON.parse(ev.data); if (o && o.message) handleIncomingState(JSON.parse(o.message)); } catch(e){} };
+              if (window.__eiSse2) window.__eiSse2.close(); window.__eiSse2 = new EventSource('https://ntfy.envs.net/extreme-island-' + currentRoom + '/sse'); window.__eiSse2.onmessage = window.__eiSse.onmessage; } catch (e) {}
             try { if (droneWs) droneWs.close(); droneWs = new WebSocket('wss://api.scaledrone.com/v3/websocket?channel_id=yiS12Ts5RdNhebyM'); droneWs.onopen=function(){ dbgDrone=1; droneWs.send(JSON.stringify({type:'subscribe',room:'observable-room'})); }; droneWs.onmessage=function(ev){ dbgRaw++; try{ const o=JSON.parse(ev.data); if(o && o.message) handleIncomingState(o.message); }catch(e){} }; } catch (e) {}
             ntfyWs.onmessage = function (ev) {
               try { const o = JSON.parse(ev.data); if (o && o.event === 'message' && typeof o.message === 'string') handleIncomingState(JSON.parse(o.message)); } catch (e) {}
@@ -5522,6 +5526,10 @@
               fetch('https://ntfy.sh/extreme-island-' + currentRoom + '/json?poll=1&since=20s')
                 .then(function(r){ return r.text(); })
                 .then(function(t){ dbgHttp++; t.split('\n').forEach(function(line){ try{ const o=JSON.parse(line); if(o && o.event==='message' && typeof o.message==='string') handleIncomingState(JSON.parse(o.message)); }catch(e){} }); })
+                .catch(function(){});
+              fetch('https://ntfy.envs.net/extreme-island-' + currentRoom + '/json?poll=1&since=20s')
+                .then(function(r){ return r.text(); })
+                .then(function(t){ t.split('\n').forEach(function(line){ try{ const o=JSON.parse(line); if(o && o.event==='message' && typeof o.message==='string') handleIncomingState(JSON.parse(o.message)); }catch(e){} }); })
                 .catch(function(){});
             }, 2000);
           } catch (e) {}
@@ -5657,6 +5665,8 @@
           if (Date.now() - __lastInteractAt < 350) return; // 長按E不重複開關門
           __lastInteractAt = Date.now();
           const __near = function(id){ return placedBuildings.filter(function(b){ return b.userData.def && b.userData.def.id === id && b.position.distanceTo(camera.position) < 9; }).sort(function(a,b){ return a.position.distanceTo(camera.position) - b.position.distanceTo(camera.position); })[0]; };
+          const __eat = [['campfire','hunger','在營火吃東西，飽食全滿'],['farm','hunger','吃了農場作物，飽食全滿'],['purifier','thirst','喝了淨水，口渴全滿'],['medstation','hp','醫療站治療，生命回復']].map(function(a){ return {b:__near(a[0]),k:a[1],msg:a[2]}; }).filter(function(x){return x.b;}).sort(function(a,b){return a.b.position.distanceTo(camera.position)-b.b.position.distanceTo(camera.position);})[0];
+          if (__eat && __eat.b.position.distanceTo(camera.position) < 4) { if (__eat.k==='hp') STATE.player.hp=Math.min(100,STATE.player.hp+50); else STATE.player[__eat.k]=100; if (typeof showToast==='function') showToast(__eat.msg,'text-emerald-300'); return; }
           const __bedNear = __near('bed'), __doorNear = __near('door');
           const bed = (__bedNear && (!__doorNear || __bedNear.position.distanceTo(camera.position) <= __doorNear.position.distanceTo(camera.position))) ? __bedNear : null;
           if (bed) {
@@ -6128,7 +6138,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202612302055';
+  el.textContent='版本 v202701011445';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -6374,6 +6384,69 @@
     setInterval(function(){ try{ if(typeof STATE!=='undefined') localStorage.setItem('extreme_island_mods_v1',JSON.stringify(STATE.mods)); }catch(e){} },1000);
   }catch(e){}
 })();
+</script>
+
+<script>
+// 完整生態圈:鹿/野豬/兔/鳥/魚/蝴蝶,可狩獵補飽食
+(function(){try{
+const animals=[];
+function mkAnimal(kind,x,z){
+ const g=new THREE.Group();
+ const conf={deer:[0x9a6b43,1.15,'鹿'],boar:[0x5b4636,0.8,'野豬'],rabbit:[0xd6d3d1,0.38,'兔子']}[kind];
+ const mat=new THREE.MeshStandardMaterial({color:conf[0],roughness:0.9});
+ const sc=conf[1];
+ const body=new THREE.Mesh(new THREE.BoxGeometry(0.55*sc,0.55*sc,1.05*sc),mat);body.position.y=0.75*sc;g.add(body);
+ const head=new THREE.Mesh(new THREE.BoxGeometry(0.34*sc,0.36*sc,0.45*sc),mat);head.position.set(0,1.12*sc,0.68*sc);g.add(head);
+ if(kind==='deer'){[-0.14,0.14].forEach(function(dx){const ant=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.03,0.55),new THREE.MeshStandardMaterial({color:0xe7e5e4}));ant.position.set(dx,1.55,0.62);ant.rotation.z=dx>0?-0.5:0.5;g.add(ant);});}
+ if(kind==='rabbit'){[-0.09,0.09].forEach(function(dx){const ear=new THREE.Mesh(new THREE.BoxGeometry(0.07,0.34,0.04),mat);ear.position.set(dx,0.62,0.24);g.add(ear);});}
+ if(kind==='boar'){[-0.16,0.16].forEach(function(dx){const tusk=new THREE.Mesh(new THREE.ConeGeometry(0.035,0.22,5),new THREE.MeshStandardMaterial({color:0xf5f5f4}));tusk.position.set(dx,0.72,0.95);tusk.rotation.x=1.1;g.add(tusk);});}
+ const legs=[];
+ [[-0.18,0.36],[0.18,0.36],[-0.18,-0.36],[0.18,-0.36]].forEach(function(lp){const leg=new THREE.Mesh(new THREE.BoxGeometry(0.11*sc,0.62*sc,0.11*sc),mat);leg.position.set(lp[0]*sc,0.31*sc,lp[1]*sc);g.add(leg);legs.push(leg);});
+ g.position.set(x,getTerrainHeight(x,z),z);
+ g.userData={kind:kind,name:conf[2],hp:kind==='boar'?70:kind==='deer'?50:20,dir:Math.random()*6.28,speed:kind==='rabbit'?2.6:1.4,flee:0,legs:legs,phase:Math.random()*6};
+ scene.add(g);animals.push(g);return g;
+}
+let seed=7;function rnd(){seed=(seed*16807)%2147483647;return seed/2147483647;}
+for(let i=0;i<8;i++){const a=rnd()*6.28,d=35+rnd()*160;mkAnimal('deer',Math.cos(a)*d,Math.sin(a)*d);}
+for(let i=0;i<6;i++){const a=rnd()*6.28,d=30+rnd()*140;mkAnimal('boar',Math.cos(a)*d,Math.sin(a)*d);}
+for(let i=0;i<10;i++){const a=rnd()*6.28,d=20+rnd()*110;mkAnimal('rabbit',Math.cos(a)*d,Math.sin(a)*d);}
+// 魚:水面跳躍
+const fishes=[];
+for(let i=0;i<14;i++){const f=new THREE.Mesh(new THREE.ConeGeometry(0.16,0.7,6),new THREE.MeshStandardMaterial({color:0x7dd3fc,metalness:0.6,roughness:0.3}));const a=rnd()*6.28,d=180+rnd()*220;f.position.set(Math.cos(a)*d,0,Math.sin(a)*d);f.userData={ph:rnd()*6.28};scene.add(f);fishes.push(f);}
+// 蝴蝶
+const flies=[];
+for(let i=0;i<16;i++){const b=new THREE.Mesh(new THREE.PlaneGeometry(0.32,0.22),new THREE.MeshBasicMaterial({color:[0xf472b6,0xfacc15,0x60a5fa,0xa78bfa][i%4],side:THREE.DoubleSide}));const a=rnd()*6.28,d=15+rnd()*90;b.position.set(Math.cos(a)*d,2,Math.sin(a)*d);b.userData={ph:rnd()*6.28,cx:b.position.x,cz:b.position.z};scene.add(b);flies.push(b);}
+let last=Date.now();
+setInterval(function(){try{
+ const now=Date.now(),dt=Math.min(0.12,(now-last)/1000);last=now;const t=now/1000;
+ animals.forEach(function(g){const u=g.userData;if(u.hp<=0)return;
+  if(Math.random()<0.008)u.dir+=(Math.random()-0.5)*1.6;
+  const sp=u.flee>now?u.speed*3.2:u.speed;
+  const nx=g.position.x+Math.sin(u.dir)*sp*dt,nz=g.position.z+Math.cos(u.dir)*sp*dt;
+  const h=getTerrainHeight(nx,nz);
+  if(h<0.4||Math.hypot(nx,nz)>420){u.dir+=2.4;return;}
+  g.position.set(nx,h,nz);g.rotation.y=u.dir;
+  u.legs.forEach(function(leg,i){leg.rotation.x=Math.sin(t*(u.flee>now?14:6)+u.phase+i*1.7)*0.55;});
+ });
+ fishes.forEach(function(f){const ph=f.userData.ph;f.position.y=Math.max(-0.4,Math.sin(t*0.7+ph)*1.6-0.6);f.rotation.z=Math.sin(t*0.7+ph)*0.9;f.rotation.y=t*0.15+ph;});
+ flies.forEach(function(b){const ph=b.userData.ph;b.position.x=b.userData.cx+Math.sin(t*0.5+ph)*6;b.position.z=b.userData.cz+Math.cos(t*0.4+ph)*6;b.position.y=getTerrainHeight(b.position.x,b.position.z)+1.4+Math.sin(t*2.2+ph)*0.5;b.rotation.y=t+ph;b.scale.x=0.4+Math.abs(Math.sin(t*14+ph))*0.6;});
+}catch(e){}},90);
+// 狩獵:開火時射線打動物
+window.addEventListener('mousedown',function(e){try{
+ if(e.button!==0||STATE.mode!=='combat'||STATE.buildMode)return;
+ const dir=new THREE.Vector3();camera.getWorldDirection(dir);
+ const ray=new THREE.Raycaster(camera.position,dir,0,300);
+ const hits=ray.intersectObjects(animals.filter(function(a){return a.userData.hp>0;}),true);
+ if(!hits.length)return;
+ let g=hits[0].object;while(g.parent&&animals.indexOf(g)<0)g=g.parent;
+ const u=g.userData;u.hp-=45;u.flee=Date.now()+4000;u.dir=Math.atan2(g.position.x-camera.position.x,g.position.z-camera.position.z);
+ if(u.hp<=0){g.rotation.z=Math.PI/2;g.position.y=getTerrainHeight(g.position.x,g.position.z)+0.35;
+  STATE.player.hunger=Math.min(100,STATE.player.hunger+45);
+  if(typeof showToast==='function')showToast('狩獵成功:'+u.name+' 飽食+45','text-emerald-300');
+  setTimeout(function(){const a=Math.random()*6.28,d=60+Math.random()*160;g.position.set(camera.position.x+Math.cos(a)*d,0,camera.position.z+Math.sin(a)*d);g.position.y=getTerrainHeight(g.position.x,g.position.z);g.rotation.z=0;u.hp=u.kind==='boar'?70:u.kind==='deer'?50:20;},25000);
+ }else if(typeof showToast==='function')showToast(u.name+' 受傷逃跑中','text-amber-300');
+}catch(err){}});
+}catch(e){}})();
 </script>
 </body>
 </html>
