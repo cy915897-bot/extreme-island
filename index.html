@@ -6176,7 +6176,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011862';
+  el.textContent='版本 v202701011867';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -12177,10 +12177,9 @@ setInterval(function(){try{
 <script>
 // 鉤爪:滑鼠中鍵射向準心方向,拉向落點
 (function(){try{
- window.addEventListener('mousedown',function(e){
+ function grapple(){
   try{
-   if(e.button!==1||STATE.mode!=='combat')return;
-   e.preventDefault();
+   if(STATE.mode!=='combat')return;
    const dir=new THREE.Vector3();
    camera.getWorldDirection(dir);
    const target=camera.position.clone().add(dir.multiplyScalar(38));
@@ -12194,6 +12193,12 @@ setInterval(function(){try{
    },30);
    if(typeof showToast==='function')showToast('🪝 鉤爪！','text-cyan-300');
   }catch(err){}
+ }
+ window.addEventListener('mousedown',function(e){
+  if(e.button===1){e.preventDefault();grapple();}
+ },true);
+ window.addEventListener('keydown',function(e){
+  if(e.code==='Backquote')grapple();
  },true);
 }catch(e){}})();
 </script>
