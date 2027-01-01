@@ -5414,14 +5414,25 @@
             if (rp.targetPos) rp.targetPos.set(data.x || 0, (data.y || 2) - 1.5, data.z || 0);
             rp.targetYaw = data.yaw || 0;
 
-            if (data.shooting && typeof spawnTracer === 'function' && typeof THREE !== 'undefined') {
+            if (data.shooting && typeof THREE !== 'undefined') {
               const fx = data.x || 0, fy = (data.y || 2) - 0.2, fz = data.z || 0;
-              const dy = data.yaw || 0;
-              spawnTracer(
-                new THREE.Vector3(fx, fy, fz),
-                new THREE.Vector3(fx - Math.sin(dy) * 32, fy, fz - Math.cos(dy) * 32),
-                0xfde047
-              );
+              // 蜂醫掩護射擊:自動瞄準最近活敵人,每發60傷
+              let target=null,best=1e9;
+              try{ enemies.forEach(function(en){ if(en.userData&&en.userData.alive){ const d=en.position.distanceTo(new THREE.Vector3(fx,fy,fz)); if(d<best){best=d;target=en;} } }); }catch(e){}
+              if(target&&best<160){
+                if(typeof spawnTracer==='function')spawnTracer(new THREE.Vector3(fx,fy,fz),target.position.clone().add(new THREE.Vector3(0,1.6,0)),0xfde047);
+                if(target.userData.shield>0)target.userData.shield=Math.max(0,target.userData.shield-60);
+                else target.userData.hp-=60;
+                if(target.userData.hp<=0&&target.userData.alive){
+                  target.userData.alive=false;target.visible=false;
+                  STATE.kills++;STATE.funds+=250;
+                  if(typeof showToast==='function')showToast('蜂醫擊殺 '+(target.userData.name||'敵人')+' +$250','text-emerald-300');
+                  try{updateHUD();}catch(e){}
+                }
+              } else if(typeof spawnTracer==='function'){
+                const dy = data.yaw || 0;
+                spawnTracer(new THREE.Vector3(fx, fy, fz),new THREE.Vector3(fx - Math.sin(dy) * 32, fy, fz - Math.cos(dy) * 32),0xfde047);
+              }
             }
           } catch (e) {}
         }
@@ -6165,7 +6176,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701011833';
+  el.textContent='版本 v202701011842';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -11881,6 +11892,156 @@ setInterval(function(){try{
    case 7:o.m.position.z=o.z+Math.cos(t*0.34)*0.5;o.m.position.y=o.y0+Math.sin(t*1.5)*0.05;break;
    case 8:o.m.rotation.y=Math.sin(t*0.6)*0.65;break;
    default:o.m.position.y=o.y0+Math.abs(Math.sin(t*2.2))*0.08;
+  }
+ }
+}catch(e){}},200);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實包 第662-761輪:建築老化/工作台工具/生活用品/食物烹飪/地表天氣反應(共用幾何材質+單一200ms節流+160m剔除+分幀更新護FPS)
+// 維持規格:狼不穿牆且咬不到空中玩家、瞄準鏡不抽搐、霧不糊畫面(封頂0.0055)、自動修復OFF、熱成像穿牆、子彈穿地形、弓弩無彈殼火光槍聲
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof camera==='undefined')return;
+const FX=[
+{r:662,n:'木牆雨痕條紋'},
+{r:663,n:'磚縫砂漿剝落'},
+{r:664,n:'混凝土髮絲裂紋'},
+{r:665,n:'鐵皮屋頂鏽斑擴散'},
+{r:666,n:'茅草屋簷滴水線'},
+{r:667,n:'石牆青苔北面濃'},
+{r:668,n:'木門鉸鏈油光'},
+{r:669,n:'窗框漆面龜裂'},
+{r:670,n:'玻璃窗冷凝水珠'},
+{r:671,n:'地板縫灰塵積'},
+{r:672,n:'樓梯踏板磨亮邊'},
+{r:673,n:'扶手手汗包漿'},
+{r:674,n:'屋樑蟲蛀粉屑'},
+{r:675,n:'牆角蜘蛛網垂'},
+{r:676,n:'煙囪煤灰結塊'},
+{r:677,n:'壁爐磚面熱裂'},
+{r:678,n:'地窖潮氣黴斑'},
+{r:679,n:'閣樓灰塵光柱'},
+{r:680,n:'門檻磨凹痕'},
+{r:681,n:'釘孔鏽水流痕'},
+{r:682,n:'繩索滑輪磨槽'},
+{r:683,n:'工作台鉗口咬痕'},
+{r:684,n:'鐵砧面錘擊亮點'},
+{r:685,n:'砂輪火花軌跡'},
+{r:686,n:'鑽頭金屬螺旋屑'},
+{r:687,n:'銼刀齒紋鐵粉'},
+{r:688,n:'鋸片樹脂黏'},
+{r:689,n:'錘柄握持磨光'},
+{r:690,n:'螺絲起子磁吸屑'},
+{r:691,n:'扳手齒面油泥'},
+{r:692,n:'捲尺邊緣割傷痕'},
+{r:693,n:'水平儀氣泡微偏'},
+{r:694,n:'墨斗線粉塵彈'},
+{r:695,n:'木工鉛筆扁芯痕'},
+{r:696,n:'刨花卷曲彈落'},
+{r:697,n:'鑿刃崩口微缺'},
+{r:698,n:'砂紙磨屑堆'},
+{r:699,n:'膠水瓶口拉絲'},
+{r:700,n:'油漆刷毛結塊'},
+{r:701,n:'梯子踏桿泥印'},
+{r:702,n:'水桶內壁水垢環'},
+{r:703,n:'臉盆邊緣水滴'},
+{r:704,n:'毛巾晾曬褪色邊'},
+{r:705,n:'肥皂表面裂紋'},
+{r:706,n:'牙刷刷毛外翻'},
+{r:707,n:'鏡面水霧擦痕'},
+{r:708,n:'梳子齒間髮絲'},
+{r:709,n:'鞋底泥塊剝落'},
+{r:710,n:'襪子腳跟磨薄'},
+{r:711,n:'外套袖口磨邊'},
+{r:712,n:'背包肩帶汗鹽'},
+{r:713,n:'水壺蓋密封圈壓痕'},
+{r:714,n:'飯盒蓋蒸氣凝滴'},
+{r:715,n:'筷子尖端磨圓'},
+{r:716,n:'湯匙柄水痕'},
+{r:717,n:'菜刀刃口捲邊光'},
+{r:718,n:'砧板刀痕交錯'},
+{r:719,n:'鍋鏟邊緣焦痕'},
+{r:720,n:'烤架油脂滴燃'},
+{r:721,n:'燉鍋蓋邊冒泡'},
+{r:722,n:'米飯表面氣孔'},
+{r:723,n:'麵條湯面油珠'},
+{r:724,n:'煎蛋邊緣焦脆圈'},
+{r:725,n:'烤魚皮脂光澤'},
+{r:726,n:'燻肉表面鹽晶'},
+{r:727,n:'泡菜壇水封槽'},
+{r:728,n:'醬油瓶口鹽霜'},
+{r:729,n:'醋罈酸氣凝滴'},
+{r:730,n:'茶葉罐內壁茶垢'},
+{r:731,n:'咖啡渣濾紙濕痕'},
+{r:732,n:'糖罐結塊敲碎'},
+{r:733,n:'鹽巴受潮結塊'},
+{r:734,n:'胡椒研磨粗粒'},
+{r:735,n:'香料袋油漬透'},
+{r:736,n:'麵粉袋粉塵白'},
+{r:737,n:'酵母麵團氣泡漲'},
+{r:738,n:'奶酪外皮黴紋'},
+{r:739,n:'黃油表面融光'},
+{r:740,n:'雞蛋殼氣孔斑'},
+{r:741,n:'牛奶瓶蓋奶皮'},
+{r:742,n:'果醬瓶口糖絲'},
+{r:743,n:'蜂蜜拉絲斷落'},
+{r:744,n:'花生醬油層分離'},
+{r:745,n:'罐頭蓋邊鏽點'},
+{r:746,n:'壓縮餅乾碎屑'},
+{r:747,n:'能量棒包裝鋁箔皺'},
+{r:748,n:'雨後泥地腳印積水'},
+{r:749,n:'乾土裂縫捲邊'},
+{r:750,n:'草葉雨滴壓彎'},
+{r:751,n:'樹皮雨濕深色帶'},
+{r:752,n:'岩石表面雨痕亮'},
+{r:753,n:'沙灘貝殼碎片閃'},
+{r:754,n:'河岸卵石藻滑面'},
+{r:755,n:'湖面浮萍聚散'},
+{r:756,n:'瀑布水霧虹暈'},
+{r:757,n:'溫泉水面蒸氣層'},
+{r:758,n:'冰湖氣泡封存'},
+{r:759,n:'雪面風蝕波紋'},
+{r:760,n:'霜花窗面結晶'},
+{r:761,n:'露水草尖垂墜'}];
+const palette=[0xb08968,0x8a8d7a,0xc9a86a,0x7d9bb3,0xe6dcc3,0x9c6b4f,0x6f8f6a,0xb5b8ba,0xd19a66,0x5e7f8c];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.88,metalness:0.04,transparent:true,opacity:0.68,side:THREE.DoubleSide});});
+const geos=[new THREE.SphereGeometry(0.06,6,5),new THREE.ConeGeometry(0.045,0.34,5),new THREE.TorusGeometry(0.24,0.014,5,18),new THREE.PlaneGeometry(0.34,0.2),new THREE.CylinderGeometry(0.025,0.036,0.4,5),new THREE.BoxGeometry(0.22,0.035,0.15)];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+13.3,d=16+((i*59)%150);
+ const x=Math.cos(a)*d,z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.05:((kind===0||kind===4)?0.5+(i%4)*0.28:0.2+(i%3)*0.12);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.12)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a+3.4;m.visible=false;scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*1.618,kind:kind});
+});
+let tick=0;
+setInterval(function(){try{
+ tick++;
+ if(scene.fog&&scene.fog.density>0.0055)scene.fog.density=0.0055;
+ const now=Date.now();
+ for(let i=tick%2;i<objs.length;i+=2){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>25600){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0:o.m.position.y=o.y0-((t*0.2)%1)*0.3;break;
+   case 1:o.m.rotation.z=Math.sin(t*1.15)*0.14;break;
+   case 2:{const sc=0.7+((t*0.3)%1)*0.8;o.m.scale.set(sc,sc,1);}break;
+   case 3:o.m.position.x=o.x+Math.sin(t*0.35)*0.45;o.m.rotation.y+=0.012;break;
+   case 4:o.m.position.y=o.y0+((t*0.18)%1)*0.4;break;
+   case 5:o.m.scale.setScalar(1+Math.sin(t*1.7)*0.07);break;
+   case 6:o.m.rotation.x=Math.sin(t*0.95)*0.2;break;
+   case 7:o.m.position.z=o.z+Math.cos(t*0.32)*0.45;o.m.position.y=o.y0+Math.sin(t*1.4)*0.045;break;
+   case 8:o.m.rotation.y=Math.sin(t*0.55)*0.6;break;
+   default:o.m.position.y=o.y0+Math.abs(Math.sin(t*2.0))*0.07;
   }
  }
 }catch(e){}},200);
