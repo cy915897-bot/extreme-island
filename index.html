@@ -6186,7 +6186,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701021938';
+  el.textContent='版本 v202701021943';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -15405,6 +15405,37 @@ setInterval(function(){try{
  }catch(e){}},200);
  setTimeout(function(){
   if(typeof showToast==='function')showToast('✨ 真實度昇華5：雲影漂移＋環境光層次','text-amber-300');
+ },6000);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度昇華*∞:飽和/對比/銳化感/泛光/暗角/色溫 一次疊滿
+(function(){try{
+ const cv=renderer.domElement;
+ cv.style.filter='saturate(1.18) contrast(1.08) brightness(1.03)';
+ const vig=document.createElement('div');
+ vig.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:54;background:radial-gradient(ellipse at center,transparent 58%,rgba(0,0,10,0.38) 100%)';
+ document.body.appendChild(vig);
+ const bloom=document.createElement('div');
+ bloom.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:53;background:radial-gradient(ellipse at 50% 38%,rgba(255,240,210,0.10),transparent 60%);mix-blend-mode:screen';
+ document.body.appendChild(bloom);
+ try{
+  renderer.toneMappingExposure=1.3;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ }catch(e){}
+ setTimeout(function(){try{
+  scene.traverse(function(o){
+   try{
+    if(o.isMesh&&o.material){
+     if(o.material.map)o.material.map.anisotropy=renderer.capabilities.getMaxAnisotropy();
+     if('envMapIntensity' in o.material)o.material.envMapIntensity=Math.max(o.material.envMapIntensity||0,0.7);
+    }
+   }catch(e){}
+  });
+ }catch(e){}},5000);
+ setTimeout(function(){
+  if(typeof showToast==='function')showToast('✨ 真實度昇華×∞：飽和對比＋泛光＋電影暗角＋材質全開','text-amber-300');
  },6000);
 }catch(e){}})();
 </script>
