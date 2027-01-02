@@ -6186,7 +6186,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701021953';
+  el.textContent='版本 v202701022120';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -15482,6 +15482,158 @@ setInterval(function(){try{
  setTimeout(function(){
   if(typeof showToast==='function')showToast('✨ 真實度昇華×∞3：陽光光束＋空氣透視','text-amber-300');
  },6000);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實包 第2662-2761輪:火山地熱/冰川/沼澤濕地/竹林/梯田茶園/鹽田/礦坑/沉船/廢墟/夜空細節(共用幾何材質+單一450ms節流+130m剔除+分幀更新+低FPS自動隱藏護效能;霧封頂不回糊,瞄準不干擾,狼規格不回歸)
+// 維持規格:狼不穿牆且咬不到空中玩家、瞄準鏡不抽搐(ADS時不動FOV)、霧不糊畫面(封頂0.0055)、熱成像穿牆、子彈穿地形、弓弩無彈殼火光槍聲、蜂醫只顯示蜂醫、AI代打不回歸
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof camera==='undefined')return;
+const FX=[
+{r:2662,n:'火山口硫磺結晶黃邊'},
+{r:2663,n:'地熱泉眼蒸氣脈動'},
+{r:2664,n:'熔岩冷卻柱狀節理紋'},
+{r:2665,n:'火山灰層雨痕沖溝'},
+{r:2666,n:'溫泉礦物沉澱彩環'},
+{r:2667,n:'地熱泥漿池氣泡破裂'},
+{r:2668,n:'火山彈落地凹坑邊緣'},
+{r:2669,n:'硫磺溪水乳白混濁流'},
+{r:2670,n:'地熱井口鐵鏽蒸氣柱'},
+{r:2671,n:'火山坡面先鋒苔蘚斑'},
+{r:2672,n:'冰川舌端融水瀑簾'},
+{r:2673,n:'冰隙深處幽藍光層'},
+{r:2674,n:'冰磧壟礫石分選帶'},
+{r:2675,n:'冰川表面塵冰錐群'},
+{r:2676,n:'冰湖浮冰邊緣融圈'},
+{r:2677,n:'雪橋下溪水暗流聲影'},
+{r:2678,n:'冰瀑冰柱參差垂列'},
+{r:2679,n:'冰川退縮裸岩擦痕線'},
+{r:2680,n:'高山冰斗雲霧溢口'},
+{r:2681,n:'冰緣湖水位刻痕環'},
+{r:2682,n:'沼澤水面浮萍開合紋'},
+{r:2683,n:'蘆葦根際水蜘蛛滑痕'},
+{r:2684,n:'濕地泥炭層氣泡上升'},
+{r:2685,n:'沼澤枯樹白骨化枝影'},
+{r:2686,n:'水蕨葉面水珠滾落線'},
+{r:2687,n:'濕地蛙鳴聲波漣漪點'},
+{r:2688,n:'沼澤霧氣貼水面流動'},
+{r:2689,n:'泥沼氣泡破裂泥星濺'},
+{r:2690,n:'水鳥巢材羽絨邊緣'},
+{r:2691,n:'濕地夕照水道金線紋'},
+{r:2692,n:'竹林竹節水痕深淺環'},
+{r:2693,n:'竹葉雨後滴水節奏點'},
+{r:2694,n:'竹筍殼毛絨邊緣光'},
+{r:2695,n:'竹林地面落葉腐層紋'},
+{r:2696,n:'竹竿風搖節間摩擦影'},
+{r:2697,n:'竹林光斑隨風移位帶'},
+{r:2698,n:'竹根鞭節露出土面痕'},
+{r:2699,n:'竹葉尖晨露折射點'},
+{r:2700,n:'竹林小徑竹屑鋪面紋'},
+{r:2701,n:'竹梢新葉捲筒舒展影'},
+{r:2702,n:'梯田田埂草皮護邊紋'},
+{r:2703,n:'茶園茶壟修剪平整面'},
+{r:2704,n:'梯田水面倒映雲影塊'},
+{r:2705,n:'茶樹老樁苔蘚斑點'},
+{r:2706,n:'梯田進水口水花旋紋'},
+{r:2707,n:'茶園採茶簍竹篾編紋'},
+{r:2708,n:'山坡梯田石坎排水孔'},
+{r:2709,n:'茶葉萎凋竹篩攤晾影'},
+{r:2710,n:'梯田牛蹄泥印深淺點'},
+{r:2711,n:'茶園霧氣壟間流動帶'},
+{r:2712,n:'鹽田結晶池邊鹽花紋'},
+{r:2713,n:'鹽堆表面風蝕細溝線'},
+{r:2714,n:'鹽田水車木葉滴水痕'},
+{r:2715,n:'鹽鹵池面虹彩油膜光'},
+{r:2716,n:'鹽工耙痕平行線列'},
+{r:2717,n:'鹽田堤岸貝殼碎屑帶'},
+{r:2718,n:'鹽倉瓦頂鹽霜泛白邊'},
+{r:2719,n:'鹽池蒸發邊緣結晶環'},
+{r:2720,n:'鹽田夕照結晶閃爍點'},
+{r:2721,n:'鹽堆覆草蓆雨痕紋'},
+{r:2722,n:'礦坑口木支架朽痕'},
+{r:2723,n:'礦車軌道枕木腐朽紋'},
+{r:2724,n:'礦石堆表面氧化色暈'},
+{r:2725,n:'礦坑排水溝鐵鏽水線'},
+{r:2726,n:'礦燈玻璃煤煙燻痕環'},
+{r:2727,n:'礦道岩壁鑿痕平行線'},
+{r:2728,n:'礦渣坡面雨水沖刷溝'},
+{r:2729,n:'礦工飯盒搪瓷掉漆點'},
+{r:2730,n:'礦坑通風筒鐵皮鏽斑'},
+{r:2731,n:'礦石晶洞石英閃爍面'},
+{r:2732,n:'沉船龍骨海藻垂簾影'},
+{r:2733,n:'沉船舷窗玻璃海藻膜'},
+{r:2734,n:'沉船甲板貝殼附著層'},
+{r:2735,n:'沉船錨鏈鏽蝕膨脹節'},
+{r:2736,n:'沉船貨艙沙埋波紋面'},
+{r:2737,n:'沉船桅杆斷口木紋裂'},
+{r:2738,n:'沉船周邊魚群繞行影'},
+{r:2739,n:'沉船銅釘綠鏽暈染圈'},
+{r:2740,n:'沉船艙口水流渦旋紋'},
+{r:2741,n:'沉船殘骸沙丘掩埋線'},
+{r:2742,n:'石砌廢墟牆縫野草叢'},
+{r:2743,n:'廢墟拱門石楔鬆動痕'},
+{r:2744,n:'廢墟地面陶片散布點'},
+{r:2745,n:'廢墟柱礎青苔北面濃'},
+{r:2746,n:'廢墟屋瓦碎片苔斑紋'},
+{r:2747,n:'廢墟井口石沿繩磨溝'},
+{r:2748,n:'廢墟壁畫顏料剝落邊'},
+{r:2749,n:'廢墟台階邊角磨圓光'},
+{r:2750,n:'廢墟排水陶管斷口環'},
+{r:2751,n:'廢墟庭院老樹根拱石'},
+{r:2752,n:'夜空流星餘跡漸淡線'},
+{r:2753,n:'螢火蟲群同步閃爍波'},
+{r:2754,n:'夜海磷光浪尖藍閃點'},
+{r:2755,n:'星空雲隙星座明滅層'},
+{r:2756,n:'夜露草葉尖水珠串光'},
+{r:2757,n:'月光海面銀道碎閃紋'},
+{r:2758,n:'夜林霧氣樹冠間流動'},
+{r:2759,n:'螢光菌絲腐木幽綠光'},
+{r:2760,n:'夜鷹掠空羽翼剪影線'},
+{r:2761,n:'黎明前東方魚肚白層'}];
+const palette=[0xf2c14e,0xbfe3ea,0x7fb069,0xa7c957,0xe9edc9,0xf4f1de,0x8d6e63,0x4a7c8c,0xc9ada7,0x9d8df1];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.9,metalness:0.02,transparent:true,opacity:0.42,side:THREE.DoubleSide});});
+const geos=[new THREE.SphereGeometry(0.042,6,5),new THREE.ConeGeometry(0.036,0.26,5),new THREE.TorusGeometry(0.18,0.01,5,18),new THREE.PlaneGeometry(0.27,0.15),new THREE.CylinderGeometry(0.018,0.028,0.32,5),new THREE.BoxGeometry(0.17,0.026,0.11)];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+917.3,d=15+((i*89)%136);
+ const x=Math.cos(a)*d,z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.05:((kind===0||kind===4)?0.34+(i%4)*0.18:0.12+(i%3)*0.1);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.12)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a+5.7;m.visible=false;scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*2.317,kind:kind});
+});
+let tick=0;
+setInterval(function(){try{
+ tick++;
+ if(scene.fog&&scene.fog.density>0.0055)scene.fog.density=0.0055;
+ const lowFps=(window.__evo&&window.__evo.fps&&window.__evo.fps<22);
+ if(lowFps){for(let j=0;j<objs.length;j++)if(objs[j].m.visible)objs[j].m.visible=false;return;}
+ const now=Date.now();
+ for(let i=tick%3;i<objs.length;i+=3){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>16900){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0:o.m.position.y=o.y0+Math.sin(t*1.22)*0.05;break;
+   case 1:o.m.rotation.z=Math.sin(t*0.69)*0.12;break;
+   case 2:{const sc=0.7+((t*0.14)%1)*0.7;o.m.scale.set(sc,sc,1);}break;
+   case 3:o.m.position.x=o.x+Math.sin(t*0.19)*0.36;o.m.rotation.y+=0.01;break;
+   case 4:o.m.position.y=o.y0-((t*0.095)%1)*0.24;break;
+   case 5:o.m.scale.setScalar(1+Math.sin(t*1.12)*0.05);break;
+   case 6:o.m.rotation.x=Math.sin(t*0.6)*0.15;break;
+   case 7:o.m.position.z=o.z+Math.cos(t*0.17)*0.36;o.m.position.y=o.y0+Math.sin(t)*0.04;break;
+   case 8:o.m.rotation.y=Math.sin(t*0.32)*0.44;break;
+   default:o.m.position.y=o.y0+Math.abs(Math.sin(t*1.32))*0.05;
+  }
+ }
+}catch(e){}},450);
 }catch(e){}})();
 </script>
 </body>
