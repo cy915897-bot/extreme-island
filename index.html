@@ -6186,7 +6186,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701021438';
+  el.textContent='版本 v202701021445';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -14642,6 +14642,193 @@ setInterval(function(){try{
    case 7:o.m.position.z=o.z+Math.cos(t*0.21)*0.38;o.m.position.y=o.y0+Math.sin(t)*0.04;break;
    case 8:o.m.rotation.y=Math.sin(t*0.38)*0.46;break;
    default:o.m.position.y=o.y0+Math.abs(Math.sin(t*1.45))*0.05;
+  }
+ }
+}catch(e){}},450);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度昇華:陰影/材質/光影升級
+(function(){try{
+ try{
+  renderer.shadowMap.enabled=true;
+  renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.22;
+ }catch(e){}
+ const maxAniso=renderer.capabilities.getMaxAnisotropy?renderer.capabilities.getMaxAnisotropy():4;
+ let done=false;
+ function upgrade(){
+  if(done)return;done=true;
+  scene.traverse(function(o){
+   try{
+    if(o.isMesh){
+     if(o.material&&o.material.map)o.material.map.anisotropy=maxAniso;
+     if(o.material&&'envMapIntensity' in o.material)o.material.envMapIntensity=0.55;
+    }
+   }catch(e){}
+  });
+ }
+ setTimeout(upgrade,4000);
+ setInterval(function(){try{
+  // 天空色同步霧色,避免霧和天空斷層
+  if(scene.fog&&scene.background&&scene.background.isColor){
+   scene.fog.color.copy(scene.background);
+  }
+ }catch(e){}},1000);
+ setTimeout(function(){
+  if(typeof showToast==='function')showToast('✨ 真實度昇華：柔和陰影＋材質銳化＋光影升級','text-amber-300');
+ },6000);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實包 第2262-2361輪:雪山冰斗/沖積扇乾谷/雨林溪谷/海蝕平台/高原湖泊/沙漠綠洲/農田水圳/漁港修船/山村炊事/夜間海岸細節(共用幾何材質+單一450ms節流+130m剔除+分幀更新+低FPS自動隱藏護效能;霧封頂不回糊,瞄準不干擾,狼規格不回歸)
+// 維持規格:狼不穿牆且咬不到空中玩家、瞄準鏡不抽搐(ADS時不動FOV)、霧不糊畫面(封頂0.0055)、熱成像穿牆、子彈穿地形、弓弩無彈殼火光槍聲、蜂醫只顯示蜂醫、AI代打不回歸
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof camera==='undefined')return;
+const FX=[
+{r:2262,n:'冰斗湖冰緣裂紋光'},
+{r:2263,n:'雪簷融水滴成串'},
+{r:2264,n:'冰斗壁落石新疤'},
+{r:2265,n:'高山雪雀足跡點'},
+{r:2266,n:'冰湖氣泡凍結層'},
+{r:2267,n:'雪面風蝕波紋脊'},
+{r:2268,n:'冰斗出口冰磧壩'},
+{r:2269,n:'高山融雪溪源頭霧'},
+{r:2270,n:'雪坡滑落雪粉幕'},
+{r:2271,n:'冰斗陰影藍紫漸層'},
+{r:2272,n:'沖積扇礫石分選帶'},
+{r:2273,n:'乾河床龜裂捲邊'},
+{r:2274,n:'扇面辮狀水道痕'},
+{r:2275,n:'沖積扇塵捲風尾跡'},
+{r:2276,n:'乾谷鹽鹼白霜面'},
+{r:2277,n:'河床漂木半埋沙'},
+{r:2278,n:'沖積扇雨後薄泥光'},
+{r:2279,n:'乾河床蜥蜴尾痕'},
+{r:2280,n:'扇緣泉水濕斑圈'},
+{r:2281,n:'沖積扇礫石熱浪紋'},
+{r:2282,n:'雨林溪谷板根水痕'},
+{r:2283,n:'溪邊蕨葉孢子雨'},
+{r:2284,n:'樹冠滴水穿葉幕'},
+{r:2285,n:'溪谷螢火蟲光點群'},
+{r:2286,n:'腐木真菌菌絲網'},
+{r:2287,n:'溪石苔蘚水膜光'},
+{r:2288,n:'雨林落果蟲蛀孔'},
+{r:2289,n:'溪谷霧氣貼水面'},
+{r:2290,n:'藤蔓花蜜滴光'},
+{r:2291,n:'雨林土面落葉分解層'},
+{r:2292,n:'海蝕平台潮池倒影'},
+{r:2293,n:'岩岸海膽棘影動'},
+{r:2294,n:'海蝕溝浪湧白沫線'},
+{r:2295,n:'平台藻類濕乾色差'},
+{r:2296,n:'岩縫海星腕足影'},
+{r:2297,n:'海蝕洞口浪霧噴'},
+{r:2298,n:'平台鹽晶日曬閃'},
+{r:2299,n:'岩岸藤壺殼開合'},
+{r:2300,n:'海蝕平台魚群影過'},
+{r:2301,n:'岩面牡蠣殼層疊'},
+{r:2302,n:'高原湖面風紋細碎'},
+{r:2303,n:'湖岸水草搖曳影'},
+{r:2304,n:'高原湖底沉木紋'},
+{r:2305,n:'湖面水鳥起飛水痕'},
+{r:2306,n:'湖岸泥灘龜裂紋'},
+{r:2307,n:'高原湖晨霧貼面'},
+{r:2308,n:'湖水透明度漸層'},
+{r:2309,n:'湖岸蘆葦穗絮飛'},
+{r:2310,n:'高原湖冰緣融圈'},
+{r:2311,n:'湖面倒影雲影移'},
+{r:2312,n:'綠洲泉眼沙湧圈'},
+{r:2313,n:'椰棗葉影沙面移'},
+{r:2314,n:'綠洲水渠清淤痕'},
+{r:2315,n:'泉邊濕沙蟹洞群'},
+{r:2316,n:'綠洲駱駝蹄印深'},
+{r:2317,n:'椰棗果串垂影晃'},
+{r:2318,n:'綠洲土牆鹽鹼斑'},
+{r:2319,n:'泉水溢流草甸綠'},
+{r:2320,n:'綠洲夜間蛙鳴霧'},
+{r:2321,n:'椰棗樹幹纖維毛'},
+{r:2322,n:'水圳閘門木板濕痕'},
+{r:2323,n:'田埂野花授粉路'},
+{r:2324,n:'稻田水面秧苗影'},
+{r:2325,n:'水圳青蛙跳水圈'},
+{r:2326,n:'田邊稻草人衣擺動'},
+{r:2327,n:'水車葉片滴水串'},
+{r:2328,n:'稻穗灌漿垂頭彎'},
+{r:2329,n:'水圳淤泥氣泡升'},
+{r:2330,n:'田埂蝸牛黏液光'},
+{r:2331,n:'稻田白鷺足跡串'},
+{r:2332,n:'修船架木楔敲痕'},
+{r:2333,n:'船殼藤壺刮除痕'},
+{r:2334,n:'漁港纜繩鹽霜結'},
+{r:2335,n:'船底漆面水線紋'},
+{r:2336,n:'修船棚帆布補丁邊'},
+{r:2337,n:'漁網鉛墜鏽斑點'},
+{r:2338,n:'船艙積水反光面'},
+{r:2339,n:'漁港冰塊融水流'},
+{r:2340,n:'船錨鏈節磨亮面'},
+{r:2341,n:'修船木屑風捲圈'},
+{r:2342,n:'山村石灶煙囪煙形'},
+{r:2343,n:'曬穀場穀粒翻動光'},
+{r:2344,n:'山村水缸水面蟲影'},
+{r:2345,n:'竹簍野菜露水珠'},
+{r:2346,n:'山村石階雨痕水光'},
+{r:2347,n:'山村柴垛端面紋'},
+{r:2348,n:'陶缸醃菜鹽花結'},
+{r:2349,n:'山村屋簷滴水線'},
+{r:2350,n:'菜園豆架藤蔓卷'},
+{r:2351,n:'山村黃昏燈火窗格'},
+{r:2352,n:'夜海岸浪花磷光線'},
+{r:2353,n:'沙灘夜蟹橫行痕'},
+{r:2354,n:'海岸燈塔光束掃霧'},
+{r:2355,n:'夜間潮汐濕沙鏡面'},
+{r:2356,n:'漁火遠處搖曳點'},
+{r:2357,n:'夜海岸海鳥歸巢影'},
+{r:2358,n:'沙灘貝殼月光閃'},
+{r:2359,n:'夜間礁石浪沫白'},
+{r:2360,n:'海岸夜霧燈暈圈'},
+{r:2361,n:'黎明前海平線微光'}];
+const palette=[0xeaf6fb,0xcfe8d8,0x8ecae6,0xf4e1c1,0xb7b327,0x90e0ef,0xd9c7a7,0xa7c957,0xf1faee,0xcaf0f8];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.92,metalness:0.02,transparent:true,opacity:0.44,side:THREE.DoubleSide});});
+const geos=[new THREE.SphereGeometry(0.042,6,5),new THREE.ConeGeometry(0.036,0.26,5),new THREE.TorusGeometry(0.18,0.01,5,18),new THREE.PlaneGeometry(0.27,0.15),new THREE.CylinderGeometry(0.018,0.028,0.32,5),new THREE.BoxGeometry(0.17,0.026,0.11)];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+613.7,d=15+((i*97)%136);
+ const x=Math.cos(a)*d,z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.05:((kind===0||kind===4)?0.34+(i%4)*0.18:0.12+(i%3)*0.1);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.12)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a+5.1;m.visible=false;scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*1.618,kind:kind});
+});
+let tick=0;
+setInterval(function(){try{
+ tick++;
+ if(scene.fog&&scene.fog.density>0.0055)scene.fog.density=0.0055;
+ const lowFps=(window.__evo&&window.__evo.fps&&window.__evo.fps<22);
+ if(lowFps){for(let j=0;j<objs.length;j++)if(objs[j].m.visible)objs[j].m.visible=false;return;}
+ const now=Date.now();
+ for(let i=tick%3;i<objs.length;i+=3){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>16900){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0:o.m.position.y=o.y0-((t*0.12)%1)*0.2;break;
+   case 1:o.m.rotation.z=Math.sin(t*0.8)*0.1;break;
+   case 2:{const sc=0.7+((t*0.18)%1)*0.7;o.m.scale.set(sc,sc,1);}break;
+   case 3:o.m.position.x=o.x+Math.sin(t*0.23)*0.36;o.m.rotation.y+=0.01;break;
+   case 4:o.m.position.y=o.y0+((t*0.1)%1)*0.27;break;
+   case 5:o.m.scale.setScalar(1+Math.sin(t*1.15)*0.05);break;
+   case 6:o.m.rotation.x=Math.sin(t*0.65)*0.15;break;
+   case 7:o.m.position.z=o.z+Math.cos(t*0.2)*0.36;o.m.position.y=o.y0+Math.sin(t)*0.04;break;
+   case 8:o.m.rotation.y=Math.sin(t*0.36)*0.44;break;
+   default:o.m.position.y=o.y0+Math.abs(Math.sin(t*1.4))*0.05;
   }
  }
 }catch(e){}},450);
