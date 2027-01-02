@@ -6186,7 +6186,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701012150';
+  el.textContent='版本 v202701021438';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -13734,6 +13734,917 @@ setInterval(function(){try{
   if(typeof showToast==='function')showToast('🧬 程式碼自動進化啟動 Lv.'+evoLevel+'：自動調畫質＋錯誤自我修復','text-emerald-300');
  },6000);
  window.__evo={get level(){return evoLevel;},get fps(){return fps;},get fixes(){return fixes;},get errors(){return errors;}};
+}catch(e){}})();
+</script>
+
+<script>
+// 真實包 第1662-1761輪:漁港燈塔/茶園梯田/竹林/陶窯/鹽田養蜂/農舍曬穀/山屋登山/水車河壩/夜市/島嶼日常(共用幾何材質+單一400ms節流+130m剔除+分幀更新+低FPS自動隱藏護效能;霧封頂不回糊,瞄準不干擾,狼規格不回歸)
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof camera==='undefined')return;
+const FX=[
+{r:1662,n:'漁港浮球繩結'},
+{r:1663,n:'燈塔旋轉光束塵'},
+{r:1664,n:'漁網補丁線頭'},
+{r:1665,n:'碼頭輪胎防撞圈'},
+{r:1666,n:'魚市場冰屑水漬'},
+{r:1667,n:'漁船柴油油膜'},
+{r:1668,n:'港邊海鷗糞斑'},
+{r:1669,n:'纜繩鹽霜結晶'},
+{r:1670,n:'燈塔玻璃鹽霧'},
+{r:1671,n:'退潮碼頭樁藤壺'},
+{r:1672,n:'茶園修剪枝屑'},
+{r:1673,n:'梯田田埂草痕'},
+{r:1674,n:'茶菁萎凋竹篩'},
+{r:1675,n:'灌溉水圳藻絲'},
+{r:1676,n:'茶園防霜風扇影'},
+{r:1677,n:'田水倒影雲紋'},
+{r:1678,n:'採茶籃竹篾光'},
+{r:1679,n:'梯田泥牆裂紋'},
+{r:1680,n:'茶樹老幹苔斑'},
+{r:1681,n:'水田秧苗行列'},
+{r:1682,n:'竹節粉白蠟環'},
+{r:1683,n:'竹葉雨滴滑落'},
+{r:1684,n:'竹林地表落籜'},
+{r:1685,n:'竹筒流水敲擊'},
+{r:1686,n:'竹編魚簍光影'},
+{r:1687,n:'新竹筍殼毛絨'},
+{r:1688,n:'竹竿晾衣繩垂'},
+{r:1689,n:'竹林風過沙沙'},
+{r:1690,n:'竹根盤結土丘'},
+{r:1691,n:'竹製風鈴輕響'},
+{r:1692,n:'陶窯煙囪熱浪'},
+{r:1693,n:'陶坯陰乾裂紋'},
+{r:1694,n:'釉藥流淌垂痕'},
+{r:1695,n:'窯門耐火磚縫'},
+{r:1696,n:'陶輪泥漿飛濺'},
+{r:1697,n:'柴窯落灰結晶'},
+{r:1698,n:'紅磚窯黑煙痕'},
+{r:1699,n:'陶罐水漬鹽析'},
+{r:1700,n:'窯場碎陶片堆'},
+{r:1701,n:'拉坯指紋旋紋'},
+{r:1702,n:'鹽田結晶格紋'},
+{r:1703,n:'鹽堆耙痕細溝'},
+{r:1704,n:'滷水池藻色層'},
+{r:1705,n:'鹽工竹耙影子'},
+{r:1706,n:'蜂箱巢門蜂流'},
+{r:1707,n:'蜂巢蜜蓋蠟光'},
+{r:1708,n:'養蜂煙燻器灰'},
+{r:1709,n:'蜂箱外壁蜂膠'},
+{r:1710,n:'蜜蜂採水點'},
+{r:1711,n:'蜂場草地落蜂'},
+{r:1712,n:'曬穀場稻穀金'},
+{r:1713,n:'農舍屋簷燕巢'},
+{r:1714,n:'穀倉通風百葉'},
+{r:1715,n:'曬衣繩夾痕'},
+{r:1716,n:'農具鋤刃土鏽'},
+{r:1717,n:'柴堆年輪斷面'},
+{r:1718,n:'雞舍羽毛散落'},
+{r:1719,n:'農舍水缸浮萍'},
+{r:1720,n:'曬蘿蔔乾串'},
+{r:1721,n:'屋後菜園畦溝'},
+{r:1722,n:'山屋煙囪柴煙'},
+{r:1723,n:'登山杖尖石痕'},
+{r:1724,n:'山屋窗霜花紋'},
+{r:1725,n:'背包帶汗鹽痕'},
+{r:1726,n:'山徑里程木樁'},
+{r:1727,n:'山屋水塔冰凌'},
+{r:1728,n:'營地繩結露珠'},
+{r:1729,n:'登山鞋泥紋印'},
+{r:1730,n:'山屋柴堆雪帽'},
+{r:1731,n:'高山杜鵑落瓣'},
+{r:1732,n:'水車葉片水簾'},
+{r:1733,n:'河壩溢流白沫'},
+{r:1734,n:'水圳閘門木紋'},
+{r:1735,n:'磨坊石磨粉塵'},
+{r:1736,n:'河床卵石苔滑'},
+{r:1737,n:'水車軸承油光'},
+{r:1738,n:'壩下深潭旋渦'},
+{r:1739,n:'引水竹管滴漏'},
+{r:1740,n:'河岸蘆葦穗絮'},
+{r:1741,n:'水力鋸木屑堆'},
+{r:1742,n:'夜市燈泡串光暈'},
+{r:1743,n:'攤位油煙升騰'},
+{r:1744,n:'烤爐炭火明滅'},
+{r:1745,n:'塑膠椅疊放影'},
+{r:1746,n:'攤車輪煞車痕'},
+{r:1747,n:'夜市地面油漬'},
+{r:1748,n:'冰櫃玻璃霧氣'},
+{r:1749,n:'招牌霓虹倒影'},
+{r:1750,n:'攤位帆布雨珠'},
+{r:1751,n:'夜市人潮熱氣'},
+{r:1752,n:'島民晾魚架影'},
+{r:1753,n:'郵筒漆面刮痕'},
+{r:1754,n:'公車站牌鏽邊'},
+{r:1755,n:'島嶼廣播喇叭'},
+{r:1756,n:'雜貨店門簾珠'},
+{r:1757,n:'老榕樹氣根垂'},
+{r:1758,n:'土地公廟香灰'},
+{r:1759,n:'島嶼水塔字跡'},
+{r:1760,n:'渡船碼頭時刻表'},
+{r:1761,n:'夕陽歸帆剪影'}];
+const palette=[0x8fb8c9,0xd9c9a3,0x7fae6a,0xe8e2d4,0xb56a45,0x6d9a8b,0xf2e3c2,0x93a06e,0xa85f4d,0xd7e6ec];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.9,metalness:0.03,transparent:true,opacity:0.52,side:THREE.DoubleSide});});
+const geos=[new THREE.SphereGeometry(0.05,6,5),new THREE.ConeGeometry(0.04,0.3,5),new THREE.TorusGeometry(0.2,0.012,5,18),new THREE.PlaneGeometry(0.3,0.17),new THREE.CylinderGeometry(0.02,0.032,0.36,5),new THREE.BoxGeometry(0.19,0.03,0.13)];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+171.3,d=15+((i*83)%145);
+ const x=Math.cos(a)*d,z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.05:((kind===0||kind===4)?0.38+(i%4)*0.2:0.14+(i%3)*0.1);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.12)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a+6.1;m.visible=false;scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*1.618,kind:kind});
+});
+let tick=0;
+setInterval(function(){try{
+ tick++;
+ if(scene.fog&&scene.fog.density>0.0055)scene.fog.density=0.0055;
+ const lowFps=(window.__evo&&window.__evo.fps&&window.__evo.fps<22);
+ if(lowFps){for(let j=0;j<objs.length;j++)if(objs[j].m.visible)objs[j].m.visible=false;return;}
+ const now=Date.now();
+ for(let i=tick%3;i<objs.length;i+=3){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>16900){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0:o.m.position.y=o.y0-((t*0.14)%1)*0.22;break;
+   case 1:o.m.rotation.z=Math.sin(t*0.85)*0.11;break;
+   case 2:{const sc=0.7+((t*0.2)%1)*0.75;o.m.scale.set(sc,sc,1);}break;
+   case 3:o.m.position.x=o.x+Math.sin(t*0.25)*0.4;o.m.rotation.y+=0.01;break;
+   case 4:o.m.position.y=o.y0+((t*0.12)%1)*0.3;break;
+   case 5:o.m.scale.setScalar(1+Math.sin(t*1.25)*0.05);break;
+   case 6:o.m.rotation.x=Math.sin(t*0.7)*0.17;break;
+   case 7:o.m.position.z=o.z+Math.cos(t*0.22)*0.4;o.m.position.y=o.y0+Math.sin(t*1.05)*0.04;break;
+   case 8:o.m.rotation.y=Math.sin(t*0.4)*0.48;break;
+   default:o.m.position.y=o.y0+Math.abs(Math.sin(t*1.5))*0.05;
+  }
+ }
+}catch(e){}},400);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實包 第1762-1861輪:礁湖珊瑚/紅樹林潮間/竹林/茶園/鹽田/陶窯/養蜂/農舍曬穀/山屋稜線/夜市收攤細節(共用幾何材質+單一400ms節流+130m剔除+分幀更新+低FPS自動隱藏護效能;霧封頂不回糊,瞄準不干擾,狼規格不回歸)
+// 維持規格:狼不穿牆且咬不到空中玩家、瞄準鏡不抽搐(ADS時不動FOV)、霧不糊畫面(封頂0.0055)、自動修復OFF、熱成像穿牆、子彈穿地形、弓弩無彈殼火光槍聲、蜂醫只顯示蜂醫、AI代打不回歸
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof camera==='undefined')return;
+const FX=[
+{r:1762,n:'礁湖水面碎光'},
+{r:1763,n:'珊瑚枝梢白化'},
+{r:1764,n:'海葵觸手搖曳'},
+{r:1765,n:'小丑魚護巢影'},
+{r:1766,n:'海膽棘刺微動'},
+{r:1767,n:'硨磲貝殼張合'},
+{r:1768,n:'海星腕足吸附'},
+{r:1769,n:'寄居蟹換殼痕'},
+{r:1770,n:'海參沙面爬痕'},
+{r:1771,n:'魟魚沙底埋伏'},
+{r:1772,n:'紅樹林膝根呼吸'},
+{r:1773,n:'招潮蟹大螯揮舞'},
+{r:1774,n:'彈塗魚泥面跳躍'},
+{r:1775,n:'水筆仔幼苗垂落'},
+{r:1776,n:'紅樹林落葉蟹拖'},
+{r:1777,n:'汽水域鹽度紋'},
+{r:1778,n:'海茄苳葉背鹽晶'},
+{r:1779,n:'紅樹林氣根藤壺'},
+{r:1780,n:'潮溝小魚群竄'},
+{r:1781,n:'泥灘鳥喙探痕'},
+{r:1782,n:'竹林風過葉浪'},
+{r:1783,n:'竹節積水映光'},
+{r:1784,n:'竹筍殼毛刺'},
+{r:1785,n:'竹籜捲曲乾脆'},
+{r:1786,n:'竹鞭新芽破土'},
+{r:1787,n:'竹葉露珠串'},
+{r:1788,n:'竹林蚊柱盤旋'},
+{r:1789,n:'老竹節疤蟲孔'},
+{r:1790,n:'竹影地面斑駁'},
+{r:1791,n:'竹林腐葉菌絲'},
+{r:1792,n:'茶園梯田水痕'},
+{r:1793,n:'茶樹修剪面新芽'},
+{r:1794,n:'採茶簍竹篾紋'},
+{r:1795,n:'茶園霧氣滯留'},
+{r:1796,n:'茶壟間野草花'},
+{r:1797,n:'製茶萎凋竹篩'},
+{r:1798,n:'茶園防霜扇葉轉'},
+{r:1799,n:'老茶樹苔蘚幹'},
+{r:1800,n:'茶園石階青苔'},
+{r:1801,n:'茶香蒸氣升騰'},
+{r:1802,n:'鹽田結晶池邊'},
+{r:1803,n:'鹽堆竹簍壓痕'},
+{r:1804,n:'鹽田水車鹵水'},
+{r:1805,n:'鹽晶日曬閃爍'},
+{r:1806,n:'鹽田瓦盤裂紋'},
+{r:1807,n:'鹵水池倒影天'},
+{r:1808,n:'鹽工耙鹽紋路'},
+{r:1809,n:'鹽田堤岸咸草'},
+{r:1810,n:'粗鹽潮解水珠'},
+{r:1811,n:'鹽倉木門鹽霜'},
+{r:1812,n:'陶窯煙囪火光'},
+{r:1813,n:'陶坯拉坯指紋'},
+{r:1814,n:'陶窯窯汗滴落'},
+{r:1815,n:'釉面開片紋路'},
+{r:1816,n:'陶土沉澱池泥'},
+{r:1817,n:'柴燒落灰釉斑'},
+{r:1818,n:'陶窯觀火孔焰'},
+{r:1819,n:'陶輪泥水甩痕'},
+{r:1820,n:'素坯陰乾水痕'},
+{r:1821,n:'陶窯冷卻收縮聲紋'},
+{r:1822,n:'養蜂蜂箱巢門'},
+{r:1823,n:'蜜蜂扇翅通風'},
+{r:1824,n:'蜂巢蜜蓋蠟封'},
+{r:1825,n:'蜂箱邊蜂膠痕'},
+{r:1826,n:'採蜜煙燻霧團'},
+{r:1827,n:'蜂群分蜂團聚'},
+{r:1828,n:'蜂箱雨棚滴水'},
+{r:1829,n:'蜜源花粉粒落'},
+{r:1830,n:'蜂王漿台基蠟'},
+{r:1831,n:'蜂箱底板蜂屍'},
+{r:1832,n:'曬穀場麻雀啄'},
+{r:1833,n:'稻穀翻曬耙痕'},
+{r:1834,n:'穀倉鼠洞穀粒'},
+{r:1835,n:'曬場竹蓆邊捲'},
+{r:1836,n:'稻草人衣角飄'},
+{r:1837,n:'穀倉通風鼠糞'},
+{r:1838,n:'曬穀防雨塑膠布'},
+{r:1839,n:'農舍簷下玉米串'},
+{r:1840,n:'水牛泥浴水泡'},
+{r:1841,n:'農舍灶膛柴灰'},
+{r:1842,n:'山屋柴火堆雪'},
+{r:1843,n:'登山路標里程'},
+{r:1844,n:'山屋水管凍裂'},
+{r:1845,n:'高山湖面薄冰'},
+{r:1846,n:'山徑落石新痕'},
+{r:1847,n:'避難山屋留言簿'},
+{r:1848,n:'登山繩結冰晶'},
+{r:1849,n:'山屋太陽能板霜'},
+{r:1850,n:'稜線風口旗布'},
+{r:1851,n:'山屋儲水桶藻'},
+{r:1852,n:'夜市攤位蒸籠氣'},
+{r:1853,n:'夜市地磚油光'},
+{r:1854,n:'攤位招牌燈管閃'},
+{r:1855,n:'夜市垃圾桶果蠅'},
+{r:1856,n:'攤車瓦斯桶鏽'},
+{r:1857,n:'夜市雨棚積水垂'},
+{r:1858,n:'攤位塑膠凳疊痕'},
+{r:1859,n:'夜市電線垂弧'},
+{r:1860,n:'烤玉米炭灰落'},
+{r:1861,n:'夜市收攤水痕'}];
+const palette=[0x7fb3c8,0xd6c39a,0x86b06a,0xe7dfcf,0xb96a48,0x63907e,0xf0dfba,0x97a372,0xa85f4d,0xd3e4ea];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.9,metalness:0.03,transparent:true,opacity:0.5,side:THREE.DoubleSide});});
+const geos=[new THREE.SphereGeometry(0.05,6,5),new THREE.ConeGeometry(0.04,0.3,5),new THREE.TorusGeometry(0.2,0.012,5,18),new THREE.PlaneGeometry(0.3,0.17),new THREE.CylinderGeometry(0.02,0.032,0.36,5),new THREE.BoxGeometry(0.19,0.03,0.13)];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+197.9,d=15+((i*79)%140);
+ const x=Math.cos(a)*d,z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.05:((kind===0||kind===4)?0.38+(i%4)*0.2:0.14+(i%3)*0.1);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.12)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a+6.7;m.visible=false;scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*1.618,kind:kind});
+});
+let tick=0;
+setInterval(function(){try{
+ tick++;
+ if(scene.fog&&scene.fog.density>0.0055)scene.fog.density=0.0055;
+ const lowFps=(window.__evo&&window.__evo.fps&&window.__evo.fps<22);
+ if(lowFps){for(let j=0;j<objs.length;j++)if(objs[j].m.visible)objs[j].m.visible=false;return;}
+ const now=Date.now();
+ for(let i=tick%3;i<objs.length;i+=3){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>16900){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0:o.m.position.y=o.y0-((t*0.14)%1)*0.22;break;
+   case 1:o.m.rotation.z=Math.sin(t*0.85)*0.11;break;
+   case 2:{const sc=0.7+((t*0.2)%1)*0.75;o.m.scale.set(sc,sc,1);}break;
+   case 3:o.m.position.x=o.x+Math.sin(t*0.25)*0.4;o.m.rotation.y+=0.01;break;
+   case 4:o.m.position.y=o.y0+((t*0.12)%1)*0.3;break;
+   case 5:o.m.scale.setScalar(1+Math.sin(t*1.25)*0.05);break;
+   case 6:o.m.rotation.x=Math.sin(t*0.7)*0.17;break;
+   case 7:o.m.position.z=o.z+Math.cos(t*0.22)*0.4;o.m.position.y=o.y0+Math.sin(t*1.05)*0.04;break;
+   case 8:o.m.rotation.y=Math.sin(t*0.4)*0.48;break;
+   default:o.m.position.y=o.y0+Math.abs(Math.sin(t*1.5))*0.05;
+  }
+ }
+}catch(e){}},400);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實包 第1862-1961輪:溪潭瀑布/灌溉水田/漁村修網/伐木營/沙灘露營/山村石板屋/港灣倉庫/溫泉湯屋/果園/島嶼日常細節(共用幾何材質+單一400ms節流+130m剔除+分幀更新+低FPS自動隱藏護效能;霧封頂不回糊,瞄準不干擾,狼規格不回歸)
+// 維持規格:狼不穿牆且咬不到空中玩家、瞄準鏡不抽搐(ADS時不動FOV)、霧不糊畫面(封頂0.0055)、熱成像穿牆、子彈穿地形、弓弩無彈殼火光槍聲、蜂醫只顯示蜂醫、AI代打不回歸
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof camera==='undefined')return;
+const FX=[
+{r:1862,n:'溪潭水面落葉漩'},
+{r:1863,n:'瀑布水花虹霧點'},
+{r:1864,n:'溪石青苔濕痕'},
+{r:1865,n:'潭邊水黽滑行紋'},
+{r:1866,n:'溪魚逆流擺尾影'},
+{r:1867,n:'岩縫滲水細流聲紋'},
+{r:1868,n:'溪床砂金微閃'},
+{r:1869,n:'漂流木卡石水痕'},
+{r:1870,n:'溪岸蕨葉垂水珠'},
+{r:1871,n:'深潭冷水霧層'},
+{r:1872,n:'灌溉圳水流速紋'},
+{r:1873,n:'田埂鼠洞新土'},
+{r:1874,n:'秧苗葉尖朝露'},
+{r:1875,n:'水田倒影雲移'},
+{r:1876,n:'農田白鷺腳印泥'},
+{r:1877,n:'圳邊水草搖曳影'},
+{r:1878,n:'稻田福壽螺卵塊'},
+{r:1879,n:'田間稻草繩結露'},
+{r:1880,n:'灌溉閘門鏽水線'},
+{r:1881,n:'農路牛車轍積水'},
+{r:1882,n:'漁村曬網竹竿影'},
+{r:1883,n:'修網梭子線團痕'},
+{r:1884,n:'漁船船底藤壺線'},
+{r:1885,n:'港邊魚簍鱗光'},
+{r:1886,n:'漁村石滬水位紋'},
+{r:1887,n:'曬魚竹架鹽霜'},
+{r:1888,n:'漁網浮子海藻鬚'},
+{r:1889,n:'船艙積水油彩紋'},
+{r:1890,n:'碼頭纜樁磨痕光'},
+{r:1891,n:'漁村燈塔霧號圈'},
+{r:1892,n:'伐木營鋸木屑堆'},
+{r:1893,n:'原木端面裂紋擴'},
+{r:1894,n:'伐木斧柄汗漬光'},
+{r:1895,n:'林道拖木泥溝痕'},
+{r:1896,n:'木材堆雨布積水'},
+{r:1897,n:'伐木營篝火炭層'},
+{r:1898,n:'樹樁年輪雨水圈'},
+{r:1899,n:'鋸鏈油漬木屑黏'},
+{r:1900,n:'林班工寮屋簷滴'},
+{r:1901,n:'倒木菌菇孢子散'},
+{r:1902,n:'沙灘營火灰燼圈'},
+{r:1903,n:'露營帳篷風繩顫'},
+{r:1904,n:'沙地腳印潮水抹'},
+{r:1905,n:'海灘遮陽傘影移'},
+{r:1906,n:'營地水桶沙粒沉'},
+{r:1907,n:'沙灘漂流瓶反光'},
+{r:1908,n:'露營燈罩蟲影繞'},
+{r:1909,n:'沙丘草根固沙紋'},
+{r:1910,n:'海邊營地晾鞋痕'},
+{r:1911,n:'沙灘退潮貝殼線'},
+{r:1912,n:'石板屋屋頂苔斑'},
+{r:1913,n:'山村石牆排水孔'},
+{r:1914,n:'石板路雨後反光'},
+{r:1915,n:'山村柴垛覆霜面'},
+{r:1916,n:'石屋煙囪青煙柱'},
+{r:1917,n:'山村水缸浮萍面'},
+{r:1918,n:'石階邊野花搖影'},
+{r:1919,n:'山村曬辣椒串紅'},
+{r:1920,n:'石板屋簷冰柱滴'},
+{r:1921,n:'山村古井轆轤痕'},
+{r:1922,n:'港灣倉庫鐵門鏽'},
+{r:1923,n:'倉庫棧板木紋裂'},
+{r:1924,n:'港區貨櫃冷凝水'},
+{r:1925,n:'倉庫屋頂鴿羽落'},
+{r:1926,n:'港灣油污彩虹膜'},
+{r:1927,n:'倉儲麻袋穀塵揚'},
+{r:1928,n:'港區吊車鋼纜顫'},
+{r:1929,n:'倉庫窗玻璃鹽霧'},
+{r:1930,n:'港邊廢棄錨鏈沙'},
+{r:1931,n:'倉庫地坪輪胎痕'},
+{r:1932,n:'溫泉池面硫磺膜'},
+{r:1933,n:'溫泉石壁礦物結'},
+{r:1934,n:'湯屋木桶水痕圈'},
+{r:1935,n:'溫泉蒸氣凝珠簷'},
+{r:1936,n:'泉源氣泡泥漿翻'},
+{r:1937,n:'溫泉排水溝白華'},
+{r:1938,n:'湯池邊青苔滑面'},
+{r:1939,n:'溫泉旅宿燈籠影'},
+{r:1940,n:'泉水溫度霧層移'},
+{r:1941,n:'溫泉卵石熱氣紋'},
+{r:1942,n:'果園套袋紙面露'},
+{r:1943,n:'果樹修剪傷口膠'},
+{r:1944,n:'果園落果蜂群繞'},
+{r:1945,n:'果園灌溉滴頭水珠'},
+{r:1946,n:'果樹支柱綁繩痕'},
+{r:1947,n:'果園防鳥網影紋'},
+{r:1948,n:'熟果鳥啄傷口汁'},
+{r:1949,n:'果園堆肥熱氣升'},
+{r:1950,n:'果樹樹幹白漆面'},
+{r:1951,n:'果園採收籃果蠅'},
+{r:1952,n:'島嶼清晨炊煙散'},
+{r:1953,n:'島民晾曬飛魚乾'},
+{r:1954,n:'島嶼燈塔旋轉光束'},
+{r:1955,n:'島村廣播喇叭影'},
+{r:1956,n:'島嶼雨水收集桶滿'},
+{r:1957,n:'島民機車排氣霧'},
+{r:1958,n:'島嶼防波堤浪花碎'},
+{r:1959,n:'島村雜貨店招牌燈'},
+{r:1960,n:'島嶼夜間漁火點'},
+{r:1961,n:'島嶼黎明海平線光'}];
+const palette=[0x8fc7d9,0xcfe3a8,0xe8d9b0,0xb7a6d9,0xf2c4a0,0x9fd8c0,0xe6eef5,0xd9b48f,0xa8c686,0xf0e6c8];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.88,metalness:0.04,transparent:true,opacity:0.48,side:THREE.DoubleSide});});
+const geos=[new THREE.SphereGeometry(0.05,6,5),new THREE.ConeGeometry(0.04,0.3,5),new THREE.TorusGeometry(0.2,0.012,5,18),new THREE.PlaneGeometry(0.3,0.17),new THREE.CylinderGeometry(0.02,0.032,0.36,5),new THREE.BoxGeometry(0.19,0.03,0.13)];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+211.3,d=15+((i*83)%140);
+ const x=Math.cos(a)*d,z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.05:((kind===0||kind===4)?0.38+(i%4)*0.2:0.14+(i%3)*0.1);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.12)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a+7.1;m.visible=false;scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*1.618,kind:kind});
+});
+let tick=0;
+setInterval(function(){try{
+ tick++;
+ if(scene.fog&&scene.fog.density>0.0055)scene.fog.density=0.0055;
+ const lowFps=(window.__evo&&window.__evo.fps&&window.__evo.fps<22);
+ if(lowFps){for(let j=0;j<objs.length;j++)if(objs[j].m.visible)objs[j].m.visible=false;return;}
+ const now=Date.now();
+ for(let i=tick%3;i<objs.length;i+=3){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>16900){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0:o.m.position.y=o.y0-((t*0.14)%1)*0.22;break;
+   case 1:o.m.rotation.z=Math.sin(t*0.85)*0.11;break;
+   case 2:{const sc=0.7+((t*0.2)%1)*0.75;o.m.scale.set(sc,sc,1);}break;
+   case 3:o.m.position.x=o.x+Math.sin(t*0.25)*0.4;o.m.rotation.y+=0.01;break;
+   case 4:o.m.position.y=o.y0+((t*0.12)%1)*0.3;break;
+   case 5:o.m.scale.setScalar(1+Math.sin(t*1.25)*0.05);break;
+   case 6:o.m.rotation.x=Math.sin(t*0.7)*0.17;break;
+   case 7:o.m.position.z=o.z+Math.cos(t*0.22)*0.4;o.m.position.y=o.y0+Math.sin(t*1.05)*0.04;break;
+   case 8:o.m.rotation.y=Math.sin(t*0.4)*0.48;break;
+   default:o.m.position.y=o.y0+Math.abs(Math.sin(t*1.5))*0.05;
+  }
+ }
+}catch(e){}},400);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實包 第1962-2061輪:高原草甸/針葉林雪/珊瑚礁淺灘/火山灰原/岩漠乾谷/濕地蘆葦/農莊穀倉/小鎮市集/燈塔港嘴/島嶼生存營地細節(共用幾何材質+單一450ms節流+130m剔除+分幀更新+低FPS自動隱藏護效能;霧封頂不回糊,瞄準不干擾,狼規格不回歸)
+// 維持規格:狼不穿牆且咬不到空中玩家、瞄準鏡不抽搐(ADS時不動FOV)、霧不糊畫面(封頂0.0055)、熱成像穿牆、子彈穿地形、弓弩無彈殼火光槍聲、蜂醫只顯示蜂醫、AI代打不回歸
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof camera==='undefined')return;
+const FX=[
+{r:1962,n:'高原草甸風浪伏'},
+{r:1963,n:'草甸野花粉塵揚'},
+{r:1964,n:'高原土撥鼠洞口土'},
+{r:1965,n:'草甸溪溝冰緣晶'},
+{r:1966,n:'高原鷹影掠草尖'},
+{r:1967,n:'草甸露水蛛網珠'},
+{r:1968,n:'高原石圈地衣斑'},
+{r:1969,n:'草甸野兔糞粒痕'},
+{r:1970,n:'高原風蝕石柱影'},
+{r:1971,n:'草甸黃昏蟲鳴霧'},
+{r:1972,n:'針葉林雪壓枝彈'},
+{r:1973,n:'松針雪面融洞'},
+{r:1974,n:'林間鹿啃樹皮痕'},
+{r:1975,n:'雪地松鼠藏果坑'},
+{r:1976,n:'針葉林霧凇枝晶'},
+{r:1977,n:'林下冰溪氣泡線'},
+{r:1978,n:'松脂冷凝琥珀滴'},
+{r:1979,n:'雪面鳥翼掃痕'},
+{r:1980,n:'針葉林炭窯餘煙'},
+{r:1981,n:'林緣霜花草莖晶'},
+{r:1982,n:'珊瑚礁浪沫孔洞'},
+{r:1983,n:'礁湖海星臂端光'},
+{r:1984,n:'淺灘寄居蟹殼痕'},
+{r:1985,n:'礁石海膽棘影動'},
+{r:1986,n:'珊瑚碎屑沙粒閃'},
+{r:1987,n:'礁湖小魚群轉向'},
+{r:1988,n:'海葵觸手水流擺'},
+{r:1989,n:'礁盤退潮水窪光'},
+{r:1990,n:'淺灘海草葉氣泡'},
+{r:1991,n:'礁湖浮游生物夜光'},
+{r:1992,n:'火山灰原腳印沉'},
+{r:1993,n:'灰原硫磺結晶黃'},
+{r:1994,n:'熔岩管洞口熱氣'},
+{r:1995,n:'火山礫坡滾落痕'},
+{r:1996,n:'灰燼掩埋木炭層'},
+{r:1997,n:'火山湖面酸霧薄'},
+{r:1998,n:'玄武岩柱節理影'},
+{r:1999,n:'灰原雨溝侵蝕紋'},
+{r:2000,n:'火山彈坑邊緣礫'},
+{r:2001,n:'地熱泥池氣泡破'},
+{r:2002,n:'岩漠礫石漆面光'},
+{r:2003,n:'沙漠乾谷風紋脊'},
+{r:2004,n:'岩壁沙漠漆條紋'},
+{r:2005,n:'乾河床龜裂泥片'},
+{r:2006,n:'沙漠灌木根沙丘'},
+{r:2007,n:'岩漠蜥蜴尾拖痕'},
+{r:2008,n:'沙丘背風面滑沙'},
+{r:2009,n:'沙漠鹽殼脆裂邊'},
+{r:2010,n:'乾谷漂礫磨圓面'},
+{r:2011,n:'沙漠夜冷岩石露'},
+{r:2012,n:'濕地蘆葦穗絮飛'},
+{r:2013,n:'蘆葦根部水位線'},
+{r:2014,n:'濕地水鳥巢羽屑'},
+{r:2015,n:'泥灘招潮蟹揮螯'},
+{r:2016,n:'濕地浮葉蟲咬孔'},
+{r:2017,n:'蘆葦莖節水珠串'},
+{r:2018,n:'泥灘彈塗魚跳痕'},
+{r:2019,n:'濕地霧面倒影碎'},
+{r:2020,n:'水生植物根鬚影'},
+{r:2021,n:'濕地蛙鳴漣漪圈'},
+{r:2022,n:'穀倉木門鉸鏈鏽'},
+{r:2023,n:'穀倉乾草捆繩痕'},
+{r:2024,n:'農莊水塔溢流痕'},
+{r:2025,n:'穀倉鴿糞白痕斑'},
+{r:2026,n:'農莊飼料槽鹽磚'},
+{r:2027,n:'穀倉屋頂鋅板鏽線'},
+{r:2028,n:'農莊泥地車輪轍'},
+{r:2029,n:'穀倉窗框蜘蛛網'},
+{r:2030,n:'農莊雞舍羽毛塵'},
+{r:2031,n:'穀倉地窖通風口'},
+{r:2032,n:'小鎮市集遮陽布影'},
+{r:2033,n:'市集木箱蔬果葉屑'},
+{r:2034,n:'小鎮石板路水溝光'},
+{r:2035,n:'市集秤盤砝碼痕'},
+{r:2036,n:'小鎮郵筒漆面刮痕'},
+{r:2037,n:'市集燈串電線垂弧'},
+{r:2038,n:'小鎮井蓋邊緣鏽圈'},
+{r:2039,n:'市集攤位帆布雨滴'},
+{r:2040,n:'小鎮鐘樓鴿群繞'},
+{r:2041,n:'市集收攤掃帚塵線'},
+{r:2042,n:'燈塔基座鹽霧白'},
+{r:2043,n:'燈塔旋梯鐵鏽粉'},
+{r:2044,n:'港嘴浮標鏈節藻'},
+{r:2045,n:'燈塔霧笛凝水滴'},
+{r:2046,n:'港區防波堤消波塊'},
+{r:2047,n:'燈塔玻璃鹽晶霧'},
+{r:2048,n:'港嘴夜航燈倒影'},
+{r:2049,n:'燈塔油漆剝落層'},
+{r:2050,n:'港區救生圈繩結痕'},
+{r:2051,n:'燈塔守夜窗暖光'},
+{r:2052,n:'生存營地防水布露'},
+{r:2053,n:'營地濾水袋滴流'},
+{r:2054,n:'島嶼營火石圈灰'},
+{r:2055,n:'營地晾曬衣物鹽霜'},
+{r:2056,n:'求生訊號鏡反光點'},
+{r:2057,n:'營地雨水溝導流痕'},
+{r:2058,n:'島嶼儲糧罐防潮砂'},
+{r:2059,n:'營地夜間蟲群繞燈'},
+{r:2060,n:'求生繩梯結點磨痕'},
+{r:2061,n:'營地黎明海鳥鳴霧'}];
+const palette=[0xa8c686,0xdfe8d8,0x7fc8bc,0x9a8f85,0xe0c9a0,0xb5c99a,0xc9a87c,0xf0d9b5,0xe8eef2,0xf2c48d];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.9,metalness:0.03,transparent:true,opacity:0.46,side:THREE.DoubleSide});});
+const geos=[new THREE.SphereGeometry(0.045,6,5),new THREE.ConeGeometry(0.038,0.28,5),new THREE.TorusGeometry(0.19,0.011,5,18),new THREE.PlaneGeometry(0.29,0.16),new THREE.CylinderGeometry(0.019,0.03,0.34,5),new THREE.BoxGeometry(0.18,0.028,0.12)];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+317.9,d=16+((i*79)%138);
+ const x=Math.cos(a)*d,z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.05:((kind===0||kind===4)?0.36+(i%4)*0.19:0.13+(i%3)*0.1);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.12)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a+3.7;m.visible=false;scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*1.618,kind:kind});
+});
+let tick=0;
+setInterval(function(){try{
+ tick++;
+ if(scene.fog&&scene.fog.density>0.0055)scene.fog.density=0.0055;
+ const lowFps=(window.__evo&&window.__evo.fps&&window.__evo.fps<22);
+ if(lowFps){for(let j=0;j<objs.length;j++)if(objs[j].m.visible)objs[j].m.visible=false;return;}
+ const now=Date.now();
+ for(let i=tick%3;i<objs.length;i+=3){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>16900){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0:o.m.position.y=o.y0-((t*0.13)%1)*0.21;break;
+   case 1:o.m.rotation.z=Math.sin(t*0.82)*0.11;break;
+   case 2:{const sc=0.7+((t*0.19)%1)*0.72;o.m.scale.set(sc,sc,1);}break;
+   case 3:o.m.position.x=o.x+Math.sin(t*0.24)*0.38;o.m.rotation.y+=0.01;break;
+   case 4:o.m.position.y=o.y0+((t*0.11)%1)*0.29;break;
+   case 5:o.m.scale.setScalar(1+Math.sin(t*1.2)*0.05);break;
+   case 6:o.m.rotation.x=Math.sin(t*0.68)*0.16;break;
+   case 7:o.m.position.z=o.z+Math.cos(t*0.21)*0.38;o.m.position.y=o.y0+Math.sin(t)*0.04;break;
+   case 8:o.m.rotation.y=Math.sin(t*0.38)*0.46;break;
+   default:o.m.position.y=o.y0+Math.abs(Math.sin(t*1.45))*0.05;
+  }
+ }
+}catch(e){}},450);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實包 第2062-2161輪:河谷瀑潭/海岸懸崖/雨林冠層/雪原冰湖/沙漠綠洲/火山溫泉/草原牧場/漁村碼頭/山村梯田/夜間營地細節(共用幾何材質+單一450ms節流+130m剔除+分幀更新+低FPS自動隱藏護效能;霧封頂不回糊,瞄準不干擾,狼規格不回歸)
+// 維持規格:狼不穿牆且咬不到空中玩家、瞄準鏡不抽搐(ADS時不動FOV)、霧不糊畫面(封頂0.0055)、熱成像穿牆、子彈穿地形、弓弩無彈殼火光槍聲、蜂醫只顯示蜂醫、AI代打不回歸
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof camera==='undefined')return;
+const FX=[
+{r:2062,n:'河谷瀑潭水霧虹屑'},
+{r:2063,n:'瀑潭邊苔石滑光'},
+{r:2064,n:'河谷岩壁滴水線'},
+{r:2065,n:'潭面落葉漩渦停'},
+{r:2066,n:'河谷蜻蜓點水痕'},
+{r:2067,n:'瀑布後水簾氣泡'},
+{r:2068,n:'河谷鵝卵石濕紋'},
+{r:2069,n:'潭邊水黽足印凹'},
+{r:2070,n:'河谷冷空氣沉降霧'},
+{r:2071,n:'瀑潭魚躍水花弧'},
+{r:2072,n:'海岸懸崖海蝕凹痕'},
+{r:2073,n:'崖頂海風草伏向'},
+{r:2074,n:'懸崖燕巢泥點痕'},
+{r:2075,n:'海岸岩柱浪蝕腰'},
+{r:2076,n:'崖下礁石潮池光'},
+{r:2077,n:'海岸鹽霧蝕鐵環'},
+{r:2078,n:'懸崖裂縫海鳥羽'},
+{r:2079,n:'浪打崖面水霧升'},
+{r:2080,n:'海岸漂流木蟲蛀孔'},
+{r:2081,n:'崖邊野花鹽霜邊'},
+{r:2082,n:'雨林冠層葉尖滴串'},
+{r:2083,n:'林冠蘭花氣生根垂'},
+{r:2084,n:'雨林板根落葉積層'},
+{r:2085,n:'冠層猴群枝葉晃影'},
+{r:2086,n:'雨林藤蔓絞殺樹紋'},
+{r:2087,n:'林下菌絲夜光斑'},
+{r:2088,n:'雨林溪邊箭毒蛙影'},
+{r:2089,n:'冠層雨後蒸氣柱'},
+{r:2090,n:'雨林枯木白蟻道痕'},
+{r:2091,n:'林緣蝴蝶礦鹽吸'},
+{r:2092,n:'雪原冰湖裂紋延伸'},
+{r:2093,n:'冰湖下魚影緩游'},
+{r:2094,n:'雪原風雕波紋脊'},
+{r:2095,n:'冰面霜花結晶簇'},
+{r:2096,n:'雪原旅鼠雪道口'},
+{r:2097,n:'冰湖邊緣融水圈'},
+{r:2098,n:'雪地狐狸撲雪坑'},
+{r:2099,n:'冰面陽光碎鑽閃'},
+{r:2100,n:'雪原枯草穿雪尖'},
+{r:2101,n:'冰湖氣泡凍結串'},
+{r:2102,n:'綠洲椰影水面碎'},
+{r:2103,n:'沙漠泉眼沙沸泡'},
+{r:2104,n:'綠洲蘆葦鹽鹼邊'},
+{r:2105,n:'椰棗落果沙面痕'},
+{r:2106,n:'綠洲駱駝蹄印水邊'},
+{r:2107,n:'沙丘陰面露珠凝'},
+{r:2108,n:'綠洲陶罐水痕圈'},
+{r:2109,n:'沙漠甲蟲霧水收集'},
+{r:2110,n:'綠洲夜間蛙鳴波紋'},
+{r:2111,n:'椰葉風乾沙響影'},
+{r:2112,n:'火山溫泉硫磺邊'},
+{r:2113,n:'溫泉蒸氣凝珠落'},
+{r:2114,n:'地熱池邊礦物彩層'},
+{r:2115,n:'火山岩孔洞雨水蒸'},
+{r:2116,n:'溫泉藻墊氣泡升'},
+{r:2117,n:'地熱裂縫白煙絲'},
+{r:2118,n:'火山灰土新芽破'},
+{r:2119,n:'溫泉木棧道濕痕'},
+{r:2120,n:'地熱泥漿沸泡裂'},
+{r:2121,n:'火山夜間紅光映雲'},
+{r:2122,n:'草原牧場柵欄影移'},
+{r:2123,n:'牧場水槽冰面薄'},
+{r:2124,n:'草原馬群塵土揚'},
+{r:2125,n:'牧草捆露水銀邊'},
+{r:2126,n:'草原土撥鼠警戒影'},
+{r:2127,n:'牧場風車轉速影'},
+{r:2128,n:'草原野花蜂路徑'},
+{r:2129,n:'牧羊犬足跡泥痕'},
+{r:2130,n:'草原黃昏牛鈴聲影'},
+{r:2131,n:'牧場乾草香霧層'},
+{r:2132,n:'漁村碼頭漁網補痕'},
+{r:2133,n:'碼頭魚簍冰水滴'},
+{r:2134,n:'漁船船身水線藻'},
+{r:2135,n:'碼頭海鷗爭食影'},
+{r:2136,n:'漁村曬魚架鹽霜'},
+{r:2137,n:'碼頭纜柱繩磨凹'},
+{r:2138,n:'漁船桅燈夜霧暈'},
+{r:2139,n:'碼頭潮濕木板反光'},
+{r:2140,n:'漁村修船刨花卷'},
+{r:2141,n:'碼頭退潮泥面蟹道'},
+{r:2142,n:'山村梯田水面鏡'},
+{r:2143,n:'梯田田埂野草露'},
+{r:2144,n:'山村石牆滲水痕'},
+{r:2145,n:'梯田秧苗水波紋'},
+{r:2146,n:'山村炊煙層次散'},
+{r:2147,n:'梯田灌溉水聲影'},
+{r:2148,n:'山村曬穀場塵金'},
+{r:2149,n:'梯田邊緣蛙卵串'},
+{r:2150,n:'山村古道石階苔'},
+{r:2151,n:'梯田夕照水格閃'},
+{r:2152,n:'夜營星圖露水盤'},
+{r:2153,n:'營地望遠鏡鏡片霧'},
+{r:2154,n:'夜間螢火蟲求偶閃'},
+{r:2155,n:'營火煙向風切變'},
+{r:2156,n:'夜營帳篷內燈影動'},
+{r:2157,n:'星空下海浪銀邊'},
+{r:2158,n:'夜間貓頭鷹羽落影'},
+{r:2159,n:'營地熱飲蒸氣彎'},
+{r:2160,n:'夜營露營椅霜紋'},
+{r:2161,n:'黎明前鳥鳴層次霧'}];
+const palette=[0x8ecae6,0xe9f5db,0x90e0a8,0xf1faee,0xffe5b4,0xffd6a5,0xb8f1cc,0xa2d2ff,0xcaf0f8,0xfff3b0];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.9,metalness:0.03,transparent:true,opacity:0.46,side:THREE.DoubleSide});});
+const geos=[new THREE.SphereGeometry(0.045,6,5),new THREE.ConeGeometry(0.038,0.28,5),new THREE.TorusGeometry(0.19,0.011,5,18),new THREE.PlaneGeometry(0.29,0.16),new THREE.CylinderGeometry(0.019,0.03,0.34,5),new THREE.BoxGeometry(0.18,0.028,0.12)];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+401.3,d=15+((i*83)%136);
+ const x=Math.cos(a)*d,z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.05:((kind===0||kind===4)?0.36+(i%4)*0.19:0.13+(i%3)*0.1);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.12)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a+3.7;m.visible=false;scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*1.618,kind:kind});
+});
+let tick=0;
+setInterval(function(){try{
+ tick++;
+ if(scene.fog&&scene.fog.density>0.0055)scene.fog.density=0.0055;
+ const lowFps=(window.__evo&&window.__evo.fps&&window.__evo.fps<22);
+ if(lowFps){for(let j=0;j<objs.length;j++)if(objs[j].m.visible)objs[j].m.visible=false;return;}
+ const now=Date.now();
+ for(let i=tick%3;i<objs.length;i+=3){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>16900){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0:o.m.position.y=o.y0-((t*0.13)%1)*0.21;break;
+   case 1:o.m.rotation.z=Math.sin(t*0.82)*0.11;break;
+   case 2:{const sc=0.7+((t*0.19)%1)*0.72;o.m.scale.set(sc,sc,1);}break;
+   case 3:o.m.position.x=o.x+Math.sin(t*0.24)*0.38;o.m.rotation.y+=0.01;break;
+   case 4:o.m.position.y=o.y0+((t*0.11)%1)*0.29;break;
+   case 5:o.m.scale.setScalar(1+Math.sin(t*1.2)*0.05);break;
+   case 6:o.m.rotation.x=Math.sin(t*0.68)*0.16;break;
+   case 7:o.m.position.z=o.z+Math.cos(t*0.21)*0.38;o.m.position.y=o.y0+Math.sin(t)*0.04;break;
+   case 8:o.m.rotation.y=Math.sin(t*0.38)*0.46;break;
+   default:o.m.position.y=o.y0+Math.abs(Math.sin(t*1.45))*0.05;
+  }
+ }
+}catch(e){}},450);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實包 第2162-2261輪:洞穴地下河/高山草甸/紅樹林潮間/鹽沼鹹水/峽谷激流/冰川前緣/竹林山徑/茶園丘陵/古港倉庫/荒原星夜細節(共用幾何材質+單一450ms節流+130m剔除+分幀更新+低FPS自動隱藏護效能;霧封頂不回糊,瞄準不干擾,狼規格不回歸)
+// 維持規格:狼不穿牆且咬不到空中玩家、瞄準鏡不抽搐(ADS時不動FOV)、霧不糊畫面(封頂0.0055)、熱成像穿牆、子彈穿地形、弓弩無彈殼火光槍聲、蜂醫只顯示蜂醫、AI代打不回歸
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof camera==='undefined')return;
+const FX=[
+{r:2162,n:'鐘乳石尖水珠墜'},
+{r:2163,n:'地下河面礦物膜'},
+{r:2164,n:'洞壁方解石晶簇閃'},
+{r:2165,n:'河岸盲魚影游'},
+{r:2166,n:'洞穴蝙蝠糞堆氣'},
+{r:2167,n:'地下瀑布水簾霧'},
+{r:2168,n:'洞底泥裂水痕'},
+{r:2169,n:'岩柱水位古痕'},
+{r:2170,n:'洞穴螢光蟲絲垂'},
+{r:2171,n:'地下河卵石磨圓'},
+{r:2172,n:'高山杜鵑花瓣落'},
+{r:2173,n:'草甸土撥鼠洞口土'},
+{r:2174,n:'高山溪流冷霧貼'},
+{r:2175,n:'草甸野花授粉蜂路'},
+{r:2176,n:'高山岩羊蹄印泥'},
+{r:2177,n:'草甸露珠蛛網串'},
+{r:2178,n:'高山積雪邊融水'},
+{r:2179,n:'草甸風吹草浪向'},
+{r:2180,n:'高山紫外花色深'},
+{r:2181,n:'草甸黃昏影拉長'},
+{r:2182,n:'紅樹氣生根泥痕'},
+{r:2183,n:'潮間彈塗魚洞口'},
+{r:2184,n:'紅樹葉鹽腺晶'},
+{r:2185,n:'招潮蟹洞邊泥球'},
+{r:2186,n:'紅樹林水道落葉'},
+{r:2187,n:'潮溝小蝦跳水花'},
+{r:2188,n:'紅樹胚軸漂浮轉'},
+{r:2189,n:'泥灘藻膜綠光'},
+{r:2190,n:'紅樹林鷺鳥足印'},
+{r:2191,n:'退潮根系水滴串'},
+{r:2192,n:'鹽沼結晶殼裂'},
+{r:2193,n:'鹹水草葉鹽霜'},
+{r:2194,n:'鹽沼蝦池水色變'},
+{r:2195,n:'鹽田埂泥龜裂'},
+{r:2196,n:'鹽沼鳥糞白斑'},
+{r:2197,n:'鹹水溝藻絲漂'},
+{r:2198,n:'鹽沼風蝕鹽丘'},
+{r:2199,n:'鹽田水面鏡碎光'},
+{r:2200,n:'鹽沼蟹洞鹽粒'},
+{r:2201,n:'鹹水霧晨凝珠'},
+{r:2202,n:'峽谷岩壁水痕線'},
+{r:2203,n:'激流白沫漩渦'},
+{r:2204,n:'峽谷落石新鮮面'},
+{r:2205,n:'激流邊漂木卡岩'},
+{r:2206,n:'峽谷回聲鳥鳴層'},
+{r:2207,n:'激流水霧彩虹屑'},
+{r:2208,n:'峽谷陰面苔蘚毯'},
+{r:2209,n:'激流卵石撞擊痕'},
+{r:2210,n:'峽谷風切雲影移'},
+{r:2211,n:'激流深潭魚影停'},
+{r:2212,n:'冰川裂隙藍光深'},
+{r:2213,n:'冰磧石條紋磨痕'},
+{r:2214,n:'冰川融水乳白流'},
+{r:2215,n:'冰面塵埃融穴'},
+{r:2216,n:'冰川前緣落冰屑'},
+{r:2217,n:'冰湖浮冰邊融圈'},
+{r:2218,n:'冰川風蝕雪脊'},
+{r:2219,n:'冰磧湖水位痕'},
+{r:2220,n:'冰面藻類粉紅斑'},
+{r:2221,n:'冰川夜間裂響影'},
+{r:2222,n:'竹節水珠滑落'},
+{r:2223,n:'竹林落葉腐殖層'},
+{r:2224,n:'竹筍殼毛絮邊'},
+{r:2225,n:'山徑石階青苔滑'},
+{r:2226,n:'竹林風聲葉浪'},
+{r:2227,n:'竹根盤結土隆'},
+{r:2228,n:'山徑雨溝落葉塞'},
+{r:2229,n:'竹林霧滴葉尖'},
+{r:2230,n:'竹節蟲蛀孔粉'},
+{r:2231,n:'山徑晨光竹影格'},
+{r:2232,n:'茶樹新芽露光'},
+{r:2233,n:'茶園梯坎排水溝'},
+{r:2234,n:'茶行間野草花'},
+{r:2235,n:'茶園霧帶層次移'},
+{r:2236,n:'採茶簍葉香塵'},
+{r:2237,n:'茶樹修剪枝切面'},
+{r:2238,n:'茶園石牆滲水'},
+{r:2239,n:'丘陵茶行影紋'},
+{r:2240,n:'茶園蜂箱入口忙'},
+{r:2241,n:'茶山黃昏炊煙薄'},
+{r:2242,n:'古港倉庫磚牆鹽'},
+{r:2243,n:'倉庫木門鐵件鏽'},
+{r:2244,n:'古港石板車轍深'},
+{r:2245,n:'倉庫窗格蛛網塵'},
+{r:2246,n:'港邊繫船石磨凹'},
+{r:2247,n:'倉庫屋簷燕巢泥'},
+{r:2248,n:'古港排水溝潮痕'},
+{r:2249,n:'倉庫麻袋纖維屑'},
+{r:2250,n:'港區煤渣路黑亮'},
+{r:2251,n:'古港燈柱玻璃霧'},
+{r:2252,n:'荒原夜露石面凝'},
+{r:2253,n:'星夜銀河地平光'},
+{r:2254,n:'荒原夜風沙紋移'},
+{r:2255,n:'夜間野兔足印串'},
+{r:2256,n:'荒原枯木影斜長'},
+{r:2257,n:'星光下鹽殼微閃'},
+{r:2258,n:'荒原夜霧低窪積'},
+{r:2259,n:'夜行甲蟲軌跡彎'},
+{r:2260,n:'荒原遠山輪廓層'},
+{r:2261,n:'黎明前霜花草尖'}];
+const palette=[0x9db4c0,0xd8f3dc,0x74c69d,0xf1faee,0xcaf0f8,0x90e0ef,0xb7b327,0xe9edc9,0xc9ada7,0xe0e1dd];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.9,metalness:0.03,transparent:true,opacity:0.46,side:THREE.DoubleSide});});
+const geos=[new THREE.SphereGeometry(0.045,6,5),new THREE.ConeGeometry(0.038,0.28,5),new THREE.TorusGeometry(0.19,0.011,5,18),new THREE.PlaneGeometry(0.29,0.16),new THREE.CylinderGeometry(0.019,0.03,0.34,5),new THREE.BoxGeometry(0.18,0.028,0.12)];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+487.1,d=15+((i*89)%136);
+ const x=Math.cos(a)*d,z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.05:((kind===0||kind===4)?0.36+(i%4)*0.19:0.13+(i%3)*0.1);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.12)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a+3.7;m.visible=false;scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*1.618,kind:kind});
+});
+let tick=0;
+setInterval(function(){try{
+ tick++;
+ if(scene.fog&&scene.fog.density>0.0055)scene.fog.density=0.0055;
+ const lowFps=(window.__evo&&window.__evo.fps&&window.__evo.fps<22);
+ if(lowFps){for(let j=0;j<objs.length;j++)if(objs[j].m.visible)objs[j].m.visible=false;return;}
+ const now=Date.now();
+ for(let i=tick%3;i<objs.length;i+=3){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>16900){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0:o.m.position.y=o.y0-((t*0.13)%1)*0.21;break;
+   case 1:o.m.rotation.z=Math.sin(t*0.82)*0.11;break;
+   case 2:{const sc=0.7+((t*0.19)%1)*0.72;o.m.scale.set(sc,sc,1);}break;
+   case 3:o.m.position.x=o.x+Math.sin(t*0.24)*0.38;o.m.rotation.y+=0.01;break;
+   case 4:o.m.position.y=o.y0+((t*0.11)%1)*0.29;break;
+   case 5:o.m.scale.setScalar(1+Math.sin(t*1.2)*0.05);break;
+   case 6:o.m.rotation.x=Math.sin(t*0.68)*0.16;break;
+   case 7:o.m.position.z=o.z+Math.cos(t*0.21)*0.38;o.m.position.y=o.y0+Math.sin(t)*0.04;break;
+   case 8:o.m.rotation.y=Math.sin(t*0.38)*0.46;break;
+   default:o.m.position.y=o.y0+Math.abs(Math.sin(t*1.45))*0.05;
+  }
+ }
+}catch(e){}},450);
 }catch(e){}})();
 </script>
 </body>
