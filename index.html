@@ -6186,7 +6186,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701021918';
+  el.textContent='版本 v202701021923';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -15039,6 +15039,34 @@ setInterval(function(){try{
  }catch(e){}},120);
  setTimeout(function(){
   if(typeof showToast==='function')showToast('✨ 真實度昇華3：色彩分級＋太陽鏡頭光暈','text-amber-300');
+ },6000);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度昇華4:眼睛適應曝光/水面反光
+(function(){try{
+ let exposure=1.26;
+ setInterval(function(){try{
+  // 依太陽高度模擬眼睛適應:夜晚曝光拉高、白天回穩
+  const sunY=(typeof sunLight!=='undefined')?sunLight.position.y:100;
+  const target=sunY<0?1.55:(sunY<60?1.38:1.24);
+  exposure+=(target-exposure)*0.04;
+  renderer.toneMappingExposure=exposure;
+ }catch(e){}},200);
+ setTimeout(function(){try{
+  scene.traverse(function(o){
+   try{
+    if(o.isMesh&&o.material&&o.material.transparent&&o.geometry&&o.geometry.parameters&&o.geometry.parameters.width>=4000){
+     o.material.metalness=0.35;
+     o.material.roughness=0.18;
+     o.material.envMapIntensity=1.1;
+    }
+   }catch(e){}
+  });
+ }catch(e){}},5000);
+ setTimeout(function(){
+  if(typeof showToast==='function')showToast('✨ 真實度昇華4：眼睛適應曝光＋水面反光','text-amber-300');
  },6000);
 }catch(e){}})();
 </script>
