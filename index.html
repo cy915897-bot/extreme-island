@@ -6186,7 +6186,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701021943';
+  el.textContent='版本 v202701021948';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -15436,6 +15436,32 @@ setInterval(function(){try{
  }catch(e){}},5000);
  setTimeout(function(){
   if(typeof showToast==='function')showToast('✨ 真實度昇華×∞：飽和對比＋泛光＋電影暗角＋材質全開','text-amber-300');
+ },6000);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度昇華*∞2:解析度/底片顆粒/色散
+(function(){try{
+ try{renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));}catch(e){}
+ const grain=document.createElement('canvas');
+ grain.width=160;grain.height=160;
+ grain.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:57;opacity:0.05;mix-blend-mode:overlay';
+ document.body.appendChild(grain);
+ const g=grain.getContext('2d');
+ setInterval(function(){
+  const img=g.createImageData(160,160);
+  for(let i=0;i<img.data.length;i+=4){
+   const v=Math.random()*255;
+   img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255;
+  }
+  g.putImageData(img,0,0);
+ },90);
+ const ca=document.createElement('div');
+ ca.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:56;background:radial-gradient(ellipse at center,transparent 72%,rgba(255,60,60,0.05) 88%,rgba(60,120,255,0.07) 100%)';
+ document.body.appendChild(ca);
+ setTimeout(function(){
+  if(typeof showToast==='function')showToast('✨ 真實度昇華×∞2：解析度拉滿＋底片顆粒＋鏡頭色散','text-amber-300');
  },6000);
 }catch(e){}})();
 </script>
