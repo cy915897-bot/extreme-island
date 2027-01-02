@@ -6186,7 +6186,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701021445';
+  el.textContent='版本 v202701021450';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -14832,6 +14832,34 @@ setInterval(function(){try{
   }
  }
 }catch(e){}},450);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度昇華2:物理光照/陰影半徑/材質調校
+(function(){try{
+ try{
+  renderer.useLegacyLights=false;
+  renderer.toneMappingExposure=1.26;
+ }catch(e){}
+ setTimeout(function(){try{
+  if(typeof sunLight!=='undefined'&&sunLight.shadow){
+   sunLight.shadow.radius=6;
+   sunLight.shadow.bias=-0.0004;
+   sunLight.shadow.normalBias=0.02;
+  }
+  scene.traverse(function(o){
+   try{
+    if(o.isMesh&&o.material&&'roughness' in o.material){
+     if(o.material.roughness>0.92)o.material.roughness=0.92;
+     if(o.material.metalness>0.9)o.material.metalness=0.9;
+    }
+   }catch(e){}
+  });
+ }catch(e){}},4500);
+ setTimeout(function(){
+  if(typeof showToast==='function')showToast('✨ 真實度昇華2：物理光照＋陰影柔化＋材質調校','text-amber-300');
+ },6000);
 }catch(e){}})();
 </script>
 </body>
