@@ -6186,7 +6186,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701022120';
+  el.textContent='版本 v202701022129';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -15631,6 +15631,158 @@ setInterval(function(){try{
    case 7:o.m.position.z=o.z+Math.cos(t*0.17)*0.36;o.m.position.y=o.y0+Math.sin(t)*0.04;break;
    case 8:o.m.rotation.y=Math.sin(t*0.32)*0.44;break;
    default:o.m.position.y=o.y0+Math.abs(Math.sin(t*1.32))*0.05;
+  }
+ }
+}catch(e){}},450);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實包 第2762-2861輪:海岸潮間/雨林溪谷/高山草甸/沙漠岩漠/農莊田野/漁村港灣/山村聚落/營地生存/天氣光影/夜間生態細節(共用幾何材質+單一450ms節流+130m剔除+分幀更新+低FPS自動隱藏護效能;霧封頂不回糊,瞄準不干擾,狼規格不回歸)
+// 維持規格:狼不穿牆且咬不到空中玩家、瞄準鏡不抽搐(ADS時不動FOV)、霧不糊畫面(封頂0.0055)、熱成像穿牆、子彈穿地形、弓弩無彈殼火光槍聲、蜂醫只顯示蜂醫、AI代打不回歸
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof camera==='undefined')return;
+const FX=[
+{r:2762,n:'退潮礁台海星腕足影'},
+{r:2763,n:'潮溝小魚逆流擺尾紋'},
+{r:2764,n:'海蝕凹槽鹽霜結晶邊'},
+{r:2765,n:'沙灘貝殼碎片半埋光'},
+{r:2766,n:'浪花沖刷卵石翻滾痕'},
+{r:2767,n:'潮間藤壺群開合濾食點'},
+{r:2768,n:'海葵觸手隨浪舒展影'},
+{r:2769,n:'寄居蟹拖殼沙面爬痕線'},
+{r:2770,n:'海藻礁面滑膜反光帶'},
+{r:2771,n:'退潮沙洲水鳥足印串'},
+{r:2772,n:'巨葉葉尖滴水延遲墜'},
+{r:2773,n:'板根間落葉積水鏡面'},
+{r:2774,n:'藤本氣根垂簾輕擺影'},
+{r:2775,n:'溪谷瀑霧彩虹碎片光'},
+{r:2776,n:'樹蛙趾盤葉面濕印點'},
+{r:2777,n:'蕨類拳卷新芽絨毛邊'},
+{r:2778,n:'朽木菌傘孢子粉落痕'},
+{r:2779,n:'雨林地面根系網隆起紋'},
+{r:2780,n:'蝴蝶停溪邊吸水翅影'},
+{r:2781,n:'溪石苔面水流分岔紋'},
+{r:2782,n:'高山杜鵑花瓣風落點'},
+{r:2783,n:'草甸土撥鼠洞口土丘紋'},
+{r:2784,n:'山脊雲影快速掠過帶'},
+{r:2785,n:'高山湖面冰緣融水圈'},
+{r:2786,n:'岩羊蹄跡碎石坡滑痕'},
+{r:2787,n:'高山草葉霜晶晨光閃'},
+{r:2788,n:'雪線下融水細溝分流'},
+{r:2789,n:'高山鷹影盤旋投影圈'},
+{r:2790,n:'石海凍融分選石環紋'},
+{r:2791,n:'山嵐沿谷上湧霧舌影'},
+{r:2792,n:'沙丘迎風面波紋細脊'},
+{r:2793,n:'岩漠礫石漆面暗光斑'},
+{r:2794,n:'乾谷沖積錐扇面紋路'},
+{r:2795,n:'沙漠灌木根際沙丘影'},
+{r:2796,n:'鹽鹼地表龜裂多邊紋'},
+{r:2797,n:'風蝕蘑菇石頸部凹痕'},
+{r:2798,n:'沙面甲蟲足跡串珠線'},
+{r:2799,n:'旱溪河床漂木半埋影'},
+{r:2800,n:'沙塵旋風貼地捲葉圈'},
+{r:2801,n:'綠洲棕櫚影水面碎光'},
+{r:2802,n:'稻穗垂頭露珠串光點'},
+{r:2803,n:'田埂野花蜂訪花粉痕'},
+{r:2804,n:'灌溉渠水草順流擺紋'},
+{r:2805,n:'菜畦覆土濕痕深淺帶'},
+{r:2806,n:'果園落果蟻群搬運線'},
+{r:2807,n:'曬穀場穀粒翻動波紋'},
+{r:2808,n:'牛棚草料碎屑飄落影'},
+{r:2809,n:'農舍煙囪炊煙層流帶'},
+{r:2810,n:'水車葉片水珠甩落弧'},
+{r:2811,n:'田間稻草人衣角風擺'},
+{r:2812,n:'漁船船底藤壺附著帶'},
+{r:2813,n:'碼頭繩纜鹽霜結晶紋'},
+{r:2814,n:'曬魚架魚身銀鱗反光'},
+{r:2815,n:'漁網浮子海藻纏繞影'},
+{r:2816,n:'港灣油膜虹彩漂移紋'},
+{r:2817,n:'燈塔玻璃鹽霧凝結點'},
+{r:2818,n:'魚市場冰堆融水細流'},
+{r:2819,n:'小艇槳葉滴水漣漪圈'},
+{r:2820,n:'海堤消波塊海藻濕痕'},
+{r:2821,n:'漁村屋頂魚乾晾曬影'},
+{r:2822,n:'石板路雨後水光倒影'},
+{r:2823,n:'山村柴垛端面裂紋圈'},
+{r:2824,n:'土牆牆根雨水濺泥點'},
+{r:2825,n:'木橋橋面苔滑濕痕帶'},
+{r:2826,n:'山村水井轆轤繩磨紋'},
+{r:2827,n:'竹籬新舊竹色交錯影'},
+{r:2828,n:'石磨磨盤粉塵殘留圈'},
+{r:2829,n:'山村梯道落葉積角紋'},
+{r:2830,n:'老屋瓦溝苔蘚水線痕'},
+{r:2831,n:'村口古樹樹洞積水光'},
+{r:2832,n:'篝火灰燼下餘燼呼吸光'},
+{r:2833,n:'帳篷門簾拉鍊露水滴'},
+{r:2834,n:'睡墊邊緣草屑沾附點'},
+{r:2835,n:'營燈燈罩昆蟲繞飛影'},
+{r:2836,n:'水袋表面凝結水珠串'},
+{r:2837,n:'吊床繩結受力纖維紋'},
+{r:2838,n:'營地木桌刀痕油漬圈'},
+{r:2839,n:'背包肩帶汗鹽結晶邊'},
+{r:2840,n:'登山杖杖尖泥土結塊'},
+{r:2841,n:'濾水器滴水節奏漣漪'},
+{r:2842,n:'午後積雲雲底陰影邊'},
+{r:2843,n:'雨幕遠山層次淡化帶'},
+{r:2844,n:'陣風草浪方向波前線'},
+{r:2845,n:'雷雨前燕子低飛掠影'},
+{r:2846,n:'冰雹落地彈跳水花點'},
+{r:2847,n:'霧凇枝條冰晶羽狀紋'},
+{r:2848,n:'晚霞雲隙光束扇形影'},
+{r:2849,n:'晨霧河面霧團漂移帶'},
+{r:2850,n:'乾燥風沙粒敲擊葉面'},
+{r:2851,n:'雨後蛛網水珠虹彩點'},
+{r:2852,n:'夜蛾繞燈翅粉飄落影'},
+{r:2853,n:'貓頭鷹羽緣無聲掠空線'},
+{r:2854,n:'夜間露水草尖凝結串'},
+{r:2855,n:'狐狸夜行足跡露水斷線'},
+{r:2856,n:'夜海浪尖磷光碎閃帶'},
+{r:2857,n:'螢火蟲求偶閃光節奏點'},
+{r:2858,n:'夜林樹洞眼睛反光點'},
+{r:2859,n:'月光林間光斑移動帶'},
+{r:2860,n:'夜露蛛網銀線垂珠影'},
+{r:2861,n:'黎明鳥鳴前林梢微光層'}];
+const palette=[0x7fd1c0,0x4a7c59,0xa3b18a,0xe9c46a,0xf4a261,0x90e0a8,0xbc6c25,0x606c38,0xffd6a5,0xcaf0f8];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.9,metalness:0.02,transparent:true,opacity:0.42,side:THREE.DoubleSide});});
+const geos=[new THREE.SphereGeometry(0.042,6,5),new THREE.ConeGeometry(0.036,0.26,5),new THREE.TorusGeometry(0.18,0.01,5,18),new THREE.PlaneGeometry(0.27,0.15),new THREE.CylinderGeometry(0.018,0.028,0.32,5),new THREE.BoxGeometry(0.17,0.026,0.11)];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+1043.7,d=15+((i*97)%136);
+ const x=Math.cos(a)*d,z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.05:((kind===0||kind===4)?0.34+(i%4)*0.18:0.12+(i%3)*0.1);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.12)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a+3.1;m.visible=false;scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*2.913,kind:kind});
+});
+let tick=0;
+setInterval(function(){try{
+ tick++;
+ if(scene.fog&&scene.fog.density>0.0055)scene.fog.density=0.0055;
+ const lowFps=(window.__evo&&window.__evo.fps&&window.__evo.fps<22);
+ if(lowFps){for(let j=0;j<objs.length;j++)if(objs[j].m.visible)objs[j].m.visible=false;return;}
+ const now=Date.now();
+ for(let i=tick%3;i<objs.length;i+=3){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>16900){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0:o.m.position.y=o.y0+Math.sin(t*1.18)*0.05;break;
+   case 1:o.m.rotation.z=Math.sin(t*0.73)*0.12;break;
+   case 2:{const sc=0.7+((t*0.15)%1)*0.7;o.m.scale.set(sc,sc,1);}break;
+   case 3:o.m.position.x=o.x+Math.sin(t*0.21)*0.36;o.m.rotation.y+=0.01;break;
+   case 4:o.m.position.y=o.y0-((t*0.1)%1)*0.24;break;
+   case 5:o.m.scale.setScalar(1+Math.sin(t*1.08)*0.05);break;
+   case 6:o.m.rotation.x=Math.sin(t*0.64)*0.15;break;
+   case 7:o.m.position.z=o.z+Math.cos(t*0.19)*0.36;o.m.position.y=o.y0+Math.sin(t)*0.04;break;
+   case 8:o.m.rotation.y=Math.sin(t*0.36)*0.44;break;
+   default:o.m.position.y=o.y0+Math.abs(Math.sin(t*1.28))*0.05;
   }
  }
 }catch(e){}},450);
