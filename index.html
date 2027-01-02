@@ -6186,7 +6186,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701021913';
+  el.textContent='版本 v202701021918';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -15012,6 +15012,34 @@ setInterval(function(){try{
   }
  }
 }catch(e){}},450);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度昇華3:色彩分級/鏡頭光暈/景深感
+(function(){try{
+ const grade=document.createElement('div');
+ grade.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:55;background:linear-gradient(180deg,rgba(255,214,170,0.06),rgba(20,40,80,0.08));mix-blend-mode:overlay';
+ document.body.appendChild(grade);
+ const flare=document.createElement('div');
+ flare.style.cssText='position:fixed;width:340px;height:340px;border-radius:50%;pointer-events:none;z-index:56;background:radial-gradient(circle,rgba(255,230,180,0.35),rgba(255,200,120,0.12) 40%,transparent 70%);transform:translate(-50%,-50%);display:none';
+ document.body.appendChild(flare);
+ setInterval(function(){try{
+  if(typeof sunLight==='undefined')return;
+  const v=sunLight.position.clone().sub(camera.position).normalize();
+  const camDir=new THREE.Vector3();camera.getWorldDirection(camDir);
+  const dot=v.dot(camDir);
+  if(dot>0.75&&STATE.mode==='combat'){
+   const p=camera.position.clone().add(v.multiplyScalar(400)).project(camera);
+   flare.style.display='block';
+   flare.style.left=((p.x*0.5+0.5)*100)+'%';
+   flare.style.top=((-p.y*0.5+0.5)*100)+'%';
+   flare.style.opacity=String(Math.min(1,(dot-0.75)*3));
+  }else flare.style.display='none';
+ }catch(e){}},120);
+ setTimeout(function(){
+  if(typeof showToast==='function')showToast('✨ 真實度昇華3：色彩分級＋太陽鏡頭光暈','text-amber-300');
+ },6000);
 }catch(e){}})();
 </script>
 </body>
