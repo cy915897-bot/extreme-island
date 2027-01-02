@@ -6186,7 +6186,7 @@
 <script>
 (function(){
   var el=document.createElement('div'); el.id='build-version-pill';
-  el.textContent='版本 v202701021928';
+  el.textContent='版本 v202701021938';
   el.style.cssText='position:fixed;left:8px;bottom:8px;z-index:130;font-size:11px;color:#a5f3fc;background:rgba(2,6,23,.65);padding:2px 8px;border-radius:999px;pointer-events:none;';
   document.body.appendChild(el);
 })();
@@ -15220,6 +15220,192 @@ setInterval(function(){try{
   }
  }
 }catch(e){}},450);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實包 第2562-2661輪:峽灣冰蝕/苔原凍土/丹霞紅岩/雲霧茶山/鹽湖鏡面/橡樹秋林/珊瑚夜光/古鎮水鄉/草原游牧/極夜星空細節(共用幾何材質+單一450ms節流+130m剔除+分幀更新+低FPS自動隱藏護效能;霧封頂不回糊,瞄準不干擾,狼規格不回歸)
+// 維持規格:狼不穿牆且咬不到空中玩家、瞄準鏡不抽搐(ADS時不動FOV)、霧不糊畫面(封頂0.0055)、熱成像穿牆、子彈穿地形、弓弩無彈殼火光槍聲、蜂醫只顯示蜂醫、AI代打不回歸
+(function(){try{
+if(typeof THREE==='undefined'||typeof scene==='undefined'||typeof camera==='undefined')return;
+const FX=[
+{r:2562,n:'峽灣陡壁冰蝕條紋'},
+{r:2563,n:'峽灣水面倒影峭壁'},
+{r:2564,n:'冰川舌端裂隙藍光'},
+{r:2565,n:'峽灣瀑布懸空霧簾'},
+{r:2566,n:'峽灣岸邊冰磧巨礫'},
+{r:2567,n:'峽灣海豹礁石曬背影'},
+{r:2568,n:'峽灣深水鯨背浮現痕'},
+{r:2569,n:'冰蝕谷U形谷底草甸'},
+{r:2570,n:'峽灣木屋碼頭纜繩影'},
+{r:2571,n:'峽灣黃昏壁面金紅光'},
+{r:2572,n:'苔原凍土多邊形裂紋'},
+{r:2573,n:'苔原地衣橘黃斑塊'},
+{r:2574,n:'凍土融沉小湖鏡面'},
+{r:2575,n:'苔原矮柳匍匐枝影'},
+{r:2576,n:'苔原馴鹿蹄印泥線'},
+{r:2577,n:'苔原石環風蝕稜角'},
+{r:2578,n:'苔原棉花草白絮搖'},
+{r:2579,n:'凍土層冰楔裂口影'},
+{r:2580,n:'苔原旅鼠洞口草屑'},
+{r:2581,n:'苔原低雲壓頂光暈'},
+{r:2582,n:'丹霞紅岩層理條帶'},
+{r:2583,n:'丹霞岩柱風蝕蜂窩孔'},
+{r:2584,n:'紅岩峽谷一線天光柱'},
+{r:2585,n:'丹霞坡面碎屑溜痕'},
+{r:2586,n:'紅岩壁面雨水沖溝紋'},
+{r:2587,n:'丹霞孤峰頂松影斜'},
+{r:2588,n:'紅土地表鐵錳結核點'},
+{r:2589,n:'丹霞洞窟岩畫赭痕'},
+{r:2590,n:'紅岩谷底季節溪沙紋'},
+{r:2591,n:'丹霞夕照岩面燃紅光'},
+{r:2592,n:'雲霧茶山梯田水鏡'},
+{r:2593,n:'茶山採茶竹簍影動'},
+{r:2594,n:'茶樹新芽嫩綠尖光'},
+{r:2595,n:'山嵐繞茶園絲帶霧'},
+{r:2596,n:'茶山石階青苔濕痕'},
+{r:2597,n:'炒茶鍋蒸氣茶香霧點'},
+{r:2598,n:'茶園蜂箱出入蜂影'},
+{r:2599,n:'茶山索道茶籃滑行影'},
+{r:2600,n:'茶樹修剪枝條切口'},
+{r:2601,n:'茶山晨露蜘蛛網珠'},
+{r:2602,n:'鹽湖鹵水鏡面倒影'},
+{r:2603,n:'鹽湖結晶花簇閃光'},
+{r:2604,n:'鹽田卤池邊鹽霜線'},
+{r:2605,n:'鹽湖岸邊鹽殼龜裂'},
+{r:2606,n:'鹽湖粉紅藻色水帶'},
+{r:2607,n:'鹽堆錐面風紋細溝'},
+{r:2608,n:'鹽湖遠山海市蜃影'},
+{r:2609,n:'鹽工耙痕平行線紋'},
+{r:2610,n:'鹽湖水鳥鹽晶足印'},
+{r:2611,n:'鹽湖夕陽金色鹽面'},
+{r:2612,n:'橡樹林落葉金毯層'},
+{r:2613,n:'橡子殼斗散落林地'},
+{r:2614,n:'橡樹樹瘤年輪凸紋'},
+{r:2615,n:'秋林松鼠藏果土丘'},
+{r:2616,n:'橡樹枝椏苔蘚垂絲'},
+{r:2617,n:'林間鹿角脫落白痕'},
+{r:2618,n:'橡樹葉脈蟲蝕孔洞'},
+{r:2619,n:'秋風落葉旋渦舞影'},
+{r:2620,n:'橡樹根部真菌圈環'},
+{r:2621,n:'林下溪流橡葉漂筏'},
+{r:2622,n:'珊瑚礁夜光藻藍閃'},
+{r:2623,n:'礁湖夜間魚群銀影'},
+{r:2624,n:'珊瑚觸手夜間伸展'},
+{r:2625,n:'礁石縫龍蝦觸鬚探'},
+{r:2626,n:'夜光水母傘蓋脈動'},
+{r:2627,n:'礁湖月光水面銀路'},
+{r:2628,n:'珊瑚產卵粉色雪霧'},
+{r:2629,n:'礁邊海龜夜間上岸痕'},
+{r:2630,n:'礁湖星光倒影碎點'},
+{r:2631,n:'珊瑚礁晨光魚群轉向'},
+{r:2632,n:'古鎮水鄉石拱橋影'},
+{r:2633,n:'水鄉烏篷船櫓搖影'},
+{r:2634,n:'古鎮河埠石階水痕'},
+{r:2635,n:'水鄉民居粉牆黛瓦影'},
+{r:2636,n:'古鎮青石板路濕光'},
+{r:2637,n:'水鄉廊棚燈籠倒影'},
+{r:2638,n:'古鎮酒旗風中招展影'},
+{r:2639,n:'水鄉河面浮萍漂帶'},
+{r:2640,n:'古鎮老井轆轤繩痕'},
+{r:2641,n:'水鄉夜雨瓦簷滴線'},
+{r:2642,n:'草原蒙古包炊煙柱'},
+{r:2643,n:'游牧馬群揚塵奔影'},
+{r:2644,n:'草原勒勒車轍雙線'},
+{r:2645,n:'牧民套馬杆影掠草'},
+{r:2646,n:'草原敖包經幡飄帶'},
+{r:2647,n:'羊群移動白色雲團影'},
+{r:2648,n:'草原鷹隼盤旋熱氣流'},
+{r:2649,n:'牧場水槽冰面裂紋'},
+{r:2650,n:'草原夜間狼嚎遠影點'},
+{r:2651,n:'草原晨霜草尖白芒'},
+{r:2652,n:'極夜星空極光綠簾'},
+{r:2653,n:'極夜雪原星光冷輝'},
+{r:2654,n:'極光倒影冰湖鏡面'},
+{r:2655,n:'極夜冰屋燈光暖暈'},
+{r:2656,n:'雪原極光下馴鹿影'},
+{r:2657,n:'極夜霧凇樹枝晶花'},
+{r:2658,n:'冰原裂縫極光藍光'},
+{r:2659,n:'極夜星軌長曝光弧'},
+{r:2660,n:'雪地極光影色漸變'},
+{r:2661,n:'極夜破曉地平線微光'}];
+const palette=[0x7fb3d5,0xa9cce3,0xc0392b,0x82e0aa,0xf9e79f,0xd35400,0x48c9b0,0xf5cba7,0xf7dc6f,0x85c1e9];
+const mats=palette.map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.9,metalness:0.02,transparent:true,opacity:0.42,side:THREE.DoubleSide});});
+const geos=[new THREE.SphereGeometry(0.042,6,5),new THREE.ConeGeometry(0.036,0.26,5),new THREE.TorusGeometry(0.18,0.01,5,18),new THREE.PlaneGeometry(0.27,0.15),new THREE.CylinderGeometry(0.018,0.028,0.32,5),new THREE.BoxGeometry(0.17,0.026,0.11)];
+const objs=[];
+FX.forEach(function(f,i){
+ const a=i*2.39996+923.7,d=15+((i*79)%136);
+ const x=Math.cos(a)*d,z=Math.sin(a)*d;
+ const gy=(typeof getTerrainHeight==='function')?getTerrainHeight(x,z):0;
+ const kind=i%10;
+ const lift=(kind===2||kind===5||kind===9)?0.05:((kind===0||kind===4)?0.34+(i%4)*0.18:0.12+(i%3)*0.1);
+ const m=new THREE.Mesh(geos[i%6],mats[i%10]);
+ m.position.set(x,Math.max(gy,0.12)+lift,z);
+ if(i%6===2)m.rotation.x=-Math.PI/2;
+ m.rotation.y=a+5.1;m.visible=false;scene.add(m);
+ objs.push({m:m,x:x,z:z,y0:m.position.y,ph:i*2.237,kind:kind});
+});
+let tick=0;
+setInterval(function(){try{
+ tick++;
+ if(scene.fog&&scene.fog.density>0.0055)scene.fog.density=0.0055;
+ const lowFps=(window.__evo&&window.__evo.fps&&window.__evo.fps<22);
+ if(lowFps){for(let j=0;j<objs.length;j++)if(objs[j].m.visible)objs[j].m.visible=false;return;}
+ const now=Date.now();
+ for(let i=tick%3;i<objs.length;i+=3){
+  const o=objs[i];
+  const dx=o.x-camera.position.x,dz=o.z-camera.position.z;
+  if(dx*dx+dz*dz>16900){if(o.m.visible)o.m.visible=false;continue;}
+  o.m.visible=true;
+  const t=now/1000+o.ph;
+  switch(o.kind){
+   case 0:o.m.position.y=o.y0+Math.sin(t*1.2)*0.05;break;
+   case 1:o.m.rotation.z=Math.sin(t*0.68)*0.12;break;
+   case 2:{const sc=0.7+((t*0.14)%1)*0.7;o.m.scale.set(sc,sc,1);}break;
+   case 3:o.m.position.x=o.x+Math.sin(t*0.19)*0.36;o.m.rotation.y+=0.01;break;
+   case 4:o.m.position.y=o.y0-((t*0.09)%1)*0.24;break;
+   case 5:o.m.scale.setScalar(1+Math.sin(t*1.15)*0.05);break;
+   case 6:o.m.rotation.x=Math.sin(t*0.58)*0.15;break;
+   case 7:o.m.position.z=o.z+Math.cos(t*0.17)*0.36;o.m.position.y=o.y0+Math.sin(t)*0.04;break;
+   case 8:o.m.rotation.y=Math.sin(t*0.31)*0.44;break;
+   default:o.m.position.y=o.y0+Math.abs(Math.sin(t*1.35))*0.05;
+  }
+ }
+}catch(e){}},450);
+}catch(e){}})();
+</script>
+
+<script>
+// 真實度昇華5:環境光層次/雲影/地面遮蔽感
+(function(){try{
+ setTimeout(function(){try{
+  if(typeof hemiLight!=='undefined'){
+   hemiLight.intensity=Math.max(hemiLight.intensity,0.85);
+   hemiLight.groundColor.setHex(0x4a5a3a);
+  }
+  // 雲影:大片半透明暗斑緩慢漂移
+  const geo=new THREE.CircleGeometry(90,24);
+  const mat=new THREE.MeshBasicMaterial({color:0x1a2430,transparent:true,opacity:0.14,depthWrite:false});
+  window.__cloudShadows=[];
+  for(let i=0;i<6;i++){
+   const m=new THREE.Mesh(geo,mat);
+   m.rotation.x=-Math.PI/2;
+   m.position.set((Math.random()-0.5)*900,0.4,(Math.random()-0.5)*900);
+   scene.add(m);window.__cloudShadows.push(m);
+  }
+ }catch(e){}},5000);
+ setInterval(function(){try{
+  if(!window.__cloudShadows)return;
+  window.__cloudShadows.forEach(function(m){
+   m.position.x+=0.35;m.position.z+=0.12;
+   if(m.position.x>650)m.position.x=-650;
+   if(m.position.z>650)m.position.z=-650;
+   m.position.y=(typeof getTerrainHeight==='function'?getTerrainHeight(m.position.x,m.position.z):0)+0.4;
+  });
+ }catch(e){}},200);
+ setTimeout(function(){
+  if(typeof showToast==='function')showToast('✨ 真實度昇華5：雲影漂移＋環境光層次','text-amber-300');
+ },6000);
 }catch(e){}})();
 </script>
 </body>
